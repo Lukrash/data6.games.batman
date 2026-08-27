@@ -6,7 +6,8 @@
     collision: CollisionCharacteristic,
     jump: JumpCharacteristic,
     chase: ChaseCharacteristic,
-    view3d: View3dCharacteristic
+    view3d: View3dCharacteristic,
+    navigation: NavigationCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
@@ -17,7 +18,7 @@
     this.velocityY = 0;
     this.isGrounded = true;
     this._addCharacteristics();
-    this.collision = this.has('collision');
+    this.collision = this.has('collision') && this.characteristics.collision.isEnabled();
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
     if(this.has('view3d')) this.characteristics.view3d.load(this).catch(function(error){ console.error(error); });
@@ -54,6 +55,11 @@
   };
   Entity.prototype.setPosition = function(x, z, y){ this.group.position.set(x, y || 0, z); };
   Entity.prototype.getPosition = function(){ return this.group.position; };
+  Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
+  Entity.prototype.getCollisionBoundsAt = function(x, y, z){
+    if(!this.collision) return null;
+    return this.characteristics.collision.getBoundsAt(this, x, y, z);
+  };
   Entity.prototype.reset = function(){ this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0); this.velocityY = 0; this.isGrounded = true; this.alive = true; };
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };

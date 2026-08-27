@@ -1,9 +1,11 @@
 // game.js — versión standalone movida a src, expone `Game` en window y arranca el juego
+// Encapsula la implementación del juego y evita contaminar el ámbito global.
 (function(){
   if(typeof THREE === 'undefined') return console.error('THREE no encontrado para Game');
   if(typeof EntityFactory === 'undefined') return console.error('EntityFactory no encontrada');
   if(typeof GameMap === 'undefined') return console.error('GameMap no encontrado');
 
+  // Inicializa la escena, la cámara, las entidades, los menús y los controles.
   function Game(){
     console.log('Game: constructor start');
     this.canvas = document.createElement('canvas'); document.body.appendChild(this.canvas);
@@ -18,6 +20,7 @@
     if(typeof OrbitControls === 'undefined') throw new Error('OrbitControls local no encontrado');
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableRotate = true; this.controls.enablePan = true; this.controls.target.set(0,0,0); this.controls.update();
+    this.controls.enabled = false;
 
     const am = new THREE.AmbientLight(0xffffff, 0.7); this.scene.add(am);
     const hemi = new THREE.HemisphereLight(0xffffff, 0x667085, 0.45); this.scene.add(hemi);
@@ -26,31 +29,98 @@
     const entities = Array.isArray(this.level.entities) ? this.level.entities : [];
     const self = this;
     this.entityFactory = new EntityFactory(window.EntityDefinitions);
+    // Convierte cada definición del nivel en una entidad jugable.
     this.entities = entities.map(function(definition){ return self.entityFactory.create(definition); });
+    // Localiza la entidad que representa al jugador.
     this.player = this.entities.find(function(entity){ return entity.type === 'Player'; });
     if(!this.player) throw new Error('No hay una entidad Player definida en el nivel');
     for(const entity of this.entities) this.scene.add(entity.group);
-    this.overlay = document.getElementById('overlay'); this.updateOverlay();
+    // Crea un helper de depuración para cada entidad con colisión.
+    this.debugBounds = this.entities.map(function(entity){
+      if(!entity.collision) return null;
+      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
+      const helper = new THREE.Box3Helper(self._toThreeBox(bounds), 0x00ff00);
+      helper.visible = false;
+      self.scene.add(helper);
+      return { entity:entity, helper:helper };
+    }).filter(Boolean);
+    this.debugAxes = new THREE.AxesHelper(this.mapSize);
+    this.debugAxes.visible = false;
+    this.scene.add(this.debugAxes);
+    this.debugAxisLabels = [
+      this._createAxisLabel('X', 0xff0000, new THREE.Vector3(this.mapSize, 0, 0)),
+      this._createAxisLabel('Y', 0x00ff00, new THREE.Vector3(0, this.mapSize, 0)),
+      this._createAxisLabel('Z', 0x0000ff, new THREE.Vector3(0, 0, this.mapSize))
+    ];
+    for(const label of this.debugAxisLabels){ label.visible = false; this.scene.add(label); }
+    this.overlay = document.getElementById('overlay');
+    this.debugOverlay = document.getElementById('debug-overlay');
+    this.debug = false;
+    this.debugFrameCount = 0;
+    this.debugLastUpdate = performance.now();
+    this.updateOverlay();
     this.gameOverMenu = window.MenuManager && window.MenuManager.get('game-over');
     if(!this.gameOverMenu) throw new Error('Menú game-over no encontrado');
+    // Conecta la acción de reinicio del menú con el juego.
     this.gameOverMenu.setAction('restartGame', function(){ self.restartGame(); });
+    // Conecta la acción de volver al menú principal.
     this.gameOverMenu.setAction('goToMainMenu', function(){ self.goToMainMenu(); });
     this.mainMenu = window.MenuManager && window.MenuManager.get('main-menu');
     if(!this.mainMenu) throw new Error('Menú principal no encontrado');
+    // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(){ self.start(); });
-    this.input = { forward:false, back:false, left:false, right:false };
-    window.addEventListener('keydown', function(e){ if(e.key === 'ArrowUp') self.input.forward = true; if(e.key === 'ArrowDown') self.input.back = true; if(e.key==='ArrowLeft') self.input.left = true; if(e.key==='ArrowRight') self.input.right = true; if(e.key === 'q' || e.key === 'Q') { e.preventDefault(); self.zoomCamera(-1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.zoomCamera(1); } if(e.key === ' ') { e.preventDefault(); self.player.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.resetCamera(); });
-    window.addEventListener('keyup', function(e){ if(e.key === 'ArrowUp') self.input.forward = false; if(e.key === 'ArrowDown') self.input.back = false; if(e.key==='ArrowLeft') self.input.left = false; if(e.key === 'ArrowRight') self.input.right = false; });
+    // Procesa las teclas de depuración, movimiento, salto y cámara.
+    window.addEventListener('keydown', function(e){ if(e.key === 'd' || e.key === 'D'){ self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'q' || e.key === 'Q') { e.preventDefault(); self.zoomCamera(-1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.zoomCamera(1); } if(e.key === ' ') { e.preventDefault(); self.player.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.resetCamera(); });
+    // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
   }
+  // Actualiza el texto de controles y vidas mostrado al jugador.
   Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • Q: acercar • A: alejar • R: reiniciar cámara • Vida: ' + this.playerHealth; };
+  // Activa o desactiva los elementos visuales y el contador del modo Debug.
+  Game.prototype.toggleDebug = function(){
+    this.debug = !this.debug;
+    if(this.debugOverlay) this.debugOverlay.hidden = !this.debug;
+    for(const debugBound of this.debugBounds) debugBound.helper.visible = this.debug;
+    this.debugAxes.visible = this.debug;
+    for(const label of this.debugAxisLabels) label.visible = this.debug;
+  };
+  // Crea una etiqueta 3D para identificar un eje de coordenadas.
+  Game.prototype._createAxisLabel = function(text, color, position){
+    const canvas = document.createElement('canvas');
+    canvas.width = 64; canvas.height = 64;
+    const context = canvas.getContext('2d');
+    context.font = 'bold 48px Arial'; context.textAlign = 'center'; context.textBaseline = 'middle';
+    context.fillStyle = '#' + color.toString(16).padStart(6, '0'); context.fillText(text, 32, 32);
+    const material = new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(canvas), transparent:true, depthTest:false });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.copy(position); sprite.scale.set(0.8, 0.8, 1);
+    return sprite;
+  };
+  // Actualiza la posición de los helpers y calcula los FPS periódicamente.
+  Game.prototype.updateDebug = function(t){
+    if(!this.debug || !this.debugOverlay) return;
+    for(const debugBound of this.debugBounds){
+      const position = debugBound.entity.group.position;
+      debugBound.helper.box.copy(this._toThreeBox(debugBound.entity.getCollisionBoundsAt(position.x, position.y, position.z)));
+    }
+    this.debugFrameCount += 1;
+    const elapsed = t - this.debugLastUpdate;
+    if(elapsed >= 500){
+      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed);
+      this.debugFrameCount = 0;
+      this.debugLastUpdate = t;
+    }
+  };
+  // Gestiona el daño recibido por el jugador y muestra Game Over cuando corresponde.
   Game.prototype.onPlayerHit = function(){
     if(this.gameOver) return;
     this.playerHealth -= 1;
     if(this.playerHealth <= 0){
       this.gameOver = true;
       this.started = false;
+      this.controls.enabled = false;
+      this.player.getCharacteristic('navigation').setEnabled(false);
       this.mainMenu.hide();
       this.updateOverlay();
       this.gameOverMenu.show();
@@ -58,60 +128,78 @@
     }
     this.resetLevel();
   };
+  // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
   Game.prototype.resetLevel = function(){
     for(const entity of this.entities) entity.reset();
     this.resetCamera();
     this.updateOverlay();
   };
+  // Reinicia la partida completa después de Game Over.
   Game.prototype.restartGame = function(){
     this.playerHealth = 3;
     this.gameOver = false;
     this.gameOverMenu.hide();
     this.resetLevel();
+    this.started = true;
+    this.controls.enabled = true;
+    this.player.getCharacteristic('navigation').setEnabled(true);
+    var self = this;
+    // Reanuda el ciclo de actualización después del reinicio.
+    requestAnimationFrame(function(t){ self._tick(t); });
   };
+  // Detiene la partida y devuelve la interfaz al menú principal.
   Game.prototype.goToMainMenu = function(){
     this.gameOver = false;
     this.started = false;
+    this.controls.enabled = false;
+    this.player.getCharacteristic('navigation').setEnabled(false);
     this.playerHealth = 3;
     this.gameOverMenu.hide();
     this.resetLevel();
     this.mainMenu.show();
   };
+  // Acerca o aleja la cámara dentro de los límites permitidos.
   Game.prototype.zoomCamera = function(direction){ this.camSize = Math.max(4, Math.min(30, this.camSize + direction)); this.onResize(); };
+  // Devuelve la cámara a su posición y objetivo originales.
   Game.prototype.resetCamera = function(){ this.camera.position.set(20,20,20); if(this.controls && this.controls.target) this.controls.target.set(0,0,0); if(this.controls && this.controls.update) this.controls.update(); };
+  // Actualiza el tamaño del renderizador y la proyección ortográfica.
   Game.prototype.onResize = function(){ const aspect = window.innerWidth / window.innerHeight; this.renderer.setSize(window.innerWidth, window.innerHeight); this.camera.left = -this.camSize * aspect; this.camera.right = this.camSize * aspect; this.camera.top = this.camSize; this.camera.bottom = -this.camSize; this.camera.updateProjectionMatrix(); };
-  Game.prototype.start = function(){ if(this.started || this.gameOver) return; this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; console.log('Game: start'); var self=this; requestAnimationFrame(function(t){ self._tick(t); }); };
+  // Oculta los menús y comienza el ciclo de actualización de la partida.
+  Game.prototype.start = function(){ if(this.started || this.gameOver) return; this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.controls.enabled = true; this.player.getCharacteristic('navigation').setEnabled(true); console.log('Game: start'); var self=this; requestAnimationFrame(function(t){ self._tick(t); }); };
+  // Comprueba si una posición del jugador invade los límites o un edificio.
   Game.prototype._collides = function(x, z, y){
     if(!this.player.collision) return false;
-    const radius = this.player.radius;
-    if(x - radius < -this.mapSize / 2 || x + radius > this.mapSize / 2 || z - radius < -this.mapSize / 2 || z + radius > this.mapSize / 2) return true;
+    const bounds = this.player.getCollisionBoundsAt(x, y, z);
+    if(!bounds) return false;
+    if(bounds.minX < -this.mapSize / 2 || bounds.maxX > this.mapSize / 2 || bounds.minZ < -this.mapSize / 2 || bounds.maxZ > this.mapSize / 2) return true;
     for(const box of this.map.getColliders()){
-      if(y >= box.topY - 0.01) continue;
-      const closestX = Math.max(box.minX, Math.min(x, box.maxX));
-      const closestZ = Math.max(box.minZ, Math.min(z, box.maxZ));
-      const dx = x - closestX;
-      const dz = z - closestZ;
-      if(dx * dx + dz * dz < radius * radius) return true;
+      if(bounds.maxY <= box.topY - 0.01) continue;
+      if(this._overlaps2d(bounds, box)) return true;
+    }
+    for(const entity of this.entities){
+      if(entity === this.player || !entity.collision) continue;
+      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
+      if(this._overlaps2d(bounds, entityBounds) && this._overlapsY(bounds, entityBounds)) return true;
     }
     return false;
   };
+  // Calcula la altura del edificio sobre la que puede aterrizar el jugador.
   Game.prototype._getLandingHeight = function(x, z, oldY, nextY){
     if(this.player.velocityY > 0 || nextY >= oldY) return 0;
     let landingY = 0;
-    for(const box of this.map.getColliders()){
-      const closestX = Math.max(box.minX, Math.min(x, box.maxX));
-      const closestZ = Math.max(box.minZ, Math.min(z, box.maxZ));
-      const dx = x - closestX;
-      const dz = z - closestZ;
-      if(dx * dx + dz * dz <= this.player.radius * this.player.radius && oldY >= box.topY && nextY <= box.topY) landingY = Math.max(landingY, box.topY);
+    const colliders = this.map.getColliders().concat(this._getEntityColliders(this.player));
+    for(const box of colliders){
+      const bounds = this.player.getCollisionBoundsAt(x, nextY, z);
+      if(this._overlaps2d(bounds, box) && oldY >= box.topY && nextY <= box.topY) landingY = Math.max(landingY, box.topY);
     }
     return landingY;
   };
+  // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t;
-    if(!this.gameOver){
-      var move = new THREE.Vector3();
-      if(this.input.forward) move.z -= 1; if(this.input.back) move.z += 1; if(this.input.left) move.x -= 1; if(this.input.right) move.x += 1;
+    this.updateDebug(t);
+    if(this.started && !this.gameOver){
+      var move = this.player.getCharacteristic('navigation').getDirection();
       const position = this.player.getPosition(); const speed = this.player.characteristics.movement.speed;
       const nextX = position.x + move.x * speed * dt; const nextZ = position.z + move.z * speed * dt;
       if(this._collides(nextX, position.z, position.y)) move.x = 0; if(this._collides(position.x, nextZ, position.y)) move.z = 0;
@@ -120,6 +208,7 @@
     }
     if(this.controls && this.controls.update) this.controls.update(); this.renderer.render(this.scene, this.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
+  // Actualiza el comportamiento de persecución y contacto de las entidades.
   Game.prototype._updateEntities = function(dt){
     const playerPosition = this.player.getPosition();
     for(const entity of this.entities){
@@ -128,20 +217,48 @@
       if(direction.lengthSq() === 0) continue;
       direction.normalize(); const speed = entity.characteristics.movement.speed;
       const nextX = entity.group.position.x + direction.x * speed * dt; const nextZ = entity.group.position.z + direction.z * speed * dt; const move = new THREE.Vector3();
-      if(!entity.collision || !this._entityCollides(nextX, entity.group.position.z, entity)) move.x = direction.x;
-      if(!entity.collision || !this._entityCollides(entity.group.position.x, nextZ, entity)) move.z = direction.z;
+      if(!entity.collision || !this._entityCollides(nextX, entity.group.position.z, entity, this.player)) move.x = direction.x;
+      if(!entity.collision || !this._entityCollides(entity.group.position.x, nextZ, entity, this.player)) move.z = direction.z;
       entity.update(move, dt, 0);
-      if(Math.hypot(playerPosition.x - entity.group.position.x, playerPosition.z - entity.group.position.z) < this.player.radius + entity.radius){ entity.alive = false; this.onPlayerHit(); }
+      const playerBounds = this.player.getCollisionBoundsAt(playerPosition.x, playerPosition.y, playerPosition.z);
+      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
+      if(this._overlaps2d(playerBounds, entityBounds) && this._overlapsY(playerBounds, entityBounds)){ entity.alive = false; this.onPlayerHit(); }
     }
   };
-  Game.prototype._entityCollides = function(x, z, entity){
-    if(x - entity.radius < -this.mapSize / 2 || x + entity.radius > this.mapSize / 2 || z - entity.radius < -this.mapSize / 2 || z + entity.radius > this.mapSize / 2) return true;
+  // Comprueba la colisión de una entidad con los límites y edificios del mapa.
+  Game.prototype._entityCollides = function(x, z, entity, excludedEntity){
+    const bounds = entity.getCollisionBoundsAt(x, entity.group.position.y, z);
+    if(!bounds) return false;
+    if(bounds.minX < -this.mapSize / 2 || bounds.maxX > this.mapSize / 2 || bounds.minZ < -this.mapSize / 2 || bounds.maxZ > this.mapSize / 2) return true;
     for(const box of this.map.getColliders()){
-      const closestX = Math.max(box.minX, Math.min(x, box.maxX)); const closestZ = Math.max(box.minZ, Math.min(z, box.maxZ));
-      const dx = x - closestX; const dz = z - closestZ; if(dx * dx + dz * dz < entity.radius * entity.radius) return true;
+      if(this._overlaps2d(bounds, box)) return true;
+    }
+    for(const otherEntity of this.entities){
+      if(otherEntity === entity || otherEntity === excludedEntity || !otherEntity.collision) continue;
+      const otherBounds = otherEntity.getCollisionBoundsAt(otherEntity.group.position.x, otherEntity.group.position.y, otherEntity.group.position.z);
+      if(this._overlaps2d(bounds, otherBounds) && this._overlapsY(bounds, otherBounds)) return true;
     }
     return false;
   };
+  Game.prototype._getEntityColliders = function(excludedEntity){
+    return this.entities.filter(function(entity){
+      return entity !== excludedEntity && entity.collision;
+    }).map(function(entity){
+      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
+      return { minX:bounds.minX, maxX:bounds.maxX, minZ:bounds.minZ, maxZ:bounds.maxZ, topY:bounds.maxY };
+    });
+  };
+  // Convierte los límites numéricos en una caja compatible con Three.js.
+  Game.prototype._toThreeBox = function(bounds){
+    return new THREE.Box3(
+      new THREE.Vector3(bounds.minX, bounds.minY, bounds.minZ),
+      new THREE.Vector3(bounds.maxX, bounds.maxY, bounds.maxZ)
+    );
+  };
+  // Determina si dos cajas se solapan en el plano horizontal X/Z.
+  Game.prototype._overlaps2d = function(first, second){ return first.minX < second.maxX && first.maxX > second.minX && first.minZ < second.maxZ && first.maxZ > second.minZ; };
+  // Determina si dos cajas se solapan verticalmente en el eje Y.
+  Game.prototype._overlapsY = function(first, second){ return first.minY < second.maxY && first.maxY > second.minY; };
 
   try{ new Game(); }catch(err){ console.error('Error iniciando Game', err); const overlay = document.getElementById('overlay') || document.body.appendChild(document.createElement('div')); overlay.style.background='rgba(128,0,0,0.9)'; overlay.style.color='#fff'; overlay.style.padding='8px'; overlay.style.borderRadius='6px'; overlay.textContent = 'Error inicializando el juego: ' + (err && err.message ? err.message : String(err)); }
   window.Game = Game;
