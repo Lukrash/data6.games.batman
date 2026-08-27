@@ -21,5 +21,17 @@
       "collision": { "radius": 0 }
     },
     "visual": { "shape": "building", "color": 1053204 }
+  },
+  "ModelObj": {
+    "characteristics": {
+      "view3d": { "path": "./Models/test.obj", "scale": 1.5 }
+    },
+    "visual": { "shape": "model" }
+  },
+  "ModelGlb": {
+    "characteristics": {
+      "view3d": { "path": "./Models/test.glb", "scale": 1.5 }
+    },
+    "visual": { "shape": "model" }
   }
 }

@@ -5,7 +5,8 @@
     gravity: GravityCharacteristic,
     collision: CollisionCharacteristic,
     jump: JumpCharacteristic,
-    chase: ChaseCharacteristic
+    chase: ChaseCharacteristic,
+    view3d: View3dCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
@@ -19,6 +20,7 @@
     this.collision = this.has('collision');
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
+    if(this.has('view3d')) this.characteristics.view3d.load(this).catch(function(error){ console.error(error); });
     this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
   }
   Entity.prototype._addCharacteristics = function(){

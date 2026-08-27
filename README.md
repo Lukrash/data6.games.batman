@@ -129,7 +129,7 @@ const Level1 = {
 
 Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo (`Player`, `Enemy` o `Building`); `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Por ejemplo, `movement` permite `move`, `gravity` permite caer, `collision` activa colisiones y `jump` permite saltar. Los edificios necesitan además `width`, `depth` y `height`.
 
-Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. Cada característica debe tener su implementación en un fichero propio dentro de `src/entities/characteristics/`; `Entity.js` solo la instancia y delega sus acciones.
+Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. Cada característica debe tener su implementación en un fichero propio dentro de `src/entities/characteristics/`; `Entity.js` solo la instancia y delega sus acciones. La característica `view3d` carga modelos OBJ mediante `OBJLoader` de Three.js.
 
 ## Próximos pasos
 
