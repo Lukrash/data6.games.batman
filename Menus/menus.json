@@ -1,0 +1,12 @@
+{
+  "menus": [
+    {
+      "id": "main-menu",
+      "file": "MainMenu.json"
+    },
+    {
+      "id": "game-over",
+      "file": "GameOver.json"
+    }
+  ]
+}

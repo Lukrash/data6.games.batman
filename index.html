@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Batman - Isométrico (Proyecto)</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="overlay">Flechas: mover • Espacio: saltar • Q: acercar • A: alejar • R: reiniciar cámara</div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./thirdParty/three.js/three.module.js"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from './thirdParty/three.js/three.module.js';
+      import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
+      import { MenuManager } from './src/menus/MenuManager.js';
+      import './Levels/Level1.js';
+      const entityDefinitions = await fetch('./Entities/entities.json').then(response => response.json());
+
+      window.THREE = THREE;
+      window.OrbitControls = OrbitControls;
+      window.EntityDefinitions = entityDefinitions;
+      const menuManager = await new MenuManager('./Menus/menus.json').load();
+      window.MenuManager = menuManager;
+
+      for (const source of [
+        'entities/characteristics/Movement.js',
+        'entities/characteristics/Gravity.js',
+        'entities/characteristics/Collision.js',
+        'entities/characteristics/Jump.js',
+        'entities/characteristics/Chase.js',
+        'entities/Entity.js',
+        'entities/EntityFactory.js',
+        'Map.js',
+        'Game.js'
+      ]) {
+        await import(`./src/${source}`);
+      }
+    </script>
+  </body>
+</html>

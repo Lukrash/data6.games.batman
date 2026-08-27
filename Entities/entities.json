@@ -1,0 +1,25 @@
+{
+  "Player": {
+    "characteristics": {
+      "movement": { "speed": 3 },
+      "gravity": { "acceleration": 18 },
+      "collision": { "radius": 0.6 },
+      "jump": { "force": 6 }
+    },
+    "visual": { "shape": "player", "color": 1118481 }
+  },
+  "Enemy": {
+    "characteristics": {
+      "movement": { "speed": 1.2 },
+      "chase": true,
+      "collision": { "radius": 0.35 }
+    },
+    "visual": { "shape": "enemy", "color": 9109504 }
+  },
+  "Building": {
+    "characteristics": {
+      "collision": { "radius": 0 }
+    },
+    "visual": { "shape": "building", "color": 1053204 }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "main-menu",
+  "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 },
+  "visibleInitially": true,
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Batman",
+      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "start",
+      "type": "button",
+      "label": "Empezar juego",
+      "action": "startGame",
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+    }
+  ]
+}

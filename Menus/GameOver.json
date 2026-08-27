@@ -1,0 +1,27 @@
+{
+  "id": "game-over",
+  "position": { "x": "0", "y": "0" },
+  "visibleInitially": false,
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Game Over",
+      "position": { "x": "50%", "y": "35%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "restart",
+      "type": "button",
+      "label": "Volver a jugar",
+      "action": "restartGame",
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "main-menu",
+      "type": "button",
+      "label": "Menú principal",
+      "action": "goToMainMenu",
+      "position": { "x": "50%", "y": "78%", "anchorX": 50, "anchorY": 50 }
+    }
+  ]
+}
