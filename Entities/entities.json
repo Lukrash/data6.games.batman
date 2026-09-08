@@ -32,14 +32,6 @@
     },
     "visual": { "shape": "enemy", "color": 9109504 }
   },
-  "Building": {
-    "characteristics": {
-      "collision": [
-        { "boundingBox": { "width": "instance.width", "height": "instance.height", "depth": "instance.depth" } }
-      ]
-    },
-    "visual": { "shape": "building", "color": 1053204 }
-  },
   "CaveTile": {
     "characteristics": {
       "view3d": { 

@@ -4,11 +4,10 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 ## Estado del desarrollo
 
-- Escena 3D isométrica con jugador, mapa, edificios y enemigos.
+- Escena 3D isométrica con jugador, modelos y enemigos.
 - Three.js y `OrbitControls` se cargan desde la carpeta local `thirdParty/three.js`.
 - Iluminación ambiental, hemisférica y direccional para mejorar la visibilidad.
-- Colisiones contra los edificios y los límites del mapa.
-- Los edificios funcionan como plataformas: el jugador puede saltar sobre ellos y caminar por sus techos.
+- Colisiones contra los modelos declarados en cada nivel y sus límites.
 - Salto con gravedad mediante la barra espaciadora.
 - Zoom de cámara con `W` y `S`.
 - Giro de cámara de 90 grados con `A` y `D`.
@@ -55,9 +54,9 @@ python -m http.server 8000
 - `src/entities/Entity.js`: entidad genérica que interpreta las características y acciones.
 - `src/entities/EntityFactory.js`: crea entidades a partir del catálogo JSON.
 - `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js` y `View3d.js`).
-- `src/Map.js`: suelo, edificios y cajas de colisión con altura.
+- `src/Game.js`: escena, límites y cajas de colisión de las entidades.
 - `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
-- `Levels/Level1.js`: definición de la pantalla inicial, las posiciones de inicio, su tamaño y sus edificios.
+- `Levels/Level1.js`: definición de la pantalla inicial, sus modelos y las posiciones de inicio.
 - `Levels/Level2.js`: nivel básico de prueba conectado mediante portales.
 - `Menus/GameOver.json`: configuración del título, botones y acciones del menú Game Over.
 - `Menus/MainMenu.json`: configuración de la pantalla inicial y su botón para empezar.
@@ -127,7 +126,7 @@ const Level1 = {
     entities: [
         { type: 'Player', x: 0.5, y: 0, z: 0.5 },
         { type: 'Enemy', x: 6, y: 0, z: 6 },
-        { type: 'Building', x: 0, y: 0, z: -5, width: 3, depth: 2, height: 3 }
+        { type: 'CaveTile', x: 0, y: 0, z: 0, width: 1, depth: 0.5, height: 1 }
     ]
 };
 ```
@@ -271,7 +270,7 @@ En este ejemplo, la primera caja cubre la base de la entidad y la segunda crea u
 Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. La entidad del nivel puede añadir parámetros propios de esa instancia, como las dimensiones de un edificio:
 
 ```js
-{ type: 'Building', x: 0, y: 0, z: -5, width: 3, depth: 2, height: 3 }
+{ type: 'CaveTile', x: 0, y: 0, z: 0, width: 1, depth: 0.5, height: 1 }
 ```
 
 ## Próximos pasos

@@ -3,7 +3,6 @@
 (function(){
   if(typeof THREE === 'undefined') return console.error('THREE no encontrado para Game');
   if(typeof EntityFactory === 'undefined') return console.error('EntityFactory no encontrada');
-  if(typeof GameMap === 'undefined') return console.error('GameMap no encontrado');
 
   // Inicializa la escena, la cámara, las entidades, los menús y los controles.
   function Game(){
@@ -12,7 +11,7 @@
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio); this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setClearColor(0x171923); this.renderer.shadowMap.enabled = true;
-    this.scene = new THREE.Scene(); this.level = window.Level1 || { mapSize: 16 }; this.mapSize = this.level.mapSize; this.gameOver = false; this.started = false; this.camSize = 12;
+    this.scene = new THREE.Scene(); this.level = window.Level1 || { entities: [] }; this.gameOver = false; this.started = false; this.camSize = 12; this.debugAxisSize = 16;
     const aspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.OrthographicCamera(-this.camSize * aspect, this.camSize * aspect, this.camSize, -this.camSize, 0.1, 1000);
     this.camera.position.set(20,20,20); this.camera.lookAt(0,0,0);
@@ -25,7 +24,6 @@
     const am = new THREE.AmbientLight(0xffffff, 0.7); this.scene.add(am);
     const hemi = new THREE.HemisphereLight(0xffffff, 0x667085, 0.45); this.scene.add(hemi);
     const dir = new THREE.DirectionalLight(0xffffff, 1.3); dir.position.set(10,20,10); dir.castShadow = true; this.scene.add(dir);
-    this.map = new GameMap(this.mapSize, 1, this.level); this.map.addTo(this.scene);
     const entities = Array.isArray(this.level.entities) ? this.level.entities : [];
     const self = this;
     this.entityFactory = new EntityFactory(window.EntityDefinitions);
@@ -50,13 +48,13 @@
         return { entity:entity, helper:helper, index:index };
       });
     }).filter(Boolean);
-    this.debugAxes = new THREE.AxesHelper(this.mapSize);
+    this.debugAxes = new THREE.AxesHelper(this.debugAxisSize);
     this.debugAxes.visible = false;
     this.scene.add(this.debugAxes);
     this.debugAxisLabels = [
-      this._createAxisLabel('X', 0xff0000, new THREE.Vector3(this.mapSize, 0, 0)),
-      this._createAxisLabel('Y', 0x00ff00, new THREE.Vector3(0, this.mapSize, 0)),
-      this._createAxisLabel('Z', 0x0000ff, new THREE.Vector3(0, 0, this.mapSize))
+      this._createAxisLabel('X', 0xff0000, new THREE.Vector3(this.debugAxisSize, 0, 0)),
+      this._createAxisLabel('Y', 0x00ff00, new THREE.Vector3(0, this.debugAxisSize, 0)),
+      this._createAxisLabel('Z', 0x0000ff, new THREE.Vector3(0, 0, this.debugAxisSize))
     ];
     for(const label of this.debugAxisLabels){ label.visible = false; this.scene.add(label); }
     this.overlay = document.getElementById('overlay');
@@ -93,12 +91,9 @@
     this.levelTransitioned = true;
     this.levelLoading = true;
     if(this.loadingOverlay) this.loadingOverlay.hidden = false;
-    if(this.map && this.map.group) this.scene.remove(this.map.group);
     for(const entity of this.entities) this.scene.remove(entity.group);
     for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
     this.level = nextLevel;
-    this.mapSize = nextLevel.mapSize || 16;
-    this.map = new GameMap(this.mapSize, 1, nextLevel); this.map.addTo(this.scene);
     const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
     const self = this;
     this.entities = definitions.map(function(definition){ return self.entityFactory.create(definition); });
@@ -121,9 +116,9 @@
       });
     }).filter(Boolean);
     this.debugAxes.position.set(0, 0, 0);
-    this.debugAxisLabels[0].position.set(this.mapSize, 0, 0);
-    this.debugAxisLabels[1].position.set(0, this.mapSize, 0);
-    this.debugAxisLabels[2].position.set(0, 0, this.mapSize);
+    this.debugAxisLabels[0].position.set(this.debugAxisSize, 0, 0);
+    this.debugAxisLabels[1].position.set(0, this.debugAxisSize, 0);
+    this.debugAxisLabels[2].position.set(0, 0, this.debugAxisSize);
     this._setNavigationEnabled(this.started && !this.gameOver);
     this.updateOverlay();
     const entitiesReady = this.entities.map(function(entity){ return entity.ready; });
@@ -271,38 +266,13 @@
     if(!this.controlledEntity || !this.controlledEntity.collision) return false;
     const bounds = this.controlledEntity.getCollisionBoundsAt(x, y, z);
     if(!bounds.length) return false;
-    if(bounds.some(this._outsideMap, this)) return true;
     if(this._checkPortalCollision(this.controlledEntity, bounds)) return false;
-    for(const box of this.map.getColliders()){
-      if(bounds.some(function(bound){ return this._blocksFromPosition(bound, box); }, this)) return true;
-    }
     for(const entity of this.entities){
       if(entity === this.controlledEntity || !entity.collision) continue;
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       if(this._overlapsAny(bounds, entityBounds)) return true;
     }
     return false;
-  };
-  // Calcula la altura del edificio sobre la que puede aterrizar el jugador.
-  Game.prototype._getLandingHeight = function(x, z, oldY, nextY){
-    if(!this.controlledEntity) return 0;
-    if(this.controlledEntity.velocityY > 0 || nextY >= oldY) return 0;
-    let landingY = 0;
-    const colliders = this.map.getColliders().concat(this._getEntityColliders(this.controlledEntity));
-    const oldBounds = this.controlledEntity.getCollisionBoundsAt(x, oldY, z);
-    const nextBounds = this.controlledEntity.getCollisionBoundsAt(x, nextY, z);
-    for(const box of colliders){
-      for(let index = 0; index < nextBounds.length; index += 1){
-        const oldBound = oldBounds[index];
-        const nextBound = nextBounds[index];
-        if(!oldBound || !nextBound) continue;
-        if(this._overlaps2d(nextBound, box) && oldBound.minY >= box.topY && nextBound.minY <= box.topY){
-          const entityBaseY = nextY + (box.topY - nextBound.minY);
-          landingY = Math.max(landingY, entityBaseY);
-        }
-      }
-    }
-    return landingY;
   };
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
@@ -317,18 +287,16 @@
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(this._collides(position.x, nextZ, position.y)) move.z = 0;
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
-      const nextY = position.y + this.controlledEntity.velocityY * dt - 9 * dt * dt; const landingY = this._getLandingHeight(nextX, nextZ, position.y, nextY);
-      const ceilingY = this._getCeilingHeight(nextX, nextZ, position.y, nextY, this.controlledEntity.velocityY > 0);
+      const gravity = this.controlledEntity.getCharacteristic('gravity');
+      const nextY = gravity ? position.y + (this.controlledEntity.velocityY - gravity.acceleration * dt) * dt : position.y;
+      const landingY = this._getLandingHeight(this.controlledEntity, nextX, nextZ, position.y, nextY);
       this.controlledEntity.update(move, dt, landingY);
-      if(ceilingY !== null){
-        this.controlledEntity.getPosition().y = ceilingY;
-        this.controlledEntity.velocityY = 0;
-      }
     }
     if(this.started && !this.gameOver){
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       this._updateEntities(dt);
+      if(this._hasEntityFallen()) this.goToMainMenu();
     }
     if(this.controls && this.controls.update) this.controls.update(); this.renderer.render(this.scene, this.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
@@ -356,7 +324,10 @@
       const nextX = entity.group.position.x + direction.x * speed * dt; const nextZ = entity.group.position.z + direction.z * speed * dt; const move = new THREE.Vector3();
       if(!entity.collision || !this._entityCollides(nextX, entity.group.position.z, entity, this.controlledEntity)) move.x = direction.x;
       if(!entity.collision || !this._entityCollides(entity.group.position.x, nextZ, entity, this.controlledEntity)) move.z = direction.z;
-      entity.update(move, dt, 0);
+      const gravity = entity.getCharacteristic('gravity');
+      const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
+      const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
+      entity.update(move, dt, landingY);
       const targetBounds = this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z);
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       if(this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
@@ -381,18 +352,17 @@
       const nextZ = position.z + move.z * speed * dt;
       if(this._entityCollides(nextX, position.z, entity)) move.x = 0;
       if(this._entityCollides(position.x, nextZ, entity)) move.z = 0;
-      entity.update(move, dt, 0);
+      const gravity = entity.getCharacteristic('gravity');
+      const nextY = gravity ? position.y + (entity.velocityY - gravity.acceleration * dt) * dt : position.y;
+      const landingY = this._getLandingHeight(entity, nextX, nextZ, position.y, nextY);
+      entity.update(move, dt, landingY);
     }
   };
   // Comprueba la colisión de una entidad con los límites y edificios del mapa.
   Game.prototype._entityCollides = function(x, z, entity, excludedEntity){
     const bounds = entity.getCollisionBoundsAt(x, entity.group.position.y, z);
     if(!bounds.length) return false;
-    if(bounds.some(this._outsideMap, this)) return true;
     if(this._checkPortalCollision(entity, bounds)) return false;
-    for(const box of this.map.getColliders()){
-      if(bounds.some(function(bound){ return this._blocksFromPosition(bound, box); }, this)) return true;
-    }
     for(const otherEntity of this.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || !otherEntity.collision) continue;
       const otherBounds = otherEntity.getCollisionBoundsAt(otherEntity.group.position.x, otherEntity.group.position.y, otherEntity.group.position.z);
@@ -408,25 +378,34 @@
       return bounds.map(function(bound){ return { minX:bound.minX, maxX:bound.maxX, minY:bound.minY, maxY:bound.maxY, minZ:bound.minZ, maxZ:bound.maxZ, topY:bound.maxY }; });
     });
   };
-  // Calcula la posición donde la entidad debe detenerse al golpear un techo.
-  Game.prototype._getCeilingHeight = function(x, z, oldY, nextY, isAscending){
-    if(!this.controlledEntity || !isAscending || nextY <= oldY) return null;
-    const colliders = this.map.getColliders().concat(this._getEntityColliders(this.controlledEntity));
-    const oldBounds = this.controlledEntity.getCollisionBoundsAt(x, oldY, z);
-    const nextBounds = this.controlledEntity.getCollisionBoundsAt(x, nextY, z);
-    let ceilingY = null;
-    for(const box of colliders){
+  // Reinicia la partida si alguna entidad cae fuera del nivel.
+  Game.prototype._hasEntityFallen = function(){
+    return this.entities.some(function(entity){ return entity.getPosition().y < -20; });
+  };
+  // Devuelve la altura de otra entidad sobre la que puede aterrizar la entidad actual.
+  Game.prototype._getLandingHeight = function(entity, x, z, oldY, nextY){
+    if(!entity.has('gravity') || nextY >= oldY) return null;
+    const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);
+    const oldBounds = entity.getCollisionBoundsAt(x, oldY, z);
+    if(!nextBounds || !oldBounds) return null;
+    let landingY = null;
+    for(const other of this.entities){
+      if(other === entity || !other.collision) continue;
+      const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
         const nextBound = nextBounds[index];
         if(!oldBound || !nextBound) continue;
-        if(this._overlaps2d(nextBound, box) && oldBound.maxY <= box.minY && nextBound.maxY >= box.minY){
-          const entityBaseY = nextY + (box.minY - nextBound.maxY);
-          ceilingY = ceilingY === null ? entityBaseY : Math.min(ceilingY, entityBaseY);
+        for(const otherBound of otherBounds){
+          if(!this._overlaps2d(nextBound, otherBound)) continue;
+          if(oldBound.minY >= otherBound.maxY && nextBound.minY <= otherBound.maxY){
+            const candidate = nextY + (otherBound.maxY - nextBound.minY);
+            landingY = landingY === null ? candidate : Math.max(landingY, candidate);
+          }
         }
       }
     }
-    return ceilingY;
+    return landingY;
   };
   // Convierte los límites numéricos en una caja compatible con Three.js.
   Game.prototype._toThreeBox = function(bounds){
@@ -443,13 +422,6 @@
   Game.prototype._overlapsAny = function(firstBounds, secondBounds){
     return firstBounds.some(function(first){ return secondBounds.some(function(second){ return this._overlaps2d(first, second) && this._overlapsY(first, second); }, this); }, this);
   };
-  // Bloquea el volumen salvo cuando la entidad esta completamente por debajo del obstaculo.
-  Game.prototype._blocksFromPosition = function(first, second){
-    if(first.maxY <= second.minY) return false;
-    return this._overlapsAny([first], [second]);
-  };
-  // Comprueba si una caja sale de los límites del mapa.
-  Game.prototype._outsideMap = function(bounds){ return bounds.minX < -this.mapSize / 2 || bounds.maxX > this.mapSize / 2 || bounds.minZ < -this.mapSize / 2 || bounds.maxZ > this.mapSize / 2; };
 
   try{ new Game(); }catch(err){ console.error('Error iniciando Game', err); const overlay = document.getElementById('overlay') || document.body.appendChild(document.createElement('div')); overlay.style.background='rgba(128,0,0,0.9)'; overlay.style.color='#fff'; overlay.style.padding='8px'; overlay.style.borderRadius='6px'; overlay.textContent = 'Error inicializando el juego: ' + (err && err.message ? err.message : String(err)); }
   window.Game = Game;

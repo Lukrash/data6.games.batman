@@ -1,6 +1,5 @@
 const LevelExample = {
   name: 'RoomDummy',
-  mapSize: 16,
   entities: [
     { type: 'Player', x: 0.5, y: 0, z: 0.5 },
     { type: 'ModelObj', x: 0, y: 10, z: 0 },

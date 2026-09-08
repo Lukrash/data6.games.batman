@@ -52,9 +52,6 @@
     } else if(visual.shape === 'enemy'){
       mesh = new THREE.Mesh(new THREE.SphereGeometry(this.radius, 12, 12), new THREE.MeshStandardMaterial({color:color}));
       mesh.position.y = this.radius; this.group.add(mesh);
-    } else if(visual.shape === 'building'){
-      mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color}));
-      mesh.position.y = this.instance.height / 2; this.group.add(mesh);
     } else if(visual.shape === 'portal'){
       mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color, emissive:color, emissiveIntensity:0.35}));
       mesh.position.y = this.instance.height / 2; this.group.add(mesh);
@@ -80,10 +77,6 @@
   Entity.prototype.update = function(move, dt, groundY){
     this.perform('move', move, dt);
     if(this.has('gravity')) this.characteristics.gravity.update(this, dt, groundY);
-  };
-  Entity.prototype.getCollider = function(){
-    if(this.type !== 'Building' && this.type !== 'building') return null;
-    return { minX:this.group.position.x - this.instance.width / 2, maxX:this.group.position.x + this.instance.width / 2, minZ:this.group.position.z - this.instance.depth / 2, maxZ:this.group.position.z + this.instance.depth / 2, topY:this.group.position.y + this.instance.height };
   };
   window.Entity = Entity;
 })();
