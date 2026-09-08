@@ -2,13 +2,14 @@ const Level1 = {
   name: 'Room01',
   mapSize: 16,
   entities: [
-    { type: 'Player', x: -3, y: 2, z: 1, width: 1, depth: 1, height: 0.5 },
+    { type: 'Player', x: -3.5, y: 5, z: 0.5, width: 1, depth: 1, height: 0.5 },
+    { type: 'Portal', x: 3.5, y: 0, z: 0.5, width: 1, depth: 1, height: 2, portal: { level: 'Level2', position: { x: 0, y: 0, z: 0 } } },
+    //Suelo
     { type: 'CaveTile', x: 0, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -1, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -2, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -3, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -4, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: -5, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 1, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 2, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 3, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -18,30 +19,35 @@ const Level1 = {
     { type: 'CaveTile', x: -2, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -3, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -4, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: -5, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 1, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 2, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 3, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: 4, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: 0, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', x: -1, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: -2, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: -3, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: -4, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: 1, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: 2, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: 3, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveTile', x: 4, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWallSimple', x: 3, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: 2, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: 1, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: -2, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: -3, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: -4, y: 0.5, z: -0.75, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallSimple', x: -4.75, y: 0.5, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallSimple', x: -4.75, y: 0.5, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', x: -1, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveTile', x: 0, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    // Pared Oeste
+    { type: 'CaveWallPlaneSimple', x: -4, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -3, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -2, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -1, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 0, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 1, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 2, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 3, y: 0.5, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    // Pared Norte
+    { type: 'CaveWallPlaneSimple', x: -4.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -4.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation:{ x:0, y: 0, z:0 } },
+    // Pared Este
+    { type: 'CaveWallPlaneSimple', x: -4, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: -2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 1, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallPlaneSimple', x: 3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+
   ]
 };
 
 window.Level1 = Level1;
+window.Levels = window.Levels || {};
+window.Levels.Level1 = Level1;

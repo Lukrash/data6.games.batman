@@ -9,6 +9,7 @@
   <body>
     <div id="overlay">Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • Z: Debug • R: reiniciar cámara</div>
     <div id="debug-overlay" hidden>FPS: 0</div>
+    <div id="loading-overlay" hidden><span>Cargando nivel</span><span class="loading-dots" aria-hidden="true"></span></div>
     <script type="importmap">
       {
         "imports": {
@@ -21,6 +22,7 @@
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
       import { MenuManager } from './src/menus/MenuManager.js';
       import './Levels/Level1.js';
+      import './Levels/Level2.js';
       const entityDefinitions = await fetch('./Entities/entities.json').then(response => response.json());
 
       window.THREE = THREE;
@@ -36,6 +38,7 @@
         'entities/characteristics/Jump.js',
         'entities/characteristics/Chase.js',
         'entities/characteristics/Navigation.js',
+        'entities/characteristics/Portal.js',
         'entities/characteristics/Life.js',
         'entities/characteristics/View3d.js',
         'entities/Entity.js',

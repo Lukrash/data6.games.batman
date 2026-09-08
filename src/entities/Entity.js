@@ -8,6 +8,7 @@
     chase: ChaseCharacteristic,
     view3d: View3dCharacteristic,
     navigation: NavigationCharacteristic,
+    portal: PortalCharacteristic,
     life: LifeCharacteristic
   };
   function Entity(definition, instance){
@@ -22,7 +23,10 @@
     this.collision = this.has('collision') && this.characteristics.collision.isEnabled();
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
-    if(this.has('view3d')) this.characteristics.view3d.load(this).catch(function(error){ console.error(error); });
+    if(this.has('portal')) this.group.visible = false;
+    this.ready = this.has('view3d')
+      ? this.characteristics.view3d.load(this).catch(function(error){ console.error(error); })
+      : Promise.resolve();
     this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
   }
   Entity.prototype._addCharacteristics = function(){
@@ -30,7 +34,8 @@
     for(const name of Object.keys(definitions)){
       const Characteristic = characteristicTypes[name];
       if(!Characteristic) throw new Error('Caracteristica no definida: ' + name);
-      const options = definitions[name] === true ? {} : definitions[name];
+      let options = definitions[name] === true ? {} : definitions[name];
+      if(name === 'portal' && this.instance.portal) options = Object.assign({}, options, this.instance.portal);
       this.characteristics[name] = new Characteristic(options || {});
     }
   };
@@ -49,6 +54,9 @@
       mesh.position.y = this.radius; this.group.add(mesh);
     } else if(visual.shape === 'building'){
       mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color}));
+      mesh.position.y = this.instance.height / 2; this.group.add(mesh);
+    } else if(visual.shape === 'portal'){
+      mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color, emissive:color, emissiveIntensity:0.35}));
       mesh.position.y = this.instance.height / 2; this.group.add(mesh);
     }
     this.group.castShadow = true;

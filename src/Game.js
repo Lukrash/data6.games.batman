@@ -33,7 +33,11 @@
     this.entities = entities.map(function(definition){ return self.entityFactory.create(definition); });
     // Localiza la entidad controlada por las características de navegación y movimiento.
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
-    for(const entity of this.entities) this.scene.add(entity.group);
+    this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
+    for(const entity of this.entities){
+      if(entity.has('portal')) entity.group.visible = this.debug;
+      this.scene.add(entity.group);
+    }
     // Crea un helper de depuración para cada entidad con colisión.
     this.debugBounds = this.entities.flatMap(function(entity, entityIndex){
       if(!entity.collision) return null;
@@ -57,7 +61,9 @@
     for(const label of this.debugAxisLabels){ label.visible = false; this.scene.add(label); }
     this.overlay = document.getElementById('overlay');
     this.debugOverlay = document.getElementById('debug-overlay');
+    this.loadingOverlay = document.getElementById('loading-overlay');
     this.debug = false;
+    this.levelTransitioned = false;
     this.debugFrameCount = 0;
     this.debugLastUpdate = performance.now();
     this.updateOverlay();
@@ -79,6 +85,59 @@
   }
   // Actualiza el texto de controles y vidas mostrado al jugador.
   Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • Z: Debug • R: reiniciar cámara • Vidas: ' + this._getControlledLives(); };
+  // Carga un nivel declarado globalmente y coloca allí la entidad navegable.
+  Game.prototype.loadLevel = function(levelName, position){
+    const nextLevel = (window.Levels && window.Levels[levelName]) || window[levelName];
+    if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
+    if(this.levelLoading) return;
+    this.levelTransitioned = true;
+    this.levelLoading = true;
+    if(this.loadingOverlay) this.loadingOverlay.hidden = false;
+    if(this.map && this.map.group) this.scene.remove(this.map.group);
+    for(const entity of this.entities) this.scene.remove(entity.group);
+    for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
+    this.level = nextLevel;
+    this.mapSize = nextLevel.mapSize || 16;
+    this.map = new GameMap(this.mapSize, 1, nextLevel); this.map.addTo(this.scene);
+    const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
+    const self = this;
+    this.entities = definitions.map(function(definition){ return self.entityFactory.create(definition); });
+    this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
+    this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
+    if(position && this.navigationEntity) this.navigationEntity.setPosition(position.x || 0, position.z || 0, position.y || 0);
+    for(const entity of this.entities){
+      if(entity.has('portal')) entity.group.visible = this.debug;
+      this.scene.add(entity.group);
+    }
+    this.debugBounds = this.entities.flatMap(function(entity, entityIndex){
+      if(!entity.collision) return null;
+      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
+      const color = self._getDebugEntityColor(entityIndex, self.entities.length);
+      return bounds.map(function(bound, index){
+        const helper = new THREE.Box3Helper(self._toThreeBox(bound), color);
+        helper.visible = self.debug;
+        self.scene.add(helper);
+        return { entity:entity, helper:helper, index:index };
+      });
+    }).filter(Boolean);
+    this.debugAxes.position.set(0, 0, 0);
+    this.debugAxisLabels[0].position.set(this.mapSize, 0, 0);
+    this.debugAxisLabels[1].position.set(0, this.mapSize, 0);
+    this.debugAxisLabels[2].position.set(0, 0, this.mapSize);
+    this._setNavigationEnabled(this.started && !this.gameOver);
+    this.updateOverlay();
+    const entitiesReady = this.entities.map(function(entity){ return entity.ready; });
+    Promise.all(entitiesReady).then(function(){
+      self.levelLoading = false;
+      self.levelTransitioned = false;
+      if(self.loadingOverlay) self.loadingOverlay.hidden = true;
+    }).catch(function(error){
+      console.error('Error cargando el nivel', error);
+      self.levelLoading = false;
+      self.levelTransitioned = false;
+      if(self.loadingOverlay) self.loadingOverlay.hidden = true;
+    });
+  };
   // Obtiene las vidas de la entidad controlada o indica que no tiene vidas configuradas.
   Game.prototype._getControlledLives = function(){
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
@@ -95,6 +154,7 @@
     this.debug = !this.debug;
     if(this.debugOverlay) this.debugOverlay.hidden = !this.debug;
     for(const debugBound of this.debugBounds) debugBound.helper.visible = this.debug;
+    for(const entity of this.entities) if(entity.has('portal')) entity.group.visible = this.debug;
     this.debugAxes.visible = this.debug;
     for(const label of this.debugAxisLabels) label.visible = this.debug;
   };
@@ -121,10 +181,25 @@
     this.debugFrameCount += 1;
     const elapsed = t - this.debugLastUpdate;
     if(elapsed >= 500){
-      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed);
+      const position = this.navigationEntity && this.navigationEntity.getPosition();
+      const coordinates = position ? '\nCoordenadas: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
+      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates;
       this.debugFrameCount = 0;
       this.debugLastUpdate = t;
     }
+  };
+  // Cambia de nivel cuando una entidad navegable entra en un portal.
+  Game.prototype._checkPortalCollision = function(entity, bounds){
+    if(!entity.has('navigation')) return false;
+    for(const portal of this.entities){
+      if(!portal.has('portal') || !portal.collision) continue;
+      const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
+      if(!this._overlapsAny(bounds, portalBounds)) continue;
+      const destination = portal.getCharacteristic('portal').getDestination();
+      this.loadLevel(destination.level, destination.position);
+      return true;
+    }
+    return false;
   };
   // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
   Game.prototype.onControlledEntityHit = function(){
@@ -197,6 +272,7 @@
     const bounds = this.controlledEntity.getCollisionBoundsAt(x, y, z);
     if(!bounds.length) return false;
     if(bounds.some(this._outsideMap, this)) return true;
+    if(this._checkPortalCollision(this.controlledEntity, bounds)) return false;
     for(const box of this.map.getColliders()){
       if(bounds.some(function(bound){ return this._blocksFromPosition(bound, box); }, this)) return true;
     }
@@ -232,11 +308,15 @@
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t;
     this.updateDebug(t);
+    if(this.levelLoading) return this._continueAfterLevelTransition(t);
     if(this.started && !this.gameOver && this.controlledEntity){
       var move = this.controlledEntity.getCharacteristic('navigation').getDirection();
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
       const nextX = position.x + move.x * speed * dt; const nextZ = position.z + move.z * speed * dt;
-      if(this._collides(nextX, position.z, position.y)) move.x = 0; if(this._collides(position.x, nextZ, position.y)) move.z = 0;
+      if(this._collides(nextX, position.z, position.y)) move.x = 0;
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
+      if(this._collides(position.x, nextZ, position.y)) move.z = 0;
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       const nextY = position.y + this.controlledEntity.velocityY * dt - 9 * dt * dt; const landingY = this._getLandingHeight(nextX, nextZ, position.y, nextY);
       const ceilingY = this._getCeilingHeight(nextX, nextZ, position.y, nextY, this.controlledEntity.velocityY > 0);
       this.controlledEntity.update(move, dt, landingY);
@@ -247,9 +327,22 @@
     }
     if(this.started && !this.gameOver){
       this._updateNavigatedEntities(dt);
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       this._updateEntities(dt);
     }
     if(this.controls && this.controls.update) this.controls.update(); this.renderer.render(this.scene, this.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
+  };
+  // Renderiza el nuevo nivel y reanuda el ciclo en el siguiente frame.
+  Game.prototype._continueAfterLevelTransition = function(t){
+    if(this.levelLoading){
+      this.renderer.render(this.scene, this.camera);
+      var loadingSelf = this; requestAnimationFrame(function(tt){ loadingSelf._tick(tt); });
+      return;
+    }
+    this.levelTransitioned = false;
+    this._last = t;
+    this.renderer.render(this.scene, this.camera);
+    var self = this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
   // Actualiza el comportamiento de persecución y contacto de las entidades.
   Game.prototype._updateEntities = function(dt){
@@ -296,6 +389,7 @@
     const bounds = entity.getCollisionBoundsAt(x, entity.group.position.y, z);
     if(!bounds.length) return false;
     if(bounds.some(this._outsideMap, this)) return true;
+    if(this._checkPortalCollision(entity, bounds)) return false;
     for(const box of this.map.getColliders()){
       if(bounds.some(function(bound){ return this._blocksFromPosition(bound, box); }, this)) return true;
     }

@@ -12,6 +12,15 @@
     },
     "visual": { "shape": "player", "color": 1118481 }
   },
+  "Portal": {
+    "characteristics": {
+      "portal": true,
+      "collision": [
+        { "boundingBox": { "width": "instance.width", "height": "instance.height", "depth": "instance.depth" } }
+      ]
+    },
+    "visual": { "shape": "portal", "color": 16711935 }
+  },
   "Enemy": {
     "characteristics": {
       "movement": { "speed": 1.2 },

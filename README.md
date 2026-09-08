@@ -58,6 +58,7 @@ python -m http.server 8000
 - `src/Map.js`: suelo, edificios y cajas de colisión con altura.
 - `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
 - `Levels/Level1.js`: definición de la pantalla inicial, las posiciones de inicio, su tamaño y sus edificios.
+- `Levels/Level2.js`: nivel básico de prueba conectado mediante portales.
 - `Menus/GameOver.json`: configuración del título, botones y acciones del menú Game Over.
 - `Menus/MainMenu.json`: configuración de la pantalla inicial y su botón para empezar.
 - `Menus/menus.json`: manifiesto de los ficheros JSON de menú que debe cargar el juego.
@@ -210,6 +211,13 @@ ejemplo:
 ejemplo:
 ```json
     "chase": true,
+```
+- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. El nivel y la posición de aparición se configuran en la instancia del nivel mediante `portal`.
+
+ejemplo:
+```js
+{ type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2,
+  portal: { level: 'Level2', position: { x: -3, y: 0, z: 0 } } }
 ```
 - `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
 ejemplo:
