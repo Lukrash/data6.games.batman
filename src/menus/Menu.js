@@ -38,7 +38,12 @@ export class Menu {
     if(position.x !== undefined || position.y !== undefined) element.style.position = 'absolute';
   }
   setAction(actionName, handler) { this.actions[actionName] = handler; }
-  runAction(actionName) { this.hide(); if(typeof this.actions[actionName] === 'function') this.actions[actionName](); }
+  runAction(action) {
+    this.hide();
+    const actionName = typeof action === 'string' ? action : action && action.name;
+    const parameters = typeof action === 'object' ? action : {};
+    if(typeof this.actions[actionName] === 'function') this.actions[actionName](parameters);
+  }
   show() { this.element.classList.add('visible'); this.element.setAttribute('aria-hidden', 'false'); }
   hide() { this.element.classList.remove('visible'); this.element.setAttribute('aria-hidden', 'true'); }
 }

@@ -73,7 +73,7 @@ Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea 
     "id": "start",
     "type": "button",
     "label": "Empezar juego",
-    "action": "startGame",
+    "action": { "name": "startGame", "level": "Level1" },
     "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
 }
 ```
@@ -81,6 +81,22 @@ Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea 
 La posición de los elementos también se configura en JSON. `position` mueve el contenedor del menú, `titlePosition` mueve el título y cada acción puede tener su propia `position`. `x` y `y` aceptan valores CSS como `"50%"` o `"120px"`; `anchorX` y `anchorY` indican el punto de anclaje en porcentaje.
 
 Los menús pueden mostrar imágenes declaradas en `elements`. La ruta se resuelve desde el fichero JSON del menú, por lo que una imagen situada en `Assets` se referencia como `"../Assets/nombre.png"`.
+
+Las acciones de los botones pueden recibir parámetros. Para iniciar la partida en un nivel concreto, configura `startGame` así:
+
+```json
+{
+    "action": { "name": "startGame", "level": "Level2" }
+}
+```
+
+Para navegar a otro menú, usa `goToMenu` e indica el identificador del menú sin la extensión `.json`:
+
+```json
+{
+    "action": { "name": "goToMenu", "menu": "main-menu" }
+}
+```
 
 ```json
 {
@@ -112,7 +128,7 @@ Los menús pueden mostrar imágenes declaradas en `elements`. La ruta se resuelv
             "id": "start",
             "type": "button",
             "label": "Empezar juego",
-            "action": "startGame",
+            "action": { "name": "startGame", "level": "Level1" },
             "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
         }
     ]
@@ -132,6 +148,16 @@ const Level1 = {
 ```
 
 Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
+
+La distancia de la cámara se configura en cada nivel mediante `cameraDistance`. Si se omite, se utiliza `12`.
+
+```js
+const Level1 = {
+    name: 'Room01',
+    cameraDistance: 12,
+    entities: []
+};
+```
 
 ### Características de las entidades
 

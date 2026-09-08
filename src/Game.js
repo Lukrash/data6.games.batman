@@ -11,7 +11,7 @@
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio); this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setClearColor(0x171923); this.renderer.shadowMap.enabled = true;
-    this.scene = new THREE.Scene(); this.level = window.Level1 || { entities: [] }; this.gameOver = false; this.started = false; this.camSize = 12; this.debugAxisSize = 16;
+    this.scene = new THREE.Scene(); this.level = window.Level1 || { entities: [] }; this.gameOver = false; this.started = false; this.camSize = this.level.cameraDistance || 12; this.debugAxisSize = 16; this.debug = false;
     const aspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.OrthographicCamera(-this.camSize * aspect, this.camSize * aspect, this.camSize, -this.camSize, 0.1, 1000);
     this.camera.position.set(20,20,20); this.camera.lookAt(0,0,0);
@@ -60,7 +60,6 @@
     this.overlay = document.getElementById('overlay');
     this.debugOverlay = document.getElementById('debug-overlay');
     this.loadingOverlay = document.getElementById('loading-overlay');
-    this.debug = false;
     this.levelTransitioned = false;
     this.debugFrameCount = 0;
     this.debugLastUpdate = performance.now();
@@ -73,8 +72,9 @@
     this.gameOverMenu.setAction('goToMainMenu', function(){ self.goToMainMenu(); });
     this.mainMenu = window.MenuManager && window.MenuManager.get('main-menu');
     if(!this.mainMenu) throw new Error('Menú principal no encontrado');
+    window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
     // Conecta el botón de inicio con el arranque de la partida.
-    this.mainMenu.setAction('startGame', function(){ self.start(); });
+    this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
     window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.zoomCamera(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.zoomCamera(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.rotateCamera(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.rotateCamera(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.resetCamera(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
@@ -94,6 +94,8 @@
     for(const entity of this.entities) this.scene.remove(entity.group);
     for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
     this.level = nextLevel;
+    this.camSize = nextLevel.cameraDistance || 12;
+    this.onResize();
     const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
     const self = this;
     this.entities = definitions.map(function(definition){ return self.entityFactory.create(definition); });
@@ -177,8 +179,9 @@
     const elapsed = t - this.debugLastUpdate;
     if(elapsed >= 500){
       const position = this.navigationEntity && this.navigationEntity.getPosition();
-      const coordinates = position ? '\nCoordenadas: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
-      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates;
+      const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
+      const cameraDistance = '\nCam dist: ' + this.camSize.toFixed(2);
+      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates + cameraDistance;
       this.debugFrameCount = 0;
       this.debugLastUpdate = t;
     }
@@ -244,6 +247,11 @@
     this.resetLevel();
     this.mainMenu.show();
   };
+  // Navega a otro menú y reinicia el estado al volver al menú principal.
+  Game.prototype.goToMenu = function(menuName){
+    if(menuName === 'main-menu') return this.goToMainMenu();
+    window.MenuManager.goToMenu(menuName);
+  };
   // Acerca o aleja la cámara dentro de los límites permitidos.
   Game.prototype.zoomCamera = function(direction){ this.camSize = Math.max(4, Math.min(30, this.camSize + direction)); this.onResize(); };
   // Gira la cámara 90 grados alrededor del origen.
@@ -260,7 +268,13 @@
   // Actualiza el tamaño del renderizador y la proyección ortográfica.
   Game.prototype.onResize = function(){ const aspect = window.innerWidth / window.innerHeight; this.renderer.setSize(window.innerWidth, window.innerHeight); this.camera.left = -this.camSize * aspect; this.camera.right = this.camSize * aspect; this.camera.top = this.camSize; this.camera.bottom = -this.camSize; this.camera.updateProjectionMatrix(); };
   // Oculta los menús y comienza el ciclo de actualización de la partida.
-  Game.prototype.start = function(){ if(this.started || this.gameOver) return; this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start'); var self=this; requestAnimationFrame(function(t){ self._tick(t); }); };
+  Game.prototype.start = function(levelName){
+    if(this.started || this.gameOver) return;
+    const requestedLevel = levelName && ((window.Levels && window.Levels[levelName]) || window[levelName]);
+    if(requestedLevel && requestedLevel !== this.level) this.loadLevel(levelName);
+    this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
+    var self=this; requestAnimationFrame(function(t){ self._tick(t); });
+  };
   // Comprueba si una posición del jugador invade los límites o un edificio.
   Game.prototype._collides = function(x, z, y){
     if(!this.controlledEntity || !this.controlledEntity.collision) return false;
@@ -296,7 +310,7 @@
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       this._updateEntities(dt);
-      if(this._hasEntityFallen()) this.goToMainMenu();
+      if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
     if(this.controls && this.controls.update) this.controls.update(); this.renderer.render(this.scene, this.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
@@ -378,9 +392,9 @@
       return bounds.map(function(bound){ return { minX:bound.minX, maxX:bound.maxX, minY:bound.minY, maxY:bound.maxY, minZ:bound.minZ, maxZ:bound.maxZ, topY:bound.maxY }; });
     });
   };
-  // Reinicia la partida si alguna entidad cae fuera del nivel.
-  Game.prototype._hasEntityFallen = function(){
-    return this.entities.some(function(entity){ return entity.getPosition().y < -20; });
+  // Resta una vida si la entidad navegable cae fuera del nivel.
+  Game.prototype._hasNavigationEntityFallen = function(){
+    return this.navigationEntity && this.navigationEntity.getPosition().y < -20;
   };
   // Devuelve la altura de otra entidad sobre la que puede aterrizar la entidad actual.
   Game.prototype._getLandingHeight = function(entity, x, z, oldY, nextY){

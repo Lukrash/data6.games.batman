@@ -16,9 +16,22 @@ export class MenuManager {
       if(!response.ok) throw new Error('No se pudo cargar el menú: ' + entry.id);
       return { id: entry.id, file: entry.file, config: await response.json() };
     }));
-    for(const menu of menuConfigs) this.register(menu.id, new Menu(menu.config, new URL(menu.file, manifestUrl)));
+    for(const menu of menuConfigs){
+      const instance = new Menu(menu.config, new URL(menu.file, manifestUrl));
+      instance.setAction('goToMenu', (parameters) => this.goToMenu(parameters.menu));
+      this.register(menu.id, instance);
+    }
     return this;
   }
   register(id, menu) { this.menus.set(id, menu); }
   get(id) { return this.menus.get(id); }
+  setAction(actionName, handler) {
+    for(const menu of this.menus.values()) menu.setAction(actionName, handler);
+  }
+  goToMenu(menuName) {
+    const target = this.get(menuName);
+    if(!target) throw new Error('Menú no encontrado: ' + menuName);
+    for(const menu of this.menus.values()) menu.hide();
+    target.show();
+  }
 }

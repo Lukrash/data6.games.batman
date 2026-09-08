@@ -20,7 +20,7 @@
       "id": "main-menu",
       "type": "button",
       "label": "Menú principal",
-      "action": "goToMainMenu",
+      "action": { "name": "goToMenu", "menu": "main-menu" },
       "position": { "x": "50%", "y": "78%", "anchorX": 50, "anchorY": 50 }
     }
   ]
