@@ -10,7 +10,8 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Colisiones contra los edificios y los límites del mapa.
 - Los edificios funcionan como plataformas: el jugador puede saltar sobre ellos y caminar por sus techos.
 - Salto con gravedad mediante la barra espaciadora.
-- Zoom de cámara con `Q` y `A`.
+- Zoom de cámara con `W` y `S`.
+- Giro de cámara de 90 grados con `A` y `D`.
 - Pantalla inicial configurable con botón para comenzar el juego.
 - Al tocar al jugador, un enemigo resta una vida y reinicia el nivel.
 - Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`.
@@ -21,8 +22,11 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
 - Barra espaciadora: saltar.
-- `Q`: acercar la cámara.
-- `A`: alejar la cámara.
+- `W`: acercar la cámara.
+- `S`: alejar la cámara.
+- `A`: girar la cámara 90 grados a la izquierda.
+- `D`: girar la cámara 90 grados a la derecha.
+- `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
 Cómo ejecutar
@@ -50,7 +54,7 @@ python -m http.server 8000
 - `Entities/entities.json`: catálogo de entidades disponibles y sus características.
 - `src/entities/Entity.js`: entidad genérica que interpreta las características y acciones.
 - `src/entities/EntityFactory.js`: crea entidades a partir del catálogo JSON.
-- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js` y `Chase.js`).
+- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js` y `View3d.js`).
 - `src/Map.js`: suelo, edificios y cajas de colisión con altura.
 - `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
 - `Levels/Level1.js`: definición de la pantalla inicial, las posiciones de inicio, su tamaño y sus edificios.
@@ -127,12 +131,167 @@ const Level1 = {
 };
 ```
 
-Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo (`Player`, `Enemy` o `Building`); `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Por ejemplo, `movement` permite `move`, `gravity` permite caer, `collision` activa colisiones y `jump` permite saltar. La característica `collision` acepta `boundingBox` con `width`, `height`, `depth` y un `offset` opcional. Los edificios necesitan además `width`, `depth` y `height`.
+Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
 
-Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. Cada característica debe tener su implementación en un fichero propio dentro de `src/entities/characteristics/`; `Entity.js` solo la instancia y delega sus acciones. La característica `view3d` carga modelos OBJ mediante `OBJLoader` de Three.js.
+### Características de las entidades
+
+Las características se escriben dentro de `characteristics`. Una característica con valor `true` se activa sin parámetros; una característica con un objeto permite configurar sus valores:
+
+```json
+{
+    "Player": {
+        "characteristics": {
+            "navigation": true,
+            "movement": { "speed": 3 },
+            "gravity": { "acceleration": 18 },
+            "jump": { "force": 5.6 },
+            "life": { "lives": 3 },
+            "collision": {
+                "boundingBox": {
+                    "width": 0.8,
+                    "height": 1,
+                    "depth": 0.5,
+                    "offset": { "x": 0, "y": 0, "z": 0 }
+                }
+            }
+        }
+    }
+}
+```
+
+- `navigation`: permite controlar la entidad con las flechas `ArrowUp`, `ArrowDown`, `ArrowLeft` y `ArrowRight`. No tiene parámetros. Debe combinarse con `movement` para que la entidad se desplace.
+ejemplo:
+```json
+    "navigation": true
+```
+
+- `movement`: permite mover la entidad. `speed` indica la velocidad en unidades por segundo.
+ejemplo:
+```json
+    "movement": { 
+        "speed": 3  -->  velocidad con la que se va a mover la entidad 
+    }
+```
+- `gravity`: aplica caída vertical. `acceleration` indica la aceleración de la gravedad; si se omite, se usa `18`.
+ejemplo:
+```json
+    "gravity": { 
+        "acceleration": 18  --> velocidad con la que cae
+    }
+```
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`.
+ejemplo:
+```json
+    "jump": { 
+        "force": 5.6 
+    }
+```
+- `life`: asigna vidas a la entidad. `lives` indica el número inicial y máximo de vidas. También se acepta `maxLives` como nombre alternativo.
+ejemplo:
+```json
+    "life": { 
+        "lives": 3 
+    },
+```
+- `collision`: activa las colisiones únicamente cuando contiene un `boundingBox`. La caja se define con `width`, `height` y `depth`. `offset` es opcional y desplaza la caja con `x`, `y` y `z`. Si una entidad no tiene `boundingBox`, no colisiona.
+ejemplo:
+```json
+    "collision": { 
+        "radius": 0.6, 
+        "boundingBox": { 
+            "width": 0.8, 
+            "height": 1, 
+            "depth": 0.5 
+        } 
+    }
+```
+- `chase`: hace que la entidad persiga a la entidad controlada. No tiene parámetros y necesita `movement` para desplazarse.
+
+ejemplo:
+```json
+    "chase": true,
+```
+- `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
+ejemplo:
+```json
+    "view3d": { 
+        "path": "./Models/tile.glb", 
+        "scale": 1 
+    },
+```
+
+Ejemplo de una entidad con modelo, navegación y colisión:
+
+```json
+{
+    "Tile": {
+        "characteristics": {
+            "navigation": true,
+            "movement": { "speed": 2 },
+            "view3d": { "path": "./Models/tile.glb", "scale": 1 },
+            "collision": {
+                "boundingBox": {
+                    "width": 1,
+                    "height": 0.5,
+                    "depth": 1
+                }
+            }
+        }
+    }
+}
+```
+
+La implementación de cada característica está en su propio fichero dentro de `src/entities/characteristics/`. `Entity.js` instancia las características declaradas y `Game.js` ejecuta las acciones que proporcionan.
+
+`collision` también puede ser un array para definir varios volúmenes de colisión. Cada elemento puede contener un `boundingBox` o un `radius`; la entidad colisiona si cualquiera de ellos se solapa:
+
+```json
+{
+    "Enemy": {
+        "characteristics": {
+            "collision": [
+                { "boundingBox": { "width": 0.8, "height": 1.2, "depth": 0.8, "offset": { "y": 0 } } },
+                { "radius": 0.35, "offset": { "y": 1.2 } }
+            ]
+        }
+    }
+}
+```
+
+En este ejemplo, la primera caja cubre la base de la entidad y la segunda crea un volumen circular aproximado en forma de caja a `1.2` unidades de altura. `radius` define la mitad del ancho, profundidad y altura de ese volumen; `offset` permite desplazar cada volumen respecto al origen de la entidad. La configuración antigua con un único objeto `boundingBox` sigue siendo válida.
+
+Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. La entidad del nivel puede añadir parámetros propios de esa instancia, como las dimensiones de un edificio:
+
+```js
+{ type: 'Building', x: 0, y: 0, z: -5, width: 3, depth: 2, height: 3 }
+```
 
 ## Próximos pasos
 
-- Añadir colisiones y navegación de los enemigos con los edificios.
-- Mejorar las animaciones del jugador y los enemigos.
-- Añadir sprites, efectos de sonido y una condición de victoria.
+- Cambiar la caracteristica chase por dos:
+    - pursuer (entidad que buscará a otra entidad target)
+    ejemplo:
+```js
+    { "pursuer": true }
+```
+
+    - target (entidad que es buscada por otra entidad pursuer)
+    ejemplo:
+```js
+    { "target": true }
+```
+
+- Modificar la entidad movement para agregar que tipo de movimiento
+    - type : "free" --> movimiento libre (se usa para el player o para una entidad pursuer), Valor por defecto, sino se pone nada en la entidad en el fichero de nivel.
+    - type : "fixedPath" --> movimiento fijo siguiendo un path. Los puntos y si hace recorrido en bucle se define en el nivel en la entidad especñifica
+    - type : "bounce"  --> movimiento en una direccion hasta colisionar y rebota en el angulo indicado. La direccion y el angulo de rebote se define en el nivel en la entidad específica.
+ 
+    En el fichero Level hay que indicar los puntos por los que debe moverse la entidad, cuando
+    el tipo de movement es fixedPath.
+        points : [ --> array con las coordenadas de los puntos del path
+            { x: 1 , y: 1 , z : 1} 
+        ],
+
+
+      
+

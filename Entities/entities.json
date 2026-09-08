@@ -2,10 +2,13 @@
   "Player": {
     "characteristics": {
       "navigation": true,
+      "life": { "lives": 3 },
       "movement": { "speed": 3 },
       "gravity": { "acceleration": 18 },
-      "collision": { "radius": 0.6, "boundingBox": { "width": 0.8, "height": 1, "depth": 0.5 } },
-      "jump": { "force": 16 }
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1.95, "depth": 0.95 } }
+      ],
+      "jump": { "force": 5.6 }
     },
     "visual": { "shape": "player", "color": 1118481 }
   },
@@ -13,31 +16,57 @@
     "characteristics": {
       "movement": { "speed": 1.2 },
       "chase": true,
-      "collision": { "radius": 0.35, "boundingBox": { "width": 0.7, "height": 0.7, "depth": 0.7 } }
+      "collision": [
+        { "radius": 0.35 },
+        { "boundingBox": { "width": 0.7, "height": 0.7, "depth": 0.7 } }
+      ]
     },
     "visual": { "shape": "enemy", "color": 9109504 }
   },
   "Building": {
     "characteristics": {
-      "collision": { "boundingBox": { "width": "instance.width", "height": "instance.height", "depth": "instance.depth" } }
+      "collision": [
+        { "boundingBox": { "width": "instance.width", "height": "instance.height", "depth": "instance.depth" } }
+      ]
     },
     "visual": { "shape": "building", "color": 1053204 }
   },
-  "Floor": {
+  "CaveTile": {
     "characteristics": {
-      "collision": { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
-    },
-    "visual": { "shape": "building", "color": 1053204 }
-  },
-  "ModelObj": {
-    "characteristics": {
-      "view3d": { "path": "./Models/test.obj", "scale": 1.5 }
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/CaveTile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
     },
     "visual": { "shape": "model" }
   },
-  "ModelGlb": {
+  "CaveWallSimple": {
     "characteristics": {
-      "view3d": { "path": "./Models/test.glb", "scale": 1.5 }
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/CaveWallSimple.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveWallPlaneSimple": {
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/WallPlane/WallPlane.gltf", 
+        "texture" : "./Models/WallPlane/CaveWallPlane.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1  } }
+      ]
     },
     "visual": { "shape": "model" }
   }

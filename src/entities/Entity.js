@@ -7,7 +7,8 @@
     jump: JumpCharacteristic,
     chase: ChaseCharacteristic,
     view3d: View3dCharacteristic,
-    navigation: NavigationCharacteristic
+    navigation: NavigationCharacteristic,
+    life: LifeCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
@@ -61,6 +62,7 @@
     return this.characteristics.collision.getBoundsAt(this, x, y, z);
   };
   Entity.prototype.reset = function(){ this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0); this.velocityY = 0; this.isGrounded = true; this.alive = true; };
+  Entity.prototype.resetLife = function(){ if(this.has('life')) this.getCharacteristic('life').reset(); };
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
   Entity.prototype.perform = function(action, value, dt){

@@ -30,6 +30,8 @@
         maxX: building.x + w / 2,
         minZ: building.z - d / 2,
         maxZ: building.z + d / 2,
+        minY: baseY,
+        maxY: baseY + h,
         topY: baseY + h
       });
     }
