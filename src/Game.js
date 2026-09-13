@@ -342,9 +342,11 @@
       const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
       const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
       entity.update(move, dt, landingY);
-      const targetBounds = this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z);
+      const targetBounds = this.controlledEntity.collision
+        ? this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z)
+        : null;
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      if(this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
+      if(targetBounds && entityBounds && this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
     }
   };
   // Activa o desactiva la navegación de todas las entidades que la declaran.

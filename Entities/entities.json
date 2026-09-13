@@ -1,5 +1,5 @@
 {
-  "Player": {
+  "Batman": {
     "characteristics": {
       "navigation": true,
       "life": { "lives": 3 },
@@ -8,9 +8,14 @@
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1.95, "depth": 0.95 } }
       ],
-      "jump": { "force": 5.6 }
+      "jump": { "force": 5.6 },
+      "view3d": { 
+        "path": "./Models/Batman/Batman.gltf", 
+        "texture" : "./Models/Batman/BatmanTexture.webp",
+        "scale": 1
+      }
     },
-    "visual": { "shape": "player", "color": 1118481 }
+    "visual": { "shape": "model" }
   },
   "Portal": {
     "characteristics": {
@@ -67,6 +72,21 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.1, "height": 3, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveDoor": {
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CaveDoor/CaveDoor.gltf", 
+        "texture" : "./Models/CaveDoor/CaveDoorTest.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.4, "depth": 1.2 , "offset": { "x": 0, "y": 2.6, "z": 0 } } }
       ]
     },
     "visual": { "shape": "model" }
