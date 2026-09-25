@@ -1,21 +1,23 @@
 // Controlador de la luz direccional: aplica la posición y el color configurados por el nivel y su cubo de depuración.
+// Ejemplo de configuración en el nivel:
+// { type: 'directional', position: { x: 0, y: 20, z: 10 }, color: { r: 255, g: 220, b: 180 }, intensity: 1.3 }
 (function(){
-  function DirectionalLightController(color, intensity){
-    this.light = new THREE.DirectionalLight(color !== undefined ? color : 0xffffff, intensity !== undefined ? intensity : 1.3);
+  function DirectionalLightController(config){
+    this.light = new THREE.DirectionalLight(0xffffff, 1.3);
     this.light.castShadow = true;
     this.debugCube = new THREE.Mesh(
       new THREE.BoxGeometry(0.5, 0.5, 0.5),
       new THREE.MeshBasicMaterial({ color: this.light.color })
     );
     this.debugCube.visible = false;
+    this.applyConfig(config);
   }
-  // Aplica la posición y el color de la luz según la configuración del nivel activo.
-  DirectionalLightController.prototype.applyLevelConfig = function(level){
-    const position = level && level.lightPosition;
-    const color = level && level.lightColor;
-    if(position) this.light.position.set(position.x || 0, position.y || 0, position.z || 0);
-    if(color) this.light.color.setRGB((color.r || 0) / 255, (color.g || 0) / 255, (color.b || 0) / 255);
-    else this.light.color.set(0xffffff);
+  // Aplica la posición, el color y la intensidad configurados en el nivel.
+  DirectionalLightController.prototype.applyConfig = function(config){
+    const options = config || {};
+    if(options.position) this.light.position.set(options.position.x || 0, options.position.y || 0, options.position.z || 0);
+    if(options.color) this.light.color.setRGB((options.color.r || 0) / 255, (options.color.g || 0) / 255, (options.color.b || 0) / 255);
+    if(options.intensity !== undefined) this.light.intensity = options.intensity;
     this.debugCube.material.color.copy(this.light.color);
     this.debugCube.position.copy(this.light.position);
   };
@@ -32,4 +34,6 @@
     return coordinates + rgb;
   };
   window.DirectionalLightController = DirectionalLightController;
+  window.LightControllers = window.LightControllers || {};
+  window.LightControllers.directional = DirectionalLightController;
 })();

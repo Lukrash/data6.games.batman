@@ -150,34 +150,36 @@ const Level1 = {
 
 Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
 
-La distancia de la cámara se configura en cada nivel mediante `orthographicCameraDistance` (vista isométrica) y `perspectiveCameraDistance` (vista con perspectiva). Si se omiten, se usa `cameraDistance` como valor común; si tampoco existe, se utiliza `12`.
+La distancia de la cámara se configura en cada nivel mediante el objeto `cameras`, con `orthographicDistance` (vista isométrica) y `perspectiveDistance` (vista con perspectiva). Si se omiten, se usa `cameras.distance` como valor común; si tampoco existe, se utiliza `12`.
 
 ```js
 const Level1 = {
     name: 'Room01',
-    orthographicCameraDistance: 5,
-    perspectiveCameraDistance: 8,
+    cameras: { orthographicDistance: 5, perspectiveDistance: 8 },
     entities: []
 };
 ```
 
-La posición de la luz direccional se configura en cada nivel mediante `lightPosition`:
+Las luces de la escena se configuran en cada nivel mediante el array `lights`. Cada entrada elige un tipo con `type` (`ambient`, `hemisphere`, `directional`, `spot` o `point`) y sus propios parámetros. Si un nivel no declara `lights`, se aplica un set por defecto (`ambient` + `hemisphere` + `directional` en blanco).
 
 ```js
 const Level1 = {
-    lightPosition: { x: 10, y: 20, z: 10 },
+    lights: [
+        { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.7 },
+        { type: 'hemisphere', skyColor: { r: 255, g: 255, b: 255 }, groundColor: { r: 102, g: 112, b: 133 }, intensity: 0.45 },
+        { type: 'directional', position: { x: 10, y: 20, z: 10 }, color: { r: 255, g: 220, b: 180 }, intensity: 1.3 }
+    ],
     entities: []
 };
 ```
 
-El color de la luz se configura mediante `lightColor`, usando valores RGB entre `0` y `255`:
+Cada tipo de luz admite sus propios parámetros:
 
-```js
-const Level1 = {
-    lightColor: { r: 255, g: 220, b: 180 },
-    entities: []
-};
-```
+- `ambient`: `color` (RGB `0`-`255`) e `intensity`.
+- `hemisphere`: `skyColor`, `groundColor` (ambos RGB `0`-`255`) e `intensity`.
+- `directional`: `position` (`x`, `y`, `z`), `color` (RGB `0`-`255`) e `intensity`. Es la única luz visible en el modo Debug (cubo de color en su posición).
+- `spot`: `position`, `target` (`x`, `y`, `z` del punto al que apunta el cono), `color`, `intensity`, `angle` (grados), `penumbra`, `distance` y `decay`. Visible en el modo Debug.
+- `point`: `position`, `color`, `intensity`, `distance` y `decay`. Visible en el modo Debug.
 
 ### Características de las entidades
 

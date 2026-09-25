@@ -1,6 +1,6 @@
 const LevelExample = {
   name: 'RoomDummy',
-  cameraDistance: 12,
+  cameras: { distance: 12 },
   entities: [
     { type: 'ModelObj', x: 0, y: 10, z: 0 },
     { type: 'ModelGlb', x: 5, y: 10, z: 0 },

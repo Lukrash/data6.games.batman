@@ -18,13 +18,13 @@
     this.controls.enableRotate = false; this.controls.enablePan = false; this.controls.enableZoom = false; this.controls.target.set(0,0,0); this.controls.update();
     this.controls.enabled = false;
   }
-  // Lee la distancia ortográfica y perspectiva del nivel, con fallback a cameraDistance.
+  // Lee la distancia ortográfica y perspectiva del nivel, con fallback a una distancia común.
   CameraManager.prototype._getLevelDistances = function(level){
-    const source = level || {};
-    const fallback = source.cameraDistance || 12;
+    const cameras = (level && level.cameras) || {};
+    const fallback = cameras.distance || 12;
     return {
-      orthographic: source.orthographicCameraDistance || fallback,
-      perspective: source.perspectiveCameraDistance || fallback
+      orthographic: cameras.orthographicDistance || fallback,
+      perspective: cameras.perspectiveDistance || fallback
     };
   };
   // Aplica las distancias configuradas por el nivel activo a ambas cámaras.
