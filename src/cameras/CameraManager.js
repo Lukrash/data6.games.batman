@@ -1,0 +1,87 @@
+// Gestiona ambas cámaras (ortográfica y perspectiva), los OrbitControls y la alternancia entre vistas.
+(function(){
+  if(typeof OrthographicCameraController === 'undefined') return console.error('OrthographicCameraController no encontrado para CameraManager');
+  if(typeof PerspectiveCameraController === 'undefined') return console.error('PerspectiveCameraController no encontrado para CameraManager');
+
+  function CameraManager(renderer, level){
+    const aspect = window.innerWidth / window.innerHeight;
+    const distances = this._getLevelDistances(level);
+    this.orthographic = new OrthographicCameraController(aspect, distances.orthographic);
+    this.perspective = new PerspectiveCameraController(aspect, distances.perspective);
+    this.isPerspective = false;
+    this.camera = this.orthographic.camera;
+    this.camera.position.set(20,20,20); this.camera.lookAt(0,0,0);
+    this.perspective.camera.position.copy(this.camera.position); this.perspective.camera.lookAt(0,0,0);
+
+    if(typeof OrbitControls === 'undefined') throw new Error('OrbitControls local no encontrado');
+    this.controls = new OrbitControls(this.camera, renderer.domElement);
+    this.controls.enableRotate = false; this.controls.enablePan = false; this.controls.enableZoom = false; this.controls.target.set(0,0,0); this.controls.update();
+    this.controls.enabled = false;
+  }
+  // Lee la distancia ortográfica y perspectiva del nivel, con fallback a cameraDistance.
+  CameraManager.prototype._getLevelDistances = function(level){
+    const source = level || {};
+    const fallback = source.cameraDistance || 12;
+    return {
+      orthographic: source.orthographicCameraDistance || fallback,
+      perspective: source.perspectiveCameraDistance || fallback
+    };
+  };
+  // Aplica las distancias configuradas por el nivel activo a ambas cámaras.
+  CameraManager.prototype.applyLevelDistances = function(level){
+    const distances = this._getLevelDistances(level);
+    this.orthographic.size = distances.orthographic;
+    this.perspective.distance = distances.perspective;
+    if(this.isPerspective) this.perspective.applyDistance(this.controls.target, this.camera.position.clone().sub(this.controls.target));
+  };
+  // Alterna entre la vista isométrica ortográfica y la vista con perspectiva.
+  CameraManager.prototype.toggleProjection = function(){
+    const target = this.controls.target.clone();
+    const position = this.camera.position.clone();
+    this.isPerspective = !this.isPerspective;
+    this.camera = this.isPerspective ? this.perspective.camera : this.orthographic.camera;
+    if(this.isPerspective) this.perspective.applyDistance(target, position.clone().sub(target));
+    else this.camera.position.copy(position);
+    this.camera.lookAt(target);
+    this.controls.object = this.camera;
+    this.controls.target.copy(target);
+    this.onResize();
+    this.controls.update();
+  };
+  // Acerca o aleja la cámara activa dentro de los límites permitidos.
+  CameraManager.prototype.zoom = function(direction){
+    if(this.isPerspective){
+      this.perspective.zoom(direction, this.controls.target);
+      this.controls.update();
+      return;
+    }
+    this.orthographic.zoom(direction, this._aspect());
+  };
+  // Gira la cámara activa 90 grados alrededor del objetivo enfocado.
+  CameraManager.prototype.rotate = function(direction){
+    const target = this.controls.target;
+    const offset = this.camera.position.clone().sub(target);
+    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), direction * Math.PI / 2);
+    this.camera.position.copy(target).add(offset);
+    this.camera.lookAt(target);
+    this.controls.update();
+  };
+  // Devuelve la cámara activa a su posición y objetivo originales.
+  CameraManager.prototype.reset = function(){
+    this.camera.position.set(20,20,20);
+    if(this.controls && this.controls.target) this.controls.target.set(0,0,0);
+    if(this.controls && this.controls.update) this.controls.update();
+  };
+  // Actualiza la proyección de la cámara activa al cambiar el tamaño de la ventana.
+  CameraManager.prototype.onResize = function(){
+    const aspect = this._aspect();
+    if(this.isPerspective) this.perspective.onResize(aspect);
+    else this.orthographic.updateFrustum(aspect);
+  };
+  // Distancia mostrada en el overlay de depuración para la cámara activa.
+  CameraManager.prototype.getDebugDistance = function(){
+    return this.isPerspective ? this.camera.position.distanceTo(this.controls.target) : this.orthographic.size;
+  };
+  CameraManager.prototype._aspect = function(){ return window.innerWidth / window.innerHeight; };
+  window.CameraManager = CameraManager;
+})();

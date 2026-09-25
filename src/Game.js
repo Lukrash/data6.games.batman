@@ -18,41 +18,18 @@
     this.level = window.Level1 || { entities: [] }; 
     this.gameOver = false; 
     this.started = false; 
-    const initialDistances = this._getLevelCameraDistances();
-    this.camSize = initialDistances.orthographic; 
     //TODO: Crear un objeto Debug que gestione la visualización de los elementos de depuración y el overlay de FPS.
     this.debugAxisSize = 16; 
     this.debug = false;
 
-    //Configuracion de las camaras
-    const aspect = window.innerWidth / window.innerHeight;
-    this.orthographicCamera = new THREE.OrthographicCamera(-this.camSize * aspect, this.camSize * aspect, this.camSize, -this.camSize, 0.1, 1000);
-    this.perspectiveCamera = new THREE.PerspectiveCamera(50, aspect, 0.1, 1000);
-    this.camera = this.orthographicCamera;
-    this.isPerspective = false;
-    this.perspectiveDistance = initialDistances.perspective;
-    this.camera.position.set(20,20,20); this.camera.lookAt(0,0,0);
-    this.perspectiveCamera.position.copy(this.camera.position); this.perspectiveCamera.lookAt(0,0,0);
+    // Configuración de las cámaras y los controles delegada en CameraManager
+    if(typeof CameraManager === 'undefined') throw new Error('CameraManager no encontrado');
+    this.cameraManager = new CameraManager(this.renderer, this.level);
 
-    // Configuración de los controles
-    if(typeof OrbitControls === 'undefined') throw new Error('OrbitControls local no encontrado');
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableRotate = false; this.controls.enablePan = false; this.controls.enableZoom = false; this.controls.target.set(0,0,0); this.controls.update();
-    this.controls.enabled = false;
+    // Configuración de la luz delegada en LightManager
+    if(typeof LightManager === 'undefined') throw new Error('LightManager no encontrado');
+    this.lightManager = new LightManager(this.scene, this.level);
 
-    // Configuración de la luz
-    const am = new THREE.AmbientLight(0xffffff, 0.7); this.scene.add(am);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x667085, 0.45); this.scene.add(hemi);
-    this.directionalLight = new THREE.DirectionalLight(0xffffff, 1.3); this.directionalLight.castShadow = true; this.scene.add(this.directionalLight);
-    this._applyLevelLightPosition();
-    this.debugLightCube = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.5, 0.5),
-      new THREE.MeshBasicMaterial({ color: this.directionalLight.color })
-    );
-    this.debugLightCube.visible = false;
-
-    this.scene.add(this.debugLightCube);
-    this._applyLevelLightPosition();
     const entities = Array.isArray(this.level.entities) ? this.level.entities : [];
     const self = this;
     this.entityFactory = new EntityFactory(window.EntityDefinitions);
@@ -106,7 +83,7 @@
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
-    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.toggleCameraProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.zoomCamera(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.zoomCamera(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.rotateCamera(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.rotateCamera(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.resetCamera(); });
+    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
@@ -124,16 +101,8 @@
     for(const entity of this.entities) this.scene.remove(entity.group);
     for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
     this.level = nextLevel;
-    const distances = this._getLevelCameraDistances();
-    this.camSize = distances.orthographic;
-    this.perspectiveDistance = distances.perspective;
-    if(this.isPerspective){
-      const offset = this.camera.position.clone().sub(this.controls.target);
-      if(offset.lengthSq() === 0) offset.set(1, 1, 1);
-      this.camera.position.copy(this.controls.target).add(offset.setLength(this.perspectiveDistance));
-      this.camera.lookAt(this.controls.target);
-    }
-    this._applyLevelLightPosition();
+    this.cameraManager.applyLevelDistances(this.level);
+    this.lightManager.applyLevelConfig(this.level);
     this.onResize();
     const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
     const self = this;
@@ -179,28 +148,6 @@
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     return life ? life.currentLives : '-';
   };
-  // Lee la distancia ortográfica y perspectiva del nivel activo, con fallback a cameraDistance.
-  Game.prototype._getLevelCameraDistances = function(){
-    const level = this.level || {};
-    const fallback = level.cameraDistance || 12;
-    return {
-      orthographic: level.orthographicCameraDistance || fallback,
-      perspective: level.perspectiveCameraDistance || fallback
-    };
-  };
-
-  // Coloca la luz direccional según la configuración del nivel activo.
-  Game.prototype._applyLevelLightPosition = function(){
-    const position = this.level.lightPosition;
-    const color = this.level.lightColor;
-    if(!this.directionalLight) return;
-    if(position) this.directionalLight.position.set(position.x || 0, position.y || 0, position.z || 0);
-    if(color){
-      this.directionalLight.color.setRGB((color.r || 0) / 255, (color.g || 0) / 255, (color.b || 0) / 255);
-    } else this.directionalLight.color.set(0xffffff);
-    if(this.debugLightCube) this.debugLightCube.material.color.copy(this.directionalLight.color);
-    if(this.debugLightCube) this.debugLightCube.position.copy(this.directionalLight.position);
-  };
 
   // Genera un color estable para cada entidad del nivel.
   Game.prototype._getDebugEntityColor = function(entityIndex, entityCount){
@@ -216,7 +163,7 @@
     for(const entity of this.entities) if(entity.has('portal')) entity.group.visible = this.debug;
     this.debugAxes.visible = this.debug;
     for(const label of this.debugAxisLabels) label.visible = this.debug;
-    this.debugLightCube.visible = this.debug;
+    this.lightManager.setDebugVisible(this.debug);
   };
   // Crea una etiqueta 3D para identificar un eje de coordenadas.
   Game.prototype._createAxisLabel = function(text, color, position){
@@ -243,15 +190,9 @@
     if(elapsed >= 500){
       const position = this.navigationEntity && this.navigationEntity.getPosition();
       const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
-      const lightPosition = this.directionalLight.position;
-      const lightCoordinates = '\nLight: (' + lightPosition.x.toFixed(2) + ', ' + lightPosition.y.toFixed(2) + ', ' + lightPosition.z.toFixed(2) + ')';
-      const lightColor = this.directionalLight.color;
-      const lightRgb = '\nLight RGB: (' + Math.round(lightColor.r * 255) + ', ' + Math.round(lightColor.g * 255) + ', ' + Math.round(lightColor.b * 255) + ')';
-      const cameraDistanceValue = this.isPerspective
-        ? this.camera.position.distanceTo(this.controls.target)
-        : this.camSize;
-      const cameraDistance = '\nCam dist: ' + cameraDistanceValue.toFixed(2);
-      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates + lightCoordinates + lightRgb + cameraDistance;
+      const lightDebugText = this.lightManager.getDebugText();
+      const cameraDistance = '\nCam dist: ' + this.cameraManager.getDebugDistance().toFixed(2);
+      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates + lightDebugText + cameraDistance;
       this.debugFrameCount = 0;
       this.debugLastUpdate = t;
     }
@@ -278,7 +219,7 @@
     if(!life.isAlive()){
       this.gameOver = true;
       this.started = false;
-      this.controls.enabled = false;
+      this.cameraManager.controls.enabled = false;
       this._setNavigationEnabled(false);
       this.mainMenu.hide();
       this.updateOverlay();
@@ -290,7 +231,7 @@
   // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
   Game.prototype.resetLevel = function(){
     for(const entity of this.entities) entity.reset();
-    this.resetCamera();
+    this.cameraManager.reset();
     this.updateOverlay();
   };
   // Reinicia la partida completa después de Game Over.
@@ -300,7 +241,7 @@
     this.gameOverMenu.hide();
     this.resetLevel();
     this.started = true;
-    this.controls.enabled = true;
+    this.cameraManager.controls.enabled = true;
     this._setNavigationEnabled(true);
     var self = this;
     // Reanuda el ciclo de actualización después del reinicio.
@@ -310,7 +251,7 @@
   Game.prototype.goToMainMenu = function(){
     this.gameOver = false;
     this.started = false;
-    this.controls.enabled = false;
+    this.cameraManager.controls.enabled = false;
     this._setNavigationEnabled(false);
     for(const entity of this.entities) entity.resetLife();
     this.gameOverMenu.hide();
@@ -322,56 +263,17 @@
     if(menuName === 'main-menu') return this.goToMainMenu();
     window.MenuManager.goToMenu(menuName);
   };
-  // Alterna entre la vista isométrica ortográfica y la vista con perspectiva.
-  Game.prototype.toggleCameraProjection = function(){
-    const target = this.controls.target.clone();
-    const position = this.camera.position.clone();
-    this.isPerspective = !this.isPerspective;
-    this.camera = this.isPerspective ? this.perspectiveCamera : this.orthographicCamera;
-    if(this.isPerspective){
-      const offset = position.sub(target);
-      if(offset.lengthSq() === 0) offset.set(1, 1, 1);
-      this.camera.position.copy(target).add(offset.setLength(this.perspectiveDistance));
-    } else this.camera.position.copy(position);
-    this.camera.lookAt(target);
-    this.controls.object = this.camera;
-    this.controls.target.copy(target);
-    this.onResize();
-    this.controls.update();
+  // Actualiza el tamaño del renderizador y la proyección de la cámara activa.
+  Game.prototype.onResize = function(){
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.cameraManager.onResize();
   };
-  // Acerca o aleja la cámara dentro de los límites permitidos.
-  Game.prototype.zoomCamera = function(direction){
-    if(this.isPerspective){
-      const target = this.controls.target;
-      const offset = this.camera.position.clone().sub(target);
-      this.perspectiveDistance = Math.max(4, Math.min(60, this.perspectiveDistance + direction * 2));
-      offset.setLength(this.perspectiveDistance);
-      this.camera.position.copy(target).add(offset);
-      this.camera.lookAt(target);
-      this.controls.update();
-      return;
-    }
-    this.camSize = Math.max(4, Math.min(30, this.camSize + direction)); this.onResize();
-  };
-  // Gira la cámara 90 grados alrededor del origen.
-  Game.prototype.rotateCamera = function(direction){
-    const target = this.controls.target;
-    const offset = this.camera.position.clone().sub(target);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), direction * Math.PI / 2);
-    this.camera.position.copy(target).add(offset);
-    this.camera.lookAt(target);
-    this.controls.update();
-  };
-  // Devuelve la cámara a su posición y objetivo originales.
-  Game.prototype.resetCamera = function(){ this.camera.position.set(20,20,20); if(this.controls && this.controls.target) this.controls.target.set(0,0,0); if(this.controls && this.controls.update) this.controls.update(); };
-  // Actualiza el tamaño del renderizador y la proyección activa.
-  Game.prototype.onResize = function(){ const aspect = window.innerWidth / window.innerHeight; this.renderer.setSize(window.innerWidth, window.innerHeight); if(this.isPerspective){ this.camera.aspect = aspect; } else { this.camera.left = -this.camSize * aspect; this.camera.right = this.camSize * aspect; this.camera.top = this.camSize; this.camera.bottom = -this.camSize; } this.camera.updateProjectionMatrix(); };
   // Oculta los menús y comienza el ciclo de actualización de la partida.
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
     const requestedLevel = levelName && ((window.Levels && window.Levels[levelName]) || window[levelName]);
     if(requestedLevel && requestedLevel !== this.level) this.loadLevel(levelName);
-    this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
+    this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
     var self=this; requestAnimationFrame(function(t){ self._tick(t); });
   };
   // Comprueba si una posición del jugador invade los límites o un edificio.
@@ -411,18 +313,18 @@
       this._updateEntities(dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
-    if(this.controls && this.controls.update) this.controls.update(); this.renderer.render(this.scene, this.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
+    if(this.cameraManager.controls && this.cameraManager.controls.update) this.cameraManager.controls.update(); this.renderer.render(this.scene, this.cameraManager.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
   // Renderiza el nuevo nivel y reanuda el ciclo en el siguiente frame.
   Game.prototype._continueAfterLevelTransition = function(t){
     if(this.levelLoading){
-      this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.cameraManager.camera);
       var loadingSelf = this; requestAnimationFrame(function(tt){ loadingSelf._tick(tt); });
       return;
     }
     this.levelTransitioned = false;
     this._last = t;
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.cameraManager.camera);
     var self = this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
   // Actualiza el comportamiento de persecución y contacto de las entidades.
