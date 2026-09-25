@@ -1,8 +1,11 @@
 const Level1 = {
   name: 'Room01',
-  cameraDistance: 5,
+  orthographicCameraDistance: 5,
+  perspectiveCameraDistance: 8,
+  lightPosition: { x: 0, y: 3, z: 0 },
+  lightColor: { r: 255, g: 0, b: 0 },
   entities: [
-    { type: 'Batman', x: 0, y: 5, z: 0.5, width: 1, depth: 1, height: 2 },
+    { type: 'Batman', x: 0, y: 5, z: 0.5, width: 1, depth: 1, height: 2 ,rotation: { x: 0, y: 90, z: 0 } },
     //Portales
     { type: 'Portal', x: 4, y: 0.5, z: 0.5, width: 0.5, depth: 1, height: 2, portal: { level: 'Level2', position: { x: 0, y: 0.5, z: 0 } } },
     { type: 'Portal', x: -0.45, y: 0.5, z: -1.2, width: 1, depth: 0.5, height: 2, portal: { level: 'Level2', position: { x: 0, y: 0.5, z: 0 } } },

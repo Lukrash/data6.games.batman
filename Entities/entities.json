@@ -10,8 +10,8 @@
       ],
       "jump": { "force": 5.6 },
       "view3d": { 
-        "path": "./Models/Batman/Batman.gltf", 
-        "texture" : "./Models/Batman/BatmanTexture.webp",
+        "path": "./Models/Clown/clown.gltf", 
+        "texture" : "./Models/Clown/Image_0.png",
         "scale": 1
       }
     },

@@ -25,6 +25,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - `S`: alejar la cámara.
 - `A`: girar la cámara 90 grados a la izquierda.
 - `D`: girar la cámara 90 grados a la derecha.
+- `P`: alternar entre vista isométrica y vista con perspectiva.
 - `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
@@ -149,12 +150,31 @@ const Level1 = {
 
 Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
 
-La distancia de la cámara se configura en cada nivel mediante `cameraDistance`. Si se omite, se utiliza `12`.
+La distancia de la cámara se configura en cada nivel mediante `orthographicCameraDistance` (vista isométrica) y `perspectiveCameraDistance` (vista con perspectiva). Si se omiten, se usa `cameraDistance` como valor común; si tampoco existe, se utiliza `12`.
 
 ```js
 const Level1 = {
     name: 'Room01',
-    cameraDistance: 12,
+    orthographicCameraDistance: 5,
+    perspectiveCameraDistance: 8,
+    entities: []
+};
+```
+
+La posición de la luz direccional se configura en cada nivel mediante `lightPosition`:
+
+```js
+const Level1 = {
+    lightPosition: { x: 10, y: 20, z: 10 },
+    entities: []
+};
+```
+
+El color de la luz se configura mediante `lightColor`, usando valores RGB entre `0` y `255`:
+
+```js
+const Level1 = {
+    lightColor: { r: 255, g: 220, b: 180 },
     entities: []
 };
 ```

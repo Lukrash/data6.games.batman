@@ -1,6 +1,9 @@
 const Level2 = {
   name: 'Room02',
-  cameraDistance: 5,
+  orthographicCameraDistance: 5,
+  perspectiveCameraDistance: 8,
+  lightPosition: { x: 0, y: 3, z: 0 },
+  lightColor: { r: 255, g: 220, b: 180 },
   entities: [
     { type: 'Batman', x: 0, y: 1, z: 0 },
     { type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2, portal: { level: 'Level1', position: { x: 2, y: 2, z: 0.5 } } },
