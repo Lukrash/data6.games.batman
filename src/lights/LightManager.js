@@ -15,6 +15,8 @@
     for(const entry of this.lights){
       this.scene.remove(entry.controller.light);
       if(entry.controller.debugCube) this.scene.remove(entry.controller.debugCube);
+      if(entry.controller.debugSphere) this.scene.remove(entry.controller.debugSphere);
+      if(entry.controller.debugPyramid) this.scene.remove(entry.controller.debugPyramid);
       if(entry.controller.target) this.scene.remove(entry.controller.target);
     }
     this.lights = this._getLevelLightConfigs(level).map(function(config){
@@ -25,6 +27,8 @@
     for(const entry of this.lights){
       this.scene.add(entry.controller.light);
       if(entry.controller.debugCube) this.scene.add(entry.controller.debugCube);
+      if(entry.controller.debugSphere) this.scene.add(entry.controller.debugSphere);
+      if(entry.controller.debugPyramid) this.scene.add(entry.controller.debugPyramid);
       if(entry.controller.target) this.scene.add(entry.controller.target);
     }
   };

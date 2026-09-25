@@ -6,11 +6,11 @@
     this.light = new THREE.SpotLight(0xffffff, 1.3);
     this.light.castShadow = true;
     this.target = this.light.target;
-    this.debugCube = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.5, 0.5),
+    this.debugPyramid = new THREE.Mesh(
+      new THREE.ConeGeometry(0.35, 0.7, 4),
       new THREE.MeshBasicMaterial({ color: this.light.color })
     );
-    this.debugCube.visible = false;
+    this.debugPyramid.visible = false;
     this.applyConfig(config);
   }
   // Aplica la posición, el objetivo, el color y el cono configurados en el nivel.
@@ -24,12 +24,16 @@
     if(options.penumbra !== undefined) this.light.penumbra = options.penumbra;
     if(options.distance !== undefined) this.light.distance = options.distance;
     if(options.decay !== undefined) this.light.decay = options.decay;
-    this.debugCube.material.color.copy(this.light.color);
-    this.debugCube.position.copy(this.light.position);
+    this.debugPyramid.material.color.copy(this.light.color);
+    this.debugPyramid.position.copy(this.light.position);
+    const direction = this.target.position.clone().sub(this.light.position);
+    if(direction.lengthSq() > 0){
+      this.debugPyramid.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    }
   };
-  // Muestra u oculta el cubo de depuración que representa la luz.
+  // Muestra u oculta la pirámide de depuración que representa la luz focal.
   SpotLightController.prototype.setDebugVisible = function(visible){
-    this.debugCube.visible = visible;
+    this.debugPyramid.visible = visible;
   };
   // Texto de depuración con la posición y el color RGB de la luz.
   SpotLightController.prototype.getDebugText = function(){

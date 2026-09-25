@@ -5,11 +5,11 @@
   function PointLightController(config){
     this.light = new THREE.PointLight(0xffffff, 1.3);
     this.light.castShadow = true;
-    this.debugCube = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.5, 0.5),
+    this.debugSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.3, 16, 12),
       new THREE.MeshBasicMaterial({ color: this.light.color })
     );
-    this.debugCube.visible = false;
+    this.debugSphere.visible = false;
     this.applyConfig(config);
   }
   // Aplica la posición, el color y el alcance configurados en el nivel.
@@ -20,12 +20,12 @@
     if(options.intensity !== undefined) this.light.intensity = options.intensity;
     if(options.distance !== undefined) this.light.distance = options.distance;
     if(options.decay !== undefined) this.light.decay = options.decay;
-    this.debugCube.material.color.copy(this.light.color);
-    this.debugCube.position.copy(this.light.position);
+    this.debugSphere.material.color.copy(this.light.color);
+    this.debugSphere.position.copy(this.light.position);
   };
-  // Muestra u oculta el cubo de depuración que representa la luz.
+  // Muestra u oculta la esfera de depuración que representa la luz.
   PointLightController.prototype.setDebugVisible = function(visible){
-    this.debugCube.visible = visible;
+    this.debugSphere.visible = visible;
   };
   // Texto de depuración con la posición y el color RGB de la luz.
   PointLightController.prototype.getDebugText = function(){
