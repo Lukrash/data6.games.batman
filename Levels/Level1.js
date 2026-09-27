@@ -1,15 +1,15 @@
 const Level1 = {
   name: 'Room01',
-  cameras: { orthographicDistance: 5, perspectiveDistance: 8 },
+  cameras: { orthographicDistance: 5, perspectiveDistance: 11, target: { x: 0, y: 1, z: 0 } },
   lights: [
     { type: 'ambient', intensity: 0.2 },
-    { type: 'spot', 
-      position: { x: 0, y: 4, z: 1 }, 
-      target: { x: 0, y: 0, z: 0 }, 
-      color: { r: 255, g: 255, b: 255 },
-      angle: 100 ,
-      penumbra: 0.4,
-    },
+    //{ type: 'spot', 
+    //  position: { x: 0, y: 4, z: 1 }, 
+    //  target: { x: 0, y: 0, z: 0 }, 
+    //  color: { r: 255, g: 255, b: 255 },
+    //  angle: 100 ,
+    //  penumbra: 0.4,
+    //},
     { type: 'spot', 
       position: { x: -3.95, y: 5, z: 0.5 }, 
       target: { x: -3.95, y: 0, z: 0.5 }, 
@@ -17,7 +17,8 @@ const Level1 = {
       angle: 10 ,
       penumbra: 0.3,
     },
-    //{ type: 'point', position: { x: -3, y: 2, z: 1 }, color: { r: 255, g: 255, b: 0 } }
+    { type: 'point', position: { x: -3, y: 3, z: -1.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: 2, y: 3, z: -1.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
     { type: 'Batman', x: -3.95, y: 5, z: 0.5, width: 1, depth: 1, height: 2 ,rotation: { x: 0, y: 90, z: 0 } },
@@ -62,10 +63,10 @@ const Level1 = {
     { type: 'CaveWallPlaneSimple', x: -4.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation:{ x:0, y: 0, z:0 } },
     // Pared Este
     { type: 'CaveWallPlaneSimple', x: -4, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', x: -3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', x: -3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', x: -2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', x: 1, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', x: 2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', x: 2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', x: 3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
 
   ]

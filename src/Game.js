@@ -21,6 +21,7 @@
     //TODO: Crear un objeto Debug que gestione la visualización de los elementos de depuración y el overlay de FPS.
     this.debugAxisSize = 16; 
     this.debug = false;
+    this.debugMode = 0;
 
     // Configuración de las cámaras y los controles delegada en CameraManager
     if(typeof CameraManager === 'undefined') throw new Error('CameraManager no encontrado');
@@ -83,7 +84,7 @@
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
-    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
+    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
@@ -155,15 +156,21 @@
     color.setHSL(entityCount > 1 ? entityIndex / entityCount : 0, 0.9, 0.55);
     return color;
   };
-  // Activa o desactiva los elementos visuales y el contador del modo Debug.
+  // Alterna entre debug apagado, solo FPS y debug completo.
   Game.prototype.toggleDebug = function(){
-    this.debug = !this.debug;
-    if(this.debugOverlay) this.debugOverlay.hidden = !this.debug;
+    this.debugMode = (this.debugMode + 1) % 3;
+    this.debug = this.debugMode === 2;
+    if(this.debugOverlay){
+      this.debugOverlay.hidden = this.debugMode === 0;
+      this.debugOverlay.textContent = '';
+    }
     for(const debugBound of this.debugBounds) debugBound.helper.visible = this.debug;
     for(const entity of this.entities) if(entity.has('portal')) entity.group.visible = this.debug;
     this.debugAxes.visible = this.debug;
     for(const label of this.debugAxisLabels) label.visible = this.debug;
     this.lightManager.setDebugVisible(this.debug);
+    this.debugFrameCount = 0;
+    this.debugLastUpdate = performance.now();
   };
   // Crea una etiqueta 3D para identificar un eje de coordenadas.
   Game.prototype._createAxisLabel = function(text, color, position){
@@ -179,20 +186,26 @@
   };
   // Actualiza la posición de los helpers y calcula los FPS periódicamente.
   Game.prototype.updateDebug = function(t){
-    if(!this.debug || !this.debugOverlay) return;
-    for(const debugBound of this.debugBounds){
-      const position = debugBound.entity.group.position;
-      const bounds = debugBound.entity.getCollisionBoundsAt(position.x, position.y, position.z);
-      if(bounds[debugBound.index]) debugBound.helper.box.copy(this._toThreeBox(bounds[debugBound.index]));
+    if(this.debugMode === 0 || !this.debugOverlay) return;
+    if(this.debug){
+      for(const debugBound of this.debugBounds){
+        const position = debugBound.entity.group.position;
+        const bounds = debugBound.entity.getCollisionBoundsAt(position.x, position.y, position.z);
+        if(bounds[debugBound.index]) debugBound.helper.box.copy(this._toThreeBox(bounds[debugBound.index]));
+      }
     }
     this.debugFrameCount += 1;
     const elapsed = t - this.debugLastUpdate;
     if(elapsed >= 500){
-      const position = this.navigationEntity && this.navigationEntity.getPosition();
-      const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
-      const lightDebugText = this.lightManager.getDebugText();
-      const cameraDistance = '\nCam dist: ' + this.cameraManager.getDebugDistance().toFixed(2);
-      this.debugOverlay.textContent = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + coordinates + lightDebugText + cameraDistance;
+      let debugText = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed);
+      if(this.debug){
+        const position = this.navigationEntity && this.navigationEntity.getPosition();
+        const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
+        const lightDebugText = this.lightManager.getDebugText();
+        const cameraDistance = '\nCam dist: ' + this.cameraManager.getDebugDistance().toFixed(2);
+        debugText += coordinates + lightDebugText + cameraDistance;
+      }
+      this.debugOverlay.textContent = debugText;
       this.debugFrameCount = 0;
       this.debugLastUpdate = t;
     }

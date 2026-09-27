@@ -150,12 +150,16 @@ const Level1 = {
 
 Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
 
-La distancia de la cámara se configura en cada nivel mediante el objeto `cameras`, con `orthographicDistance` (vista isométrica) y `perspectiveDistance` (vista con perspectiva). Si se omiten, se usa `cameras.distance` como valor común; si tampoco existe, se utiliza `12`.
+La cámara se configura en cada nivel mediante el objeto `cameras`. `orthographicDistance` define el tamaño de la vista isométrica, `perspectiveDistance` la distancia de la vista con perspectiva y `target` el punto al que miran ambas cámaras, expresado como coordenadas `{ x, y, z }`. El objetivo es opcional y por defecto es `{ x: 0, y: 0, z: 0 }`. Si se omiten las distancias, se usa `cameras.distance` como valor común; si tampoco existe, se utiliza `12`.
 
 ```js
 const Level1 = {
     name: 'Room01',
-    cameras: { orthographicDistance: 5, perspectiveDistance: 8 },
+    cameras: {
+        orthographicDistance: 5,
+        perspectiveDistance: 8,
+        target: { x: 0, y: 0, z: 0 }
+    },
     entities: []
 };
 ```

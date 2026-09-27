@@ -6,16 +6,17 @@
   function CameraManager(renderer, level){
     const aspect = window.innerWidth / window.innerHeight;
     const distances = this._getLevelDistances(level);
+    const target = this._getLevelTarget(level);
     this.orthographic = new OrthographicCameraController(aspect, distances.orthographic);
     this.perspective = new PerspectiveCameraController(aspect, distances.perspective);
     this.isPerspective = false;
     this.camera = this.orthographic.camera;
-    this.camera.position.set(20,20,20); this.camera.lookAt(0,0,0);
-    this.perspective.camera.position.copy(this.camera.position); this.perspective.camera.lookAt(0,0,0);
+    this.camera.position.copy(target).add(new THREE.Vector3(20,20,20)); this.camera.lookAt(target);
+    this.perspective.camera.position.copy(this.camera.position); this.perspective.camera.lookAt(target);
 
     if(typeof OrbitControls === 'undefined') throw new Error('OrbitControls local no encontrado');
     this.controls = new OrbitControls(this.camera, renderer.domElement);
-    this.controls.enableRotate = false; this.controls.enablePan = false; this.controls.enableZoom = false; this.controls.target.set(0,0,0); this.controls.update();
+    this.controls.enableRotate = false; this.controls.enablePan = false; this.controls.enableZoom = false; this.controls.target.copy(target); this.controls.update();
     this.controls.enabled = false;
   }
   // Lee la distancia ortográfica y perspectiva del nivel, con fallback a una distancia común.
@@ -27,12 +28,21 @@
       perspective: cameras.perspectiveDistance || fallback
     };
   };
-  // Aplica las distancias configuradas por el nivel activo a ambas cámaras.
+  CameraManager.prototype._getLevelTarget = function(level){
+    const target = (level && level.cameras && level.cameras.target) || {};
+    return new THREE.Vector3(Number(target.x) || 0, Number(target.y) || 0, Number(target.z) || 0);
+  };
+  // Aplica las distancias y el objetivo configurados por el nivel activo.
   CameraManager.prototype.applyLevelDistances = function(level){
     const distances = this._getLevelDistances(level);
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const target = this._getLevelTarget(level);
+    this.controls.target.copy(target);
     this.orthographic.size = distances.orthographic;
     this.perspective.distance = distances.perspective;
-    if(this.isPerspective) this.perspective.applyDistance(this.controls.target, this.camera.position.clone().sub(this.controls.target));
+    if(this.isPerspective) this.perspective.applyDistance(target, offset);
+    else this.camera.position.copy(target).add(offset);
+    this.camera.lookAt(target);
   };
   // Alterna entre la vista isométrica ortográfica y la vista con perspectiva.
   CameraManager.prototype.toggleProjection = function(){
@@ -68,8 +78,9 @@
   };
   // Devuelve la cámara activa a su posición y objetivo originales.
   CameraManager.prototype.reset = function(){
-    this.camera.position.set(20,20,20);
-    if(this.controls && this.controls.target) this.controls.target.set(0,0,0);
+    if(this.controls && this.controls.target) this.camera.position.copy(this.controls.target).add(new THREE.Vector3(20,20,20));
+    else this.camera.position.set(20,20,20);
+    if(this.controls && this.controls.target) this.camera.lookAt(this.controls.target);
     if(this.controls && this.controls.update) this.controls.update();
   };
   // Actualiza la proyección de la cámara activa al cambiar el tamaño de la ventana.

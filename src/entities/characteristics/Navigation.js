@@ -3,6 +3,7 @@
   function NavigationCharacteristic(){
     this.enabled = false;
     this.keys = { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false };
+    this.keyOrder = [];
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onKeyUp = this.onKeyUp.bind(this);
     window.addEventListener('keydown', this.onKeyDown);
@@ -15,24 +16,30 @@
   };
   // Registra una tecla de dirección pulsada.
   NavigationCharacteristic.prototype.onKeyDown = function(event){
-    if(this.enabled && Object.prototype.hasOwnProperty.call(this.keys, event.key)) this.keys[event.key] = true;
+    if(!this.enabled || !Object.prototype.hasOwnProperty.call(this.keys, event.key)) return;
+    if(!this.keys[event.key]) this.keyOrder.push(event.key);
+    this.keys[event.key] = true;
   };
   // Libera una tecla de dirección cuando deja de pulsarse.
   NavigationCharacteristic.prototype.onKeyUp = function(event){
-    if(Object.prototype.hasOwnProperty.call(this.keys, event.key)) this.keys[event.key] = false;
+    if(!Object.prototype.hasOwnProperty.call(this.keys, event.key)) return;
+    this.keys[event.key] = false;
+    this.keyOrder = this.keyOrder.filter(function(key){ return key !== event.key; });
   };
   // Borra todas las teclas retenidas, por ejemplo al abrir un menú.
   NavigationCharacteristic.prototype.clear = function(){
     for(const key of Object.keys(this.keys)) this.keys[key] = false;
+    this.keyOrder = [];
   };
   // Devuelve el vector de movimiento solicitado por las teclas actuales.
   NavigationCharacteristic.prototype.getDirection = function(){
     const direction = new THREE.Vector3();
     if(!this.enabled) return direction;
-    if(this.keys.ArrowUp) direction.z -= 1;
-    if(this.keys.ArrowDown) direction.z += 1;
-    if(this.keys.ArrowLeft) direction.x -= 1;
-    if(this.keys.ArrowRight) direction.x += 1;
+    const key = this.keyOrder[this.keyOrder.length - 1];
+    if(key === 'ArrowUp') direction.z = -1;
+    if(key === 'ArrowDown') direction.z = 1;
+    if(key === 'ArrowLeft') direction.x = -1;
+    if(key === 'ArrowRight') direction.x = 1;
     return direction;
   };
   window.NavigationCharacteristic = NavigationCharacteristic;

@@ -50,24 +50,24 @@
     },
     "visual": { "shape": "model" }
   },
-  "CaveWallSimple": {
-    "characteristics": {
-      "view3d": { 
-        "path": "./Models/Wall/Wall.gltf", 
-        "texture" : "./Models/Wall/CaveWallSimple.webp",
-        "scale": 1
-      },
-      "collision": [
-        { "boundingBox": { "width": 0.5, "height": 3, "depth": 1  } }
-      ]
-    },
-    "visual": { "shape": "model" }
-  },
   "CaveWallPlaneSimple": {
     "characteristics": {
       "view3d": { 
         "path": "./Models/WallPlane/WallPlane.gltf", 
         "texture" : "./Models/WallPlane/CaveWallPlane.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveWallWindow": {
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CaveWallWindow/CaveWallWindow.gltf", 
+        "texture" : "./Models/CaveWallWindow/CaveWallWindowTexture.webp",
         "scale": 1
       },
       "collision": [
