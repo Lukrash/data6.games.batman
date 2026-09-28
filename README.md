@@ -263,12 +263,12 @@ ejemplo:
 ```json
     "chase": true,
 ```
-- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. El nivel y la posición de aparición se configuran en la instancia del nivel mediante `portal`.
+- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura el nivel y la posición de aparición; `direction` es opcional y orienta al personaje al llegar mediante un vector horizontal `{ x, z }`.
 
 ejemplo:
 ```js
 { type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2,
-  portal: { level: 'Level2', position: { x: -3, y: 0, z: 0 } } }
+    portal: { level: 'Level2', position: { x: -3, y: 0, z: 0 }, direction: { x: 0, z: -1 } } }
 ```
 - `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
 ejemplo:

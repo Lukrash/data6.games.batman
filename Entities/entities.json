@@ -54,7 +54,7 @@
     "characteristics": {
       "view3d": { 
         "path": "./Models/WallPlane/WallPlane.gltf", 
-        "texture" : "./Models/WallPlane/CaveWallPlane.webp",
+        "texture" : "./Models/WallPlane/CaveWall.webp",
         "scale": 1
       },
       "collision": [
@@ -79,8 +79,8 @@
   "CaveDoor": {
     "characteristics": {
       "view3d": { 
-        "path": "./Models/CaveDoor/CaveDoor.gltf", 
-        "texture" : "./Models/CaveDoor/CaveDoorTest.webp",
+        "path": "./Models/CaveDoor/CaveDoorUnion.gltf", 
+        "texture" : "./Models/CaveDoor/CaveDoorUnion.webp",
         "scale": 1
       },
       "collision": [

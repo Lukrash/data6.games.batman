@@ -92,7 +92,7 @@
   // Actualiza el texto de controles y vidas mostrado al jugador.
   Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • P: cambiar vista • Z: Debug • R: reiniciar cámara • Vidas: ' + this._getControlledLives(); };
   // Carga un nivel declarado globalmente y coloca allí la entidad navegable.
-  Game.prototype.loadLevel = function(levelName, position){
+  Game.prototype.loadLevel = function(levelName, position, direction){
     const nextLevel = (window.Levels && window.Levels[levelName]) || window[levelName];
     if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
     if(this.levelLoading) return;
@@ -111,6 +111,15 @@
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
     if(position && this.navigationEntity) this.navigationEntity.setPosition(position.x || 0, position.z || 0, position.y || 0);
+    if(direction && this.navigationEntity){
+      const directionX = Number(direction.x) || 0;
+      const directionZ = Number(direction.z) || 0;
+      if(directionX !== 0 || directionZ !== 0){
+        const rotation = this.navigationEntity.instance.rotation || {};
+        const modelRotationY = this.navigationEntity.has('view3d') ? THREE.MathUtils.degToRad(Number(rotation.y) || 0) : 0;
+        this.navigationEntity.group.rotation.y = Math.atan2(directionX, directionZ) - modelRotationY;
+      }
+    }
     for(const entity of this.entities){
       if(entity.has('portal')) entity.group.visible = this.debug;
       this.scene.add(entity.group);
@@ -218,7 +227,7 @@
       const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
       if(!this._overlapsAny(bounds, portalBounds)) continue;
       const destination = portal.getCharacteristic('portal').getDestination();
-      this.loadLevel(destination.level, destination.position);
+      this.loadLevel(destination.level, destination.position, destination.direction);
       return true;
     }
     return false;
