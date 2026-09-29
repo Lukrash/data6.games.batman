@@ -50,6 +50,19 @@
     },
     "visual": { "shape": "model" }
   },
+  "Tile": {
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/Tile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
   "CaveWallPlaneSimple": {
     "characteristics": {
       "view3d": { 
