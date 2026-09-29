@@ -23,7 +23,7 @@ const Level1 = {
   entities: [
     { type: 'Batman', x: -3.95, y: 5, z: 0.5, width: 1, depth: 1, height: 2 ,rotation: { x: 0, y: 90, z: 0 } },
     //Portales
-    { type: 'Portal', x: 4, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, portal: { level: 'Level2', position: { x: 0.40, y: 1.05, z: 3.65 }, direction: { x: 0, z: -1 } } },
+    { type: 'Portal', x: 4, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, portal: { level: 'Level3', position: { x: -2.25, y: 0.55, z: 0.5 }, direction: { x: 1, z: 0 } } },
     { type: 'Portal', x: -0.45, y: 0.5, z: -1.2, width: 1, depth: 0.25, height: 2, portal: { level: 'Level2', position: { x: 0.60, y: 1.05, z: 3.5 }, direction: { x: 0, z: -1 } } },
     //Puertas
     { type: 'CaveDoor', x: 3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 0, z: 0 } },

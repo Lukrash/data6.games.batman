@@ -55,6 +55,12 @@
     } else if(visual.shape === 'portal'){
       mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color, emissive:color, emissiveIntensity:0.35}));
       mesh.position.y = this.instance.height / 2; this.group.add(mesh);
+      const rotation = this.instance.rotation || {};
+      mesh.rotation.set(
+        THREE.MathUtils.degToRad(Number(rotation.x) || 0),
+        THREE.MathUtils.degToRad(Number(rotation.y) || 0),
+        THREE.MathUtils.degToRad(Number(rotation.z) || 0)
+      );
     }
     this.group.castShadow = true;
     this.group.traverse(function(object){ object.castShadow = true; object.receiveShadow = true; });
