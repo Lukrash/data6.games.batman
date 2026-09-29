@@ -8,7 +8,7 @@ const Level2 = {
   ],
   entities: [
     { type: 'Batman', x: 0, y: 1, z: 0 },
-    { type: 'Portal', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'Level3', position: { x: 0.5, y: 1.05, z: 0.5 }, direction: { x: 0, z: 1 } } },
+    { type: 'Portal', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'Level4', position: { x: 0.5, y: 0.55, z: 3.25 }, direction: { x: 0, z: -1 } } },
     { type: 'Portal', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'Level1', position: { x: -0.45, y: 0.55, z: -0.50 }, direction: { x: 0, z: 1 } } },
     //Suelo
     { type: 'CaveTile', x: -1, y: 0, z: -4, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },

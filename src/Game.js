@@ -224,9 +224,10 @@
     if(!entity.has('navigation')) return false;
     for(const portal of this.entities){
       if(!portal.has('portal') || !portal.collision) continue;
+      const destination = portal.getCharacteristic('portal').getDestination();
+      if(!destination || !destination.level) continue;
       const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
       if(!this._overlapsAny(bounds, portalBounds)) continue;
-      const destination = portal.getCharacteristic('portal').getDestination();
       this.loadLevel(destination.level, destination.position, destination.direction);
       return true;
     }
