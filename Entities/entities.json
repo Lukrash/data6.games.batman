@@ -10,8 +10,8 @@
       ],
       "jump": { "force": 5.6 },
       "view3d": { 
-        "path": "./Models/Clown/clown.gltf", 
-        "texture" : "./Models/Clown/Image_0.png",
+        "path": "./Models/Batman/Batman.gltf", 
+        "texture" : "./Models/Batman/BatmanTexture.png",
         "scale": 1
       }
     },
@@ -54,7 +54,7 @@
     "characteristics": {
       "view3d": { 
         "path": "./Models/WallPlane/WallPlane.gltf", 
-        "texture" : "./Models/WallPlane/CaveWall.webp",
+        "texture" : "./Models/WallPlane/CaveWallPlaneSimpleTexture.webp",
         "scale": 1
       },
       "collision": [
@@ -79,8 +79,8 @@
   "CaveDoor": {
     "characteristics": {
       "view3d": { 
-        "path": "./Models/CaveDoor/CaveDoorUnion.gltf", 
-        "texture" : "./Models/CaveDoor/CaveDoorUnion.webp",
+        "path": "./Models/CaveDoor/CaveDoor.gltf", 
+        "texture" : "./Models/CaveDoor/CaveDoorTexture.webp",
         "scale": 1
       },
       "collision": [

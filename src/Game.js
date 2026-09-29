@@ -206,7 +206,8 @@
     this.debugFrameCount += 1;
     const elapsed = t - this.debugLastUpdate;
     if(elapsed >= 500){
-      let debugText = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed);
+      const levelName = this.level && this.level.name ? this.level.name : 'Unknown';
+      let debugText = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + ' [' + levelName + ']';
       if(this.debug){
         const position = this.navigationEntity && this.navigationEntity.getPosition();
         const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
