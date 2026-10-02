@@ -1,15 +1,16 @@
-const Level2 = {
-  name: 'Room02',
-  cameras: { orthographicDistance: 5, perspectiveDistance: 8 },
+const P01R002 = {
+  name: 'P01R002',
+  cameras: { orthographicDistance: 5, perspectiveDistance: 8, target: { x: 0, y: 1, z: 0 } },
   lights: [
-    { type: 'ambient', color: { r: 255, g: 220, b: 180 } },
-    { type: 'hemisphere' },
-    { type: 'directional', position: { x: 0, y: 3, z: 0 }, color: { r: 255, g: 220, b: 180 } }
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
+    { type: 'point', position: { x: -2.5, y: 3, z: -4 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -2.5, y: 3, z: -0.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -2.5, y: 3, z: 3 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0, y: 1, z: 0 },
-    { type: 'Portal', name: 'Portal_Norte_X0.5_Z-5.25', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'Level4', position: { x: 0.5, y: 0.55, z: 3.25 }, direction: { x: 0, z: -1 } } },
-    { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'Level1', position: { x: -0.45, y: 0.55, z: -0.50 }, direction: { x: 0, z: 1 } } },
+    { type: 'Portal', name: 'Portal_Norte_X0.5_Z-5.25', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R003', position: { x: 0.5, y: 0.5, z: 3.25 }, direction: { x: 0, z: -1 } } },
+    { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R001', position: { x: -0.45, y: 0.5, z: -0.50 }, direction: { x: 0, z: 1 } } },
     //Suelo
     { type: 'CaveTile', name: 'CaveTile_X-1_Z-4', x: -1, y: 0, z: -4, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-1_Z-3', x: -1, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -55,22 +56,22 @@ const Level2 = {
     { type: 'CaveDoor', name: 'CaveDoor_Norte_X0.5_Z-4.75', x: 0.5, y: 0.5, z: -4.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z3.75', x: 0.5, y: 1, z: 3.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } }
     ,//Paredes laterales
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z-4', x: -1.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z-4', x: -1.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z-3', x: -1.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z-2', x: -1.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z-1', x: -1.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z0', x: -1.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z-1', x: -1.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z0', x: -1.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z1', x: -1.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z2', x: -1.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-1.5_Z3', x: -1.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z-4', x: 2.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z3', x: -1.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Este_X2.5_Z-4', x: 2.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z-3', x: 2.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z-2', x: 2.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z-1', x: 2.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z0', x: 2.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Este_X2.5_Z-1', x: 2.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Este_X2.5_Z0', x: 2.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z1', x: 2.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z2', x: 2.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X2.5_Z3', x: 2.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Este_X2.5_Z3', x: 2.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     // Retornos en los extremos escalonados, dejando libre el paso de los portales
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X-1_Z-4.5', x: -1, y: 0.5, z: -4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X2_Z-4.5', x: 2, y: 0.5, z: -4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
@@ -79,6 +80,6 @@ const Level2 = {
   ]
 };
 
-window.Level2 = Level2;
+window.P01R002 = P01R002;
 window.Levels = window.Levels || {};
-window.Levels.Level2 = Level2;
+window.Levels.P01R002 = P01R002;

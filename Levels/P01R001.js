@@ -1,8 +1,8 @@
-const Level1 = {
-  name: 'Room01',
+const P01R001 = {
+  name: 'P01R001',
   cameras: { orthographicDistance: 5, perspectiveDistance: 11, target: { x: 0, y: 1, z: 0 } },
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.2 },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
     //{ type: 'spot', 
     //  position: { x: 0, y: 4, z: 1 }, 
     //  target: { x: 0, y: 0, z: 0 }, 
@@ -23,8 +23,8 @@ const Level1 = {
   entities: [
     { type: 'Batman', name: 'Batman', x: -3.95, y: 5, z: 0.5, width: 1, depth: 1, height: 2 ,rotation: { x: 0, y: 90, z: 0 } },
     //Portales
-    { type: 'Portal', name: 'Portal_Este_X4_Z0.5', x: 4, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, portal: { level: 'Level3', position: { x: -2.25, y: 0.55, z: 0.5 }, direction: { x: 1, z: 0 } } },
-    { type: 'Portal', name: 'Portal_Norte_X-0.45_Z-1.2', x: -0.45, y: 0.5, z: -1.2, width: 1, depth: 0.25, height: 2, portal: { level: 'Level2', position: { x: 0.60, y: 1.05, z: 3.5 }, direction: { x: 0, z: -1 } } },
+    { type: 'Portal', name: 'Portal_Este_X4_Z0.5', x: 4, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, portal: { level: 'P01R006', position: { x: -2.25, y: 0.5, z: 0.5 }, direction: { x: 1, z: 0 } } },
+    { type: 'Portal', name: 'Portal_Norte_X-0.45_Z-1.2', x: -0.45, y: 0.5, z: -1.2, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R002', position: { x: 0.60, y: 1, z: 3.5 }, direction: { x: 0, z: -1 } } },
     //Puertas
     { type: 'CaveDoor', name: 'CaveDoor_Este_X3.75_Z0.5', x: 3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Norte_X-0.5_Z-0.75', x: -0.5, y: 0.5, z: -0.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } },
@@ -72,6 +72,6 @@ const Level1 = {
   ]
 };
 
-window.Level1 = Level1;
+window.P01R001 = P01R001;
 window.Levels = window.Levels || {};
-window.Levels.Level1 = Level1;
+window.Levels.P01R001 = P01R001;

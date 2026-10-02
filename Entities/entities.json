@@ -1,5 +1,6 @@
 {
   "Batman": {
+    "type" : "player",
     "characteristics": {
       "navigation": true,
       "life": { "lives": 3 },
@@ -18,6 +19,7 @@
     "visual": { "shape": "model" }
   },
   "Portal": {
+    "type" : "item",
     "characteristics": {
       "portal": true,
       "collision": [
@@ -27,6 +29,7 @@
     "visual": { "shape": "portal", "color": 16711935 }
   },
   "Enemy": {
+    "type" : "enemy",
     "characteristics": {
       "movement": { "speed": 1.2 },
       "chase": true,
@@ -38,6 +41,7 @@
     "visual": { "shape": "enemy", "color": 9109504 }
   },
   "CaveTile": {
+    "type" : "tile",
     "characteristics": {
       "view3d": { 
         "path": "./Models/Tile/Tile.gltf", 
@@ -51,6 +55,7 @@
     "visual": { "shape": "model" }
   },
   "Tile": {
+    "type" : "tile",
     "characteristics": {
       "view3d": { 
         "path": "./Models/Tile/Tile.gltf", 
@@ -64,6 +69,7 @@
     "visual": { "shape": "model" }
   },
   "CaveWallPlaneSimple": {
+    "type" : "wall",
     "characteristics": {
       "view3d": { 
         "path": "./Models/WallPlane/WallPlane.gltf", 
@@ -77,6 +83,7 @@
     "visual": { "shape": "model" }
   },
   "CaveWallWindow": {
+    "type" : "wall",
     "characteristics": {
       "view3d": { 
         "path": "./Models/CaveWallWindow/CaveWallWindow.gltf", 
@@ -89,7 +96,36 @@
     },
     "visual": { "shape": "model" }
   },
+  "LabWall01Plane": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/WallPlane/WallPlane.gltf", 
+        "texture" : "./Models/WallPlane/WallLab01PlaneTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall02Plane": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/WallPlane/WallPlane.gltf", 
+        "texture" : "./Models/WallPlane/WallLab02PlaneTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
   "CaveDoor": {
+    "type" : "door",
     "characteristics": {
       "view3d": { 
         "path": "./Models/CaveDoor/CaveDoor.gltf", 
