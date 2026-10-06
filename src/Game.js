@@ -356,14 +356,32 @@
   Game.prototype._collides = function(x, z, y){
     if(!this.controlledEntity || !this.controlledEntity.collision) return false;
     const bounds = this.controlledEntity.getCollisionBoundsAt(x, y, z);
-    if(!bounds.length) return false;
-    if(this._checkPortalCollision(this.controlledEntity, bounds)) return false;
-    for(const entity of this.entities){
-      if(entity === this.controlledEntity || !entity.collision) continue;
-      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      if(this._overlapsAny(bounds, entityBounds)) return true;
+    if(!bounds.length) return false; 
+    if(this._checkPortalCollision(this.controlledEntity, bounds)) return false; 
+    for(const entity of this.entities){ 
+      if(entity === this.controlledEntity || !entity.collision) continue; 
+      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z); 
+      if(this._overlapsAny(bounds, entityBounds)) return true; 
+    } 
+    return false; 
+  };
+  Game.prototype._getCameraRelativeDirection = function(inputDirection){
+    const cameraForward = this.cameraManager.camera.getWorldDirection(new THREE.Vector3());
+    cameraForward.y = 0;
+    if(cameraForward.lengthSq() === 0) return inputDirection.clone();
+    cameraForward.normalize();
+    const absX = Math.abs(cameraForward.x);
+    const absZ = Math.abs(cameraForward.z);
+    const forward = new THREE.Vector3();
+    if(absX > absZ || (Math.abs(absX - absZ) < 1e-6 && cameraForward.x * cameraForward.z < 0)){
+      forward.x = Math.sign(cameraForward.x);
+    } else {
+      forward.z = Math.sign(cameraForward.z);
     }
-    return false;
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0));
+    const direction = right.multiplyScalar(inputDirection.x).add(forward.multiplyScalar(-inputDirection.z));
+    if(Math.abs(direction.x) > Math.abs(direction.z)) return new THREE.Vector3(Math.sign(direction.x), 0, 0);
+    return new THREE.Vector3(0, 0, Math.sign(direction.z));
   };
   Game.prototype._respondToDoorEntry = function(x, z, y, direction, dt){
     const player = this.controlledEntity;
@@ -380,7 +398,7 @@
       const towardDoorX = -Math.cos(rotationRadians);
       const towardDoorZ = Math.sin(rotationRadians);
       const directionLength = Math.hypot(direction.x, direction.z);
-      if(directionLength === 0 || (direction.x * towardDoorX + direction.z * towardDoorZ) / directionLength < 0.999) continue;
+      if(directionLength === 0 || direction.x * towardDoorX + direction.z * towardDoorZ <= 0) continue;
       if(this._doorBounceContact !== door){
         this.controlledEntity.group.position.x -= towardDoorX * 0.025;
         this.controlledEntity.group.position.z -= towardDoorZ * 0.025;
@@ -402,7 +420,7 @@
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     if(this.started && !this.gameOver && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
-      var move = navigation.getDirection();
+      var move = this._getCameraRelativeDirection(navigation.getDirection());
       navigation.turnToDirection(this.controlledEntity, move);
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
       let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
@@ -455,8 +473,11 @@
       if(entity === this.controlledEntity || !entity.has('chase') || entity.alive === false) continue;
       const direction = new THREE.Vector3(targetPosition.x - entity.group.position.x, 0, targetPosition.z - entity.group.position.z);
       if(direction.lengthSq() === 0) continue;
-      direction.normalize(); const speed = entity.characteristics.movement.speed;
-      const nextX = entity.group.position.x + direction.x * speed * dt; const nextZ = entity.group.position.z + direction.z * speed * dt; const move = new THREE.Vector3();
+      direction.normalize();
+      const speed = entity.characteristics.movement.speed;
+      const nextX = entity.group.position.x + direction.x * speed * dt;
+      const nextZ = entity.group.position.z + direction.z * speed * dt;
+      const move = new THREE.Vector3();
       if(!entity.collision || !this._entityCollides(nextX, entity.group.position.z, entity, this.controlledEntity)) move.x = direction.x;
       if(!entity.collision || !this._entityCollides(entity.group.position.x, nextZ, entity, this.controlledEntity)) move.z = direction.z;
       const gravity = entity.getCharacteristic('gravity');
@@ -470,7 +491,6 @@
       if(targetBounds && entityBounds && this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
     }
   };
-  // Activa o desactiva la navegación de todas las entidades que la declaran.
   Game.prototype._setNavigationEnabled = function(enabled){
     for(const entity of this.entities){
       const navigation = entity.getCharacteristic('navigation');
