@@ -66,8 +66,8 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"CaveDoorUnion",
-			"uri":"CaveDoorUnion.webp"
+			"name":"CaveDoorTexture",
+			"uri":"CaveDoorTexture.webp"
 		}
 	],
 	"accessors":[

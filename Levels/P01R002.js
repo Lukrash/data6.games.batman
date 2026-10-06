@@ -78,7 +78,9 @@ const P01R002 = {
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-1_Z3.5', x: -1, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X2_Z3.5', x: 2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //Platform
-    { type: 'Platform', name: 'Platform_X0_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X0_Z-1', x: 0, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z-3', x: 1, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]
 };
 

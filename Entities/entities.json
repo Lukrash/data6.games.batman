@@ -145,7 +145,7 @@
     "characteristics": {
       "view3d": { 
         "path": "./Models/Platform/Platform.gltf", 
-        "texture" : "./Models/Platform/PlatformTex.webp",
+        "texture" : "./Models/Platform/PlatformTexture.webp",
         "scale": 0.5
       },
       "collision": [

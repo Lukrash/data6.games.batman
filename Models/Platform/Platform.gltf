@@ -69,13 +69,13 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"PlatformTex",
-			"uri":"PlatformTex.webp"
+			"name":"PlatformTexture",
+			"uri":"PlatformTexture.webp"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"PlatformTex",
-			"uri":"PlatformTex.png"
+			"name":"PlatformTexture",
+			"uri":"PlatformTexture.png"
 		}
 	],
 	"accessors":[
