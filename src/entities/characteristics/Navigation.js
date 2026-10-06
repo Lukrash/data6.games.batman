@@ -42,5 +42,11 @@
     if(key === 'ArrowRight') direction.x = 1;
     return direction;
   };
+  NavigationCharacteristic.prototype.turnToDirection = function(entity, direction){
+    if(direction.lengthSq() === 0 || !entity.has('view3d')) return;
+    const rotation = entity.instance.rotation || {};
+    const modelRotationY = THREE.MathUtils.degToRad(Number(rotation.y) || 0);
+    entity.group.rotation.y = Math.atan2(direction.x, direction.z) - modelRotationY;
+  };
   window.NavigationCharacteristic = NavigationCharacteristic;
 })();

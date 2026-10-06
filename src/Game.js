@@ -18,6 +18,7 @@
     this.level = window.Level1 || { entities: [] }; 
     this.gameOver = false; 
     this.started = false; 
+    this._doorBounceContact = null;
     //TODO: Crear un objeto Debug que gestione la visualización de los elementos de depuración y el overlay de FPS.
     this.debugAxisSize = 16; 
     this.debug = false;
@@ -56,6 +57,7 @@
         return { entity:entity, helper:helper, index:index };
       });
     }).filter(Boolean);
+    this.debugDoorDirectionHelpers = this._createDoorDebugHelpers(this.entities);
     this.debugAxes = new THREE.AxesHelper(this.debugAxisSize);
     this.debugAxes.visible = false;
     this.scene.add(this.debugAxes);
@@ -98,9 +100,11 @@
     if(this.levelLoading) return;
     this.levelTransitioned = true;
     this.levelLoading = true;
+    this._doorBounceContact = null;
     if(this.loadingOverlay) this.loadingOverlay.hidden = false;
     for(const entity of this.entities) this.scene.remove(entity.group);
     for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
+    this._clearDoorDebugHelpers();
     this.level = nextLevel;
     this.cameraManager.applyLevelDistances(this.level);
     this.lightManager.applyLevelConfig(this.level);
@@ -135,6 +139,7 @@
         return { entity:entity, helper:helper, index:index };
       });
     }).filter(Boolean);
+    this.debugDoorDirectionHelpers = this._createDoorDebugHelpers(this.entities);
     this.debugAxes.position.set(0, 0, 0);
     this.debugAxisLabels[0].position.set(this.debugAxisSize, 0, 0);
     this.debugAxisLabels[1].position.set(0, this.debugAxisSize, 0);
@@ -165,6 +170,52 @@
     color.setHSL(entityCount > 1 ? entityIndex / entityCount : 0, 0.9, 0.55);
     return color;
   };
+  Game.prototype._createDoorDebugHelpers = function(entities){
+    const self = this;
+    return entities.filter(function(entity){ return entity.definition && entity.definition.type === 'door'; }).map(function(door){
+      const rotation = door.instance.rotation || {};
+      const euler = new THREE.Euler(
+        THREE.MathUtils.degToRad(Number(rotation.x) || 0),
+        THREE.MathUtils.degToRad(Number(rotation.y) || 0),
+        THREE.MathUtils.degToRad(Number(rotation.z) || 0)
+      );
+      const direction = new THREE.Vector3(1, 0, 0).applyEuler(euler).normalize();
+      const position = door.group.position;
+      const origin = new THREE.Vector3(position.x, position.y + 1.5, position.z);
+      const helper = new THREE.Group();
+      const shaftLength = 0.95;
+      const headLength = 0.3;
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, shaftLength, 10),
+        new THREE.MeshBasicMaterial({ color: 0x00ffff, depthTest: false, depthWrite: false, toneMapped: false })
+      );
+      const head = new THREE.Mesh(
+        new THREE.ConeGeometry(0.17, headLength, 12),
+        new THREE.MeshBasicMaterial({ color: 0x00ffff, depthTest: false, depthWrite: false, toneMapped: false })
+      );
+      shaft.position.y = shaftLength / 2;
+      head.position.y = shaftLength + headLength / 2;
+      helper.add(shaft, head);
+      helper.position.copy(origin);
+      helper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      helper.visible = self.debug;
+      helper.renderOrder = 1000;
+      shaft.renderOrder = 1000;
+      head.renderOrder = 1000;
+      self.scene.add(helper);
+      return helper;
+    });
+  };
+  Game.prototype._clearDoorDebugHelpers = function(){
+    for(const helper of this.debugDoorDirectionHelpers || []){
+      this.scene.remove(helper);
+      helper.traverse(function(object){
+        if(object.geometry) object.geometry.dispose();
+        if(object.material) object.material.dispose();
+      });
+    }
+    this.debugDoorDirectionHelpers = [];
+  };
   // Alterna entre debug apagado, solo FPS y debug completo.
   Game.prototype.toggleDebug = function(){
     this.debugMode = (this.debugMode + 1) % 3;
@@ -174,6 +225,7 @@
       this.debugOverlay.textContent = '';
     }
     for(const debugBound of this.debugBounds) debugBound.helper.visible = this.debug;
+    for(const helper of this.debugDoorDirectionHelpers) helper.visible = this.debug;
     for(const entity of this.entities) if(entity.has('portal')) entity.group.visible = this.debug;
     this.debugAxes.visible = this.debug;
     for(const label of this.debugAxisLabels) label.visible = this.debug;
@@ -313,22 +365,66 @@
     }
     return false;
   };
+  Game.prototype._respondToDoorEntry = function(x, z, y, direction, dt){
+    const player = this.controlledEntity;
+    if(!player || !player.collision || direction.lengthSq() === 0) return null;
+    const playerBounds = player.getCollisionBoundsAt(x, y, z);
+    for(const door of this.entities){
+      if(!door.definition || door.definition.type !== 'door' || !door.collision) continue;
+      const doorPosition = door.group.position;
+      const doorBounds = door.getCollisionBoundsAt(doorPosition.x, doorPosition.y, doorPosition.z);
+      if(!this._overlapsAny(playerBounds, doorBounds)) continue;
+      const rotationY = Number((door.instance.rotation || {}).y) || 0;
+      const rotationRadians = rotationY * Math.PI / 180;
+      const facesAlongZ = Math.abs(Math.abs(rotationY) % 180 - 90) < 1e-6;
+      const towardDoorX = -Math.cos(rotationRadians);
+      const towardDoorZ = Math.sin(rotationRadians);
+      const directionLength = Math.hypot(direction.x, direction.z);
+      if(directionLength === 0 || (direction.x * towardDoorX + direction.z * towardDoorZ) / directionLength < 0.999) continue;
+      if(this._doorBounceContact !== door){
+        this.controlledEntity.group.position.x -= towardDoorX * 0.025;
+        this.controlledEntity.group.position.z -= towardDoorZ * 0.025;
+        this._doorBounceContact = door;
+      }
+      const axis = facesAlongZ ? 'x' : 'z';
+      const offset = doorPosition[axis] - this.controlledEntity.group.position[axis];
+      const speed = player.characteristics.movement.speed || 3;
+      const shift = Math.sign(offset) * Math.min(Math.abs(offset), speed * 0.5 * dt);
+      if(shift !== 0) this.controlledEntity.group.position[axis] += shift;
+      return door;
+    }
+    return null;
+  };
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t;
     this.updateDebug(t);
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     if(this.started && !this.gameOver && this.controlledEntity){
-      var move = this.controlledEntity.getCharacteristic('navigation').getDirection();
+      const navigation = this.controlledEntity.getCharacteristic('navigation');
+      var move = navigation.getDirection();
+      navigation.turnToDirection(this.controlledEntity, move);
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
-      const nextX = position.x + move.x * speed * dt; const nextZ = position.z + move.z * speed * dt;
-      if(this._collides(nextX, position.z, position.y)) move.x = 0;
+      let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
+      const doorContactThisFrame = !!this._respondToDoorEntry(nextX, nextZ, position.y, move, dt);
+      if(doorContactThisFrame){
+        nextX = position.x + move.x * speed * dt;
+        nextZ = position.z + move.z * speed * dt;
+      }
+      if(move.x !== 0 && this._collides(nextX, position.z, position.y)){
+        move.x = 0;
+      }
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
-      if(this._collides(position.x, nextZ, position.y)) move.z = 0;
+      if(move.z !== 0 && this._collides(position.x, nextZ, position.y)){
+        move.z = 0;
+      }
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
+      if(!doorContactThisFrame) this._doorBounceContact = null;
       const gravity = this.controlledEntity.getCharacteristic('gravity');
       const nextY = gravity ? position.y + (this.controlledEntity.velocityY - gravity.acceleration * dt) * dt : position.y;
-      const landingY = this._getLandingHeight(this.controlledEntity, nextX, nextZ, position.y, nextY);
+      const landingX = position.x + move.x * speed * dt;
+      const landingZ = position.z + move.z * speed * dt;
+      const landingY = this._getLandingHeight(this.controlledEntity, landingX, landingZ, position.y, nextY);
       this.controlledEntity.update(move, dt, landingY);
     }
     if(this.started && !this.gameOver){
@@ -387,6 +483,7 @@
       if(entity === this.controlledEntity || !entity.has('navigation') || !entity.has('movement')) continue;
       const navigation = entity.getCharacteristic('navigation');
       const move = navigation.getDirection();
+      navigation.turnToDirection(entity, move);
       const position = entity.getPosition();
       const speed = entity.characteristics.movement.speed;
       const nextX = position.x + move.x * speed * dt;

@@ -26,8 +26,8 @@ const P01R001 = {
     { type: 'Portal', name: 'Portal_Este_X4_Z0.5', x: 4, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, portal: { level: 'P01R006', position: { x: -2.25, y: 0.5, z: 0.5 }, direction: { x: 1, z: 0 } } },
     { type: 'Portal', name: 'Portal_Norte_X-0.45_Z-1.2', x: -0.45, y: 0.5, z: -1.2, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R002', position: { x: 0.60, y: 1, z: 3.5 }, direction: { x: 0, z: -1 } } },
     //Puertas
-    { type: 'CaveDoor', name: 'CaveDoor_Este_X3.75_Z0.5', x: 3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveDoor', name: 'CaveDoor_Norte_X-0.5_Z-0.75', x: -0.5, y: 0.5, z: -0.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveDoor', name: 'CaveDoor_Este_X3.75_Z0.5', x: 3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveDoor', name: 'CaveDoor_Norte_X-0.5_Z-0.75', x: -0.5, y: 0.5, z: -0.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: -90, z: 0 } },
     //Suelo
     { type: 'Tile', name: 'Tile_X0_Z1', x: 0, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Tile', name: 'Tile_X-1_Z1', x: -1, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },

@@ -53,7 +53,7 @@ const P01R002 = {
     { type: 'CaveTile', name: 'CaveTile_X2_Z3', x: 2, y: 0, z: 3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
 
     //Puertas
-    { type: 'CaveDoor', name: 'CaveDoor_Norte_X0.5_Z-4.75', x: 0.5, y: 0.5, z: -4.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveDoor', name: 'CaveDoor_Norte_X0.5_Z-4.75', x: 0.5, y: 0.5, z: -4.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z3.75', x: 0.5, y: 1, z: 3.75, width: 1, depth: 0.1, height: 2, rotation: { x: 0, y: 90, z: 0 } }
     ,//Paredes laterales
     { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z-4', x: -1.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
@@ -76,7 +76,9 @@ const P01R002 = {
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X-1_Z-4.5', x: -1, y: 0.5, z: -4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X2_Z-4.5', x: 2, y: 0.5, z: -4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-1_Z3.5', x: -1, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X2_Z3.5', x: 2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X2_Z3.5', x: 2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    //Platform
+    { type: 'Platform', name: 'Platform_X0_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]
 };
 
