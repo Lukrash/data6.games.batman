@@ -76,8 +76,8 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"TileDoor",
-			"uri":"TileDoor.webp"
+			"name":"Tile",
+			"uri":"Tile.webp"
 		}
 	],
 	"accessors":[

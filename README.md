@@ -12,8 +12,11 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Zoom de cámara con `W` y `S`.
 - Giro de cámara de 90 grados con `A` y `D`.
 - Pantalla inicial configurable con botón para comenzar el juego.
-- Al tocar al jugador, un enemigo resta una vida y reinicia el nivel.
-- Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`.
+- Al tocar al jugador, cualquier entidad de tipo `enemy` resta una vida.
+- Al perder una vida, el jugador reaparece en la puerta (portal) por la que entró al nivel; si aún no ha cambiado de nivel, en su posición inicial. Las vidas se conservan al cambiar de nivel.
+- Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`, que reinicia la partida desde el primer nivel.
+- Los modelos giran hacia la dirección en la que avanzan; la velocidad de giro es configurable.
+- Los enemigos con `chase` avanzan en línea recta y cambian de dirección al azar cuando colisionan.
 - La pantalla de Game Over también permite volver al menú principal.
 
 ## Controles
@@ -217,11 +220,12 @@ ejemplo:
     "navigation": true
 ```
 
-- `movement`: permite mover la entidad. `speed` indica la velocidad en unidades por segundo.
+- `movement`: permite mover la entidad. `speed` indica la velocidad en unidades por segundo. `turnSpeed` (radianes por segundo, por defecto `12`) controla la velocidad a la que el modelo gira hacia la dirección de avance; `0` hace el giro instantáneo.
 ejemplo:
 ```json
     "movement": { 
-        "speed": 3  -->  velocidad con la que se va a mover la entidad 
+        "speed": 3,  -->  velocidad con la que se va a mover la entidad 
+        "turnSpeed": 12  -->  velocidad de giro (0 = instantáneo)
     }
 ```
 - `gravity`: aplica caída vertical. `acceleration` indica la aceleración de la gravedad; si se omite, se usa `18`.
@@ -257,11 +261,14 @@ ejemplo:
         } 
     }
 ```
-- `chase`: hace que la entidad persiga a la entidad controlada. No tiene parámetros y necesita `movement` para desplazarse.
+- `chase`: la entidad avanza en línea recta en una dirección hasta colisionar y entonces elige al azar otra dirección libre. Necesita `movement`.
+  - `directions`: `4` (norte, sur, este, oeste; por defecto) u `8` (añade noreste, noroeste, sureste y suroeste).
+  - `direction`: dirección inicial (`north`, `south`, `east`, `west`, y con 8 también `northeast`, `northwest`, `southeast`, `southwest`). Por defecto `north`.
+  - Si la instancia del nivel define `rotation.y`, la dirección inicial se toma de la orientación de la entidad (la más cercana entre las disponibles) y `direction` se ignora.
 
 ejemplo:
 ```json
-    "chase": true,
+    "chase": { "direction": "north", "directions": 8 },
 ```
 - `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura el nivel y la posición de aparición; `direction` es opcional y orienta al personaje al llegar mediante un vector horizontal `{ x, z }`.
 

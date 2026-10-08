@@ -36,6 +36,7 @@
       if(!Characteristic) throw new Error('Caracteristica no definida: ' + name);
       let options = definitions[name] === true ? {} : definitions[name];
       if(name === 'portal' && this.instance.portal) options = Object.assign({}, options, this.instance.portal);
+      if(name === 'chase' && this.instance.rotation && this.instance.rotation.y !== undefined) options = Object.assign({}, options, { facingY: Number(this.instance.rotation.y) || 0 });
       this.characteristics[name] = new Characteristic(options || {});
     }
   };
@@ -72,7 +73,7 @@
     if(!this.collision) return null;
     return this.characteristics.collision.getBoundsAt(this, x, y, z);
   };
-  Entity.prototype.reset = function(){ this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0); this.velocityY = 0; this.isGrounded = true; this.alive = true; };
+  Entity.prototype.reset = function(){ this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0); this.velocityY = 0; this.isGrounded = true; this.alive = true; if(this.has('chase')) this.getCharacteristic('chase').reset(); };
   Entity.prototype.resetLife = function(){ if(this.has('life')) this.getCharacteristic('life').reset(); };
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };

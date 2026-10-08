@@ -73,9 +73,9 @@
 			"uri":"PlatformTexture.webp"
 		},
 		{
-			"mimeType":"image/png",
+			"mimeType":"image/webp",
 			"name":"PlatformTexture",
-			"uri":"PlatformTexture.png"
+			"uri":"PlatformTexture.webp"
 		}
 	],
 	"accessors":[

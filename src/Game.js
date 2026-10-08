@@ -94,10 +94,13 @@
   // Actualiza el texto de controles y vidas mostrado al jugador.
   Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • P: cambiar vista • Z: Debug • R: reiniciar cámara • Vidas: ' + this._getControlledLives(); };
   // Carga un nivel declarado globalmente y coloca allí la entidad navegable.
-  Game.prototype.loadLevel = function(levelName, position, direction){
+  Game.prototype.loadLevel = function(levelName, position, direction, options){
     const nextLevel = (window.Levels && window.Levels[levelName]) || window[levelName];
     if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
     if(this.levelLoading) return;
+    const previousLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    const previousLives = previousLife ? previousLife.currentLives : null;
+    this.entryPoint = position ? { position: position, direction: direction } : null;
     this.levelTransitioned = true;
     this.levelLoading = true;
     this._doorBounceContact = null;
@@ -114,16 +117,9 @@
     this.entities = definitions.map(function(definition){ return self.entityFactory.create(definition); });
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
-    if(position && this.navigationEntity) this.navigationEntity.setPosition(position.x || 0, position.z || 0, position.y || 0);
-    if(direction && this.navigationEntity){
-      const directionX = Number(direction.x) || 0;
-      const directionZ = Number(direction.z) || 0;
-      if(directionX !== 0 || directionZ !== 0){
-        const rotation = this.navigationEntity.instance.rotation || {};
-        const modelRotationY = this.navigationEntity.has('view3d') ? THREE.MathUtils.degToRad(Number(rotation.y) || 0) : 0;
-        this.navigationEntity.group.rotation.y = Math.atan2(directionX, directionZ) - modelRotationY;
-      }
-    }
+    const newLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    if(options && options.keepLives && newLife && previousLives !== null) newLife.currentLives = previousLives;
+    this._placeAtEntryPoint();
     for(const entity of this.entities){
       if(entity.has('portal')) entity.group.visible = this.debug;
       this.scene.add(entity.group);
@@ -157,6 +153,21 @@
       self.levelTransitioned = false;
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
     });
+  };
+  // Coloca la entidad navegable en la puerta por la que entró al nivel actual, si la hay.
+  Game.prototype._placeAtEntryPoint = function(){
+    const entry = this.entryPoint;
+    const entity = this.navigationEntity;
+    if(!entry || !entity) return;
+    entity.setPosition(entry.position.x || 0, entry.position.z || 0, entry.position.y || 0);
+    const direction = entry.direction;
+    if(!direction) return;
+    const directionX = Number(direction.x) || 0;
+    const directionZ = Number(direction.z) || 0;
+    if(directionX === 0 && directionZ === 0) return;
+    const rotation = entity.instance.rotation || {};
+    const modelRotationY = entity.has('view3d') ? THREE.MathUtils.degToRad(Number(rotation.y) || 0) : 0;
+    entity.group.rotation.y = Math.atan2(directionX, directionZ) - modelRotationY;
   };
   // Obtiene las vidas de la entidad controlada o indica que no tiene vidas configuradas.
   Game.prototype._getControlledLives = function(){
@@ -281,7 +292,7 @@
       if(!destination || !destination.level) continue;
       const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
       if(!this._overlapsAny(bounds, portalBounds)) continue;
-      this.loadLevel(destination.level, destination.position, destination.direction);
+      this.loadLevel(destination.level, destination.position, destination.direction, { keepLives: true });
       return true;
     }
     return false;
@@ -307,14 +318,16 @@
   // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
   Game.prototype.resetLevel = function(){
     for(const entity of this.entities) entity.reset();
+    this._placeAtEntryPoint();
     this.cameraManager.reset();
     this.updateOverlay();
   };
   // Reinicia la partida completa después de Game Over.
   Game.prototype.restartGame = function(){
-    for(const entity of this.entities) entity.resetLife();
     this.gameOver = false;
     this.gameOverMenu.hide();
+    if(this.startLevelName) this.loadLevel(this.startLevelName);
+    for(const entity of this.entities) entity.resetLife();
     this.resetLevel();
     this.started = true;
     this.cameraManager.controls.enabled = true;
@@ -347,6 +360,7 @@
   // Oculta los menús y comienza el ciclo de actualización de la partida.
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
+    this.startLevelName = levelName || (this.level && this.level.name);
     const requestedLevel = levelName && ((window.Levels && window.Levels[levelName]) || window[levelName]);
     if(requestedLevel && requestedLevel !== this.level) this.loadLevel(levelName);
     this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
@@ -421,7 +435,6 @@
     if(this.started && !this.gameOver && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this._getCameraRelativeDirection(navigation.getDirection());
-      navigation.turnToDirection(this.controlledEntity, move);
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
       let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
       const doorContactThisFrame = !!this._respondToDoorEntry(nextX, nextZ, position.y, move, dt);
@@ -465,27 +478,33 @@
     this.renderer.render(this.scene, this.cameraManager.camera);
     var self = this; requestAnimationFrame(function(tt){ self._tick(tt); });
   };
-  // Actualiza el comportamiento de persecución y contacto de las entidades.
+  // Actualiza el movimiento de persecución y el contacto con los enemigos.
   Game.prototype._updateEntities = function(dt){
     if(!this.controlledEntity) return;
     const targetPosition = this.controlledEntity.getPosition();
     for(const entity of this.entities){
-      if(entity === this.controlledEntity || !entity.has('chase') || entity.alive === false) continue;
-      const direction = new THREE.Vector3(targetPosition.x - entity.group.position.x, 0, targetPosition.z - entity.group.position.z);
-      if(direction.lengthSq() === 0) continue;
-      direction.normalize();
-      const speed = entity.characteristics.movement.speed;
-      const nextX = entity.group.position.x + direction.x * speed * dt;
-      const nextZ = entity.group.position.z + direction.z * speed * dt;
-      const move = new THREE.Vector3();
-      if(!entity.collision || !this._entityCollides(nextX, entity.group.position.z, entity, this.controlledEntity)) move.x = direction.x;
-      if(!entity.collision || !this._entityCollides(entity.group.position.x, nextZ, entity, this.controlledEntity)) move.z = direction.z;
-      const gravity = entity.getCharacteristic('gravity');
-      const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
-      const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
-      entity.update(move, dt, landingY);
+      if(entity === this.controlledEntity || entity.alive === false) continue;
+      if(!entity.has('chase') && entity.definition.type !== 'enemy') continue;
+      if(entity.has('chase')){
+        const chase = entity.getCharacteristic('chase');
+        const speed = entity.characteristics.movement.speed;
+        const self = this;
+        const isFree = function(dir){
+          return !entity.collision || !self._entityCollides(entity.group.position.x + dir.x * speed * dt, entity.group.position.z + dir.z * speed * dt, entity, self.controlledEntity);
+        };
+        let direction = chase.getDirection();
+        if(!isFree(direction) && chase.changeDirection(isFree)) direction = chase.getDirection();
+        const move = isFree(direction) ? direction : new THREE.Vector3();
+        const gravity = entity.getCharacteristic('gravity');
+        const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
+        const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
+        entity.update(move, dt, landingY);
+      }
+      const margin = 0.05;
       const targetBounds = this.controlledEntity.collision
-        ? this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z)
+        ? this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z).map(function(b){
+            return { minX:b.minX - margin, maxX:b.maxX + margin, minY:b.minY, maxY:b.maxY, minZ:b.minZ - margin, maxZ:b.maxZ + margin };
+          })
         : null;
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       if(targetBounds && entityBounds && this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
@@ -503,7 +522,6 @@
       if(entity === this.controlledEntity || !entity.has('navigation') || !entity.has('movement')) continue;
       const navigation = entity.getCharacteristic('navigation');
       const move = navigation.getDirection();
-      navigation.turnToDirection(entity, move);
       const position = entity.getPosition();
       const speed = entity.characteristics.movement.speed;
       const nextX = position.x + move.x * speed * dt;
