@@ -43,5 +43,29 @@
     }
     return bounds;
   };
+  // Determina si dos cajas se solapan en el plano horizontal X/Z.
+  CollisionCharacteristic.overlaps2d = function(first, second){ return first.minX < second.maxX && first.maxX > second.minX && first.minZ < second.maxZ && first.maxZ > second.minZ; };
+  // Determina si dos cajas se solapan verticalmente en el eje Y.
+  CollisionCharacteristic.overlapsY = function(first, second){ return first.minY < second.maxY && first.maxY > second.minY; };
+  // Comprueba si algún volumen de cada entidad se solapa en los tres ejes.
+  CollisionCharacteristic.overlapsAny = function(firstBounds, secondBounds){
+    return firstBounds.some(function(first){ return secondBounds.some(function(second){ return CollisionCharacteristic.overlaps2d(first, second) && CollisionCharacteristic.overlapsY(first, second); }); });
+  };
+  // Comprueba si la entidad colisionaría en (x, z) con otra entidad del juego; los portales cambian de nivel y no bloquean.
+  CollisionCharacteristic.prototype.collidesAt = function(game, entity, x, z, excludedEntity, canPush){
+    const bounds = this.getBoundsAt(entity, x, entity.group.position.y, z);
+    if(!bounds.length) return false;
+    if(PortalCharacteristic.checkEntry(game, entity, bounds)) return false;
+    for(const otherEntity of game.entities){
+      if(otherEntity === entity || otherEntity === excludedEntity || !otherEntity.collision) continue;
+      const otherPosition = otherEntity.group.position;
+      const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
+      if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+        if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
+        return true;
+      }
+    }
+    return false;
+  };
   window.CollisionCharacteristic = CollisionCharacteristic;
 })();

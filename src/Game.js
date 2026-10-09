@@ -283,20 +283,6 @@
       this.debugLastUpdate = t;
     }
   };
-  // Cambia de nivel cuando una entidad navegable entra en un portal.
-  Game.prototype._checkPortalCollision = function(entity, bounds){
-    if(!entity.has('navigation')) return false;
-    for(const portal of this.entities){
-      if(!portal.has('portal') || !portal.collision) continue;
-      const destination = portal.getCharacteristic('portal').getDestination();
-      if(!destination || !destination.level) continue;
-      const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
-      if(!this._overlapsAny(bounds, portalBounds)) continue;
-      this.loadLevel(destination.level, destination.position, destination.direction, { keepLives: true });
-      return true;
-    }
-    return false;
-  };
   // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
   Game.prototype.onControlledEntityHit = function(){
     if(this.gameOver) return;
@@ -366,22 +352,6 @@
     this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
     var self=this; requestAnimationFrame(function(t){ self._tick(t); });
   };
-  // Comprueba si una posición del jugador invade los límites o un edificio.
-  Game.prototype._collides = function(x, z, y){
-    if(!this.controlledEntity || !this.controlledEntity.collision) return false;
-    const bounds = this.controlledEntity.getCollisionBoundsAt(x, y, z);
-    if(!bounds.length) return false; 
-    if(this._checkPortalCollision(this.controlledEntity, bounds)) return false; 
-    for(const entity of this.entities){ 
-      if(entity === this.controlledEntity || !entity.collision) continue; 
-      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z); 
-      if(this._overlapsAny(bounds, entityBounds)){
-        if(entity.has('pushable') && this._pushEntity(entity, x - this.controlledEntity.group.position.x, z - this.controlledEntity.group.position.z, this.controlledEntity) === 1) continue;
-        return true;
-      }
-    } 
-    return false; 
-  };
   Game.prototype._getCameraRelativeDirection = function(inputDirection){
     const cameraForward = this.cameraManager.camera.getWorldDirection(new THREE.Vector3());
     cameraForward.y = 0;
@@ -408,7 +378,7 @@
       if(!door.definition || door.definition.type !== 'door' || !door.collision) continue;
       const doorPosition = door.group.position;
       const doorBounds = door.getCollisionBoundsAt(doorPosition.x, doorPosition.y, doorPosition.z);
-      if(!this._overlapsAny(playerBounds, doorBounds)) continue;
+      if(!CollisionCharacteristic.overlapsAny(playerBounds, doorBounds)) continue;
       const rotationY = Number((door.instance.rotation || {}).y) || 0;
       const rotationRadians = rotationY * Math.PI / 180;
       const facesAlongZ = Math.abs(Math.abs(rotationY) % 180 - 90) < 1e-6;
@@ -445,20 +415,18 @@
         nextX = position.x + move.x * speed * dt;
         nextZ = position.z + move.z * speed * dt;
       }
-      if(move.x !== 0 && this._collides(nextX, position.z, position.y)){
+      if(move.x !== 0 && this._entityCollides(nextX, position.z, this.controlledEntity, undefined, 'apply')){
         move.x = 0;
       }
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
-      if(move.z !== 0 && this._collides(position.x, nextZ, position.y)){
+      if(move.z !== 0 && this._entityCollides(position.x, nextZ, this.controlledEntity, undefined, 'apply')){
         move.z = 0;
       }
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(!doorContactThisFrame) this._doorBounceContact = null;
-      const gravity = this.controlledEntity.getCharacteristic('gravity');
-      const nextY = gravity ? position.y + (this.controlledEntity.velocityY - gravity.acceleration * dt) * dt : position.y;
       const landingX = position.x + move.x * speed * dt;
       const landingZ = position.z + move.z * speed * dt;
-      const landingY = this._getLandingHeight(this.controlledEntity, landingX, landingZ, position.y, nextY);
+      const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
       this.controlledEntity.update(move, dt, landingY);
     }
     if(this.started && !this.gameOver){
@@ -489,24 +457,7 @@
       if(entity === this.controlledEntity || entity.alive === false) continue;
       if(!entity.has('chase') && entity.definition.type !== 'enemy') continue;
       if(entity.has('chase')){
-        const chase = entity.getCharacteristic('chase');
-        const speed = entity.characteristics.movement.speed;
-        const self = this;
-        const nextPosition = function(dir){ return { x: entity.group.position.x + dir.x * speed * dt, z: entity.group.position.z + dir.z * speed * dt }; };
-        // Prueba sin empujar nada, para evaluar direcciones candidatas.
-        const isFree = function(dir){
-          const next = nextPosition(dir);
-          return !entity.collision || !self._entityCollides(next.x, next.z, entity, self.controlledEntity, 'test');
-        };
-        let direction = chase.getDirection();
-        if(!isFree(direction) && chase.changeDirection(isFree)) direction = chase.getDirection();
-        const next = nextPosition(direction);
-        const blocked = entity.collision && this._entityCollides(next.x, next.z, entity, this.controlledEntity, 'apply');
-        const move = blocked ? new THREE.Vector3() : direction;
-        const gravity = entity.getCharacteristic('gravity');
-        const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
-        const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
-        entity.update(move, dt, landingY);
+        entity.getCharacteristic('chase').update(this, entity, dt);
       }
       const margin = 0.05;
       const targetBounds = this.controlledEntity.collision
@@ -515,7 +466,7 @@
           })
         : null;
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      if(targetBounds && entityBounds && this._overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
+      if(targetBounds && entityBounds && CollisionCharacteristic.overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
     }
   };
   Game.prototype._setNavigationEnabled = function(enabled){
@@ -528,56 +479,13 @@
   Game.prototype._updateNavigatedEntities = function(dt){
     for(const entity of this.entities){
       if(entity === this.controlledEntity || !entity.has('navigation') || !entity.has('movement')) continue;
-      const navigation = entity.getCharacteristic('navigation');
-      const move = navigation.getDirection();
-      const position = entity.getPosition();
-      const speed = entity.characteristics.movement.speed;
-      const nextX = position.x + move.x * speed * dt;
-      const nextZ = position.z + move.z * speed * dt;
-      if(this._entityCollides(nextX, position.z, entity, undefined, 'apply')) move.x = 0;
-      if(this._entityCollides(position.x, nextZ, entity, undefined, 'apply')) move.z = 0;
-      const gravity = entity.getCharacteristic('gravity');
-      const nextY = gravity ? position.y + (entity.velocityY - gravity.acceleration * dt) * dt : position.y;
-      const landingY = this._getLandingHeight(entity, nextX, nextZ, position.y, nextY);
-      entity.update(move, dt, landingY);
+      entity.getCharacteristic('navigation').update(this, entity, dt);
     }
   };
-  // Comprueba la colisión de una entidad con los límites y edificios del mapa.
+  // Comprueba la colisión de una entidad con el resto de entidades del mapa (delegada en Collision).
   Game.prototype._entityCollides = function(x, z, entity, excludedEntity, canPush){
-    const bounds = entity.getCollisionBoundsAt(x, entity.group.position.y, z);
-    if(!bounds.length) return false;
-    if(this._checkPortalCollision(entity, bounds)) return false;
-    for(const otherEntity of this.entities){
-      if(otherEntity === entity || otherEntity === excludedEntity || !otherEntity.collision) continue;
-      const otherBounds = otherEntity.getCollisionBoundsAt(otherEntity.group.position.x, otherEntity.group.position.y, otherEntity.group.position.z);
-      if(this._overlapsAny(bounds, otherBounds)){
-        if(canPush && otherEntity.has('pushable')){
-          const pushed = this._pushEntity(otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush);
-          if(canPush === 'test' ? pushed > 0 : pushed === 1) continue;
-        }
-        return true;
-      }
-    }
-    return false;
-  };
-  // Modos de empuje: 'apply' mueve, 'test' solo comprueba; 'chain' y 'testchain' son los empujes encadenados (sin resistencia).
-  // Devuelve la fracción del movimiento aplicada o posible (0 = bloqueada).
-  Game.prototype._pushEntity = function(entity, dx, dz, pusher, mode){
-    if(dx === 0 && dz === 0) return 0;
-    const dryRun = mode === 'test' || mode === 'testchain';
-    const chained = mode === 'chain' || mode === 'testchain';
-    const fraction = chained ? 1 : 1 - entity.getCharacteristic('pushable').resistance;
-    if(fraction <= 0) return 0;
-    const position = entity.group.position;
-    const pushX = dx * fraction;
-    const pushZ = dz * fraction;
-    if(this._entityCollides(position.x + pushX, position.z + pushZ, entity, pusher, dryRun ? 'testchain' : 'chain')) return 0;
-    if(dryRun) return fraction;
-    position.x += pushX;
-    position.z += pushZ;
-    // El empujador solo avanza lo mismo que la entidad empujada para no solaparse con ella.
-    if(fraction < 1){ pusher.group.position.x += pushX; pusher.group.position.z += pushZ; }
-    return fraction;
+    if(!entity.collision) return false;
+    return entity.getCharacteristic('collision').collidesAt(this, entity, x, z, excludedEntity, canPush);
   };
   Game.prototype._getEntityColliders = function(excludedEntity){
     return this.entities.filter(function(entity){
@@ -591,45 +499,12 @@
   Game.prototype._hasNavigationEntityFallen = function(){
     return this.navigationEntity && this.navigationEntity.getPosition().y < -20;
   };
-  // Devuelve la altura de otra entidad sobre la que puede aterrizar la entidad actual.
-  Game.prototype._getLandingHeight = function(entity, x, z, oldY, nextY){
-    if(!entity.has('gravity') || nextY >= oldY) return null;
-    const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);
-    const oldBounds = entity.getCollisionBoundsAt(x, oldY, z);
-    if(!nextBounds || !oldBounds) return null;
-    let landingY = null;
-    for(const other of this.entities){
-      if(other === entity || !other.collision) continue;
-      const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
-      for(let index = 0; index < nextBounds.length; index += 1){
-        const oldBound = oldBounds[index];
-        const nextBound = nextBounds[index];
-        if(!oldBound || !nextBound) continue;
-        for(const otherBound of otherBounds){
-          if(!this._overlaps2d(nextBound, otherBound)) continue;
-          if(oldBound.minY >= otherBound.maxY && nextBound.minY <= otherBound.maxY){
-            const candidate = nextY + (otherBound.maxY - nextBound.minY);
-            landingY = landingY === null ? candidate : Math.max(landingY, candidate);
-          }
-        }
-      }
-    }
-    return landingY;
-  };
   // Convierte los límites numéricos en una caja compatible con Three.js.
   Game.prototype._toThreeBox = function(bounds){
     return new THREE.Box3(
       new THREE.Vector3(bounds.minX, bounds.minY, bounds.minZ),
       new THREE.Vector3(bounds.maxX, bounds.maxY, bounds.maxZ)
     );
-  };
-  // Determina si dos cajas se solapan en el plano horizontal X/Z.
-  Game.prototype._overlaps2d = function(first, second){ return first.minX < second.maxX && first.maxX > second.minX && first.minZ < second.maxZ && first.maxZ > second.minZ; };
-  // Determina si dos cajas se solapan verticalmente en el eje Y.
-  Game.prototype._overlapsY = function(first, second){ return first.minY < second.maxY && first.maxY > second.minY; };
-  // Comprueba si algún volumen de cada entidad se solapa en los tres ejes.
-  Game.prototype._overlapsAny = function(firstBounds, secondBounds){
-    return firstBounds.some(function(first){ return secondBounds.some(function(second){ return this._overlaps2d(first, second) && this._overlapsY(first, second); }, this); }, this);
   };
 
   try{ new Game(); }catch(err){ console.error('Error iniciando Game', err); const overlay = document.getElementById('overlay') || document.body.appendChild(document.createElement('div')); overlay.style.background='rgba(128,0,0,0.9)'; overlay.style.color='#fff'; overlay.style.padding='8px'; overlay.style.borderRadius='6px'; overlay.textContent = 'Error inicializando el juego: ' + (err && err.message ? err.message : String(err)); }
