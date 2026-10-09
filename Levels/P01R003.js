@@ -67,7 +67,9 @@ const P01R003 = {
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-2_Z3.5', x: -2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-1_Z3.5', x: -1, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X2_Z3.5', x: 2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X3_Z3.5', x: 3, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X3_Z3.5', x: 3, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    //ElephantFoot
+    { type: 'ElephantFoot', name: 'ElephantFoot_X0_Z0', x: 2, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 45, z: 0 } }
   ]
 };
 

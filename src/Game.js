@@ -375,7 +375,10 @@
     for(const entity of this.entities){ 
       if(entity === this.controlledEntity || !entity.collision) continue; 
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z); 
-      if(this._overlapsAny(bounds, entityBounds)) return true; 
+      if(this._overlapsAny(bounds, entityBounds)){
+        if(entity.has('pushable') && this._pushEntity(entity, x - this.controlledEntity.group.position.x, z - this.controlledEntity.group.position.z, this.controlledEntity) === 1) continue;
+        return true;
+      }
     } 
     return false; 
   };
@@ -489,12 +492,17 @@
         const chase = entity.getCharacteristic('chase');
         const speed = entity.characteristics.movement.speed;
         const self = this;
+        const nextPosition = function(dir){ return { x: entity.group.position.x + dir.x * speed * dt, z: entity.group.position.z + dir.z * speed * dt }; };
+        // Prueba sin empujar nada, para evaluar direcciones candidatas.
         const isFree = function(dir){
-          return !entity.collision || !self._entityCollides(entity.group.position.x + dir.x * speed * dt, entity.group.position.z + dir.z * speed * dt, entity, self.controlledEntity);
+          const next = nextPosition(dir);
+          return !entity.collision || !self._entityCollides(next.x, next.z, entity, self.controlledEntity, 'test');
         };
         let direction = chase.getDirection();
         if(!isFree(direction) && chase.changeDirection(isFree)) direction = chase.getDirection();
-        const move = isFree(direction) ? direction : new THREE.Vector3();
+        const next = nextPosition(direction);
+        const blocked = entity.collision && this._entityCollides(next.x, next.z, entity, this.controlledEntity, 'apply');
+        const move = blocked ? new THREE.Vector3() : direction;
         const gravity = entity.getCharacteristic('gravity');
         const nextY = gravity ? entity.group.position.y + (entity.velocityY - gravity.acceleration * dt) * dt : entity.group.position.y;
         const landingY = this._getLandingHeight(entity, entity.group.position.x, entity.group.position.z, entity.group.position.y, nextY);
@@ -526,8 +534,8 @@
       const speed = entity.characteristics.movement.speed;
       const nextX = position.x + move.x * speed * dt;
       const nextZ = position.z + move.z * speed * dt;
-      if(this._entityCollides(nextX, position.z, entity)) move.x = 0;
-      if(this._entityCollides(position.x, nextZ, entity)) move.z = 0;
+      if(this._entityCollides(nextX, position.z, entity, undefined, 'apply')) move.x = 0;
+      if(this._entityCollides(position.x, nextZ, entity, undefined, 'apply')) move.z = 0;
       const gravity = entity.getCharacteristic('gravity');
       const nextY = gravity ? position.y + (entity.velocityY - gravity.acceleration * dt) * dt : position.y;
       const landingY = this._getLandingHeight(entity, nextX, nextZ, position.y, nextY);
@@ -535,16 +543,41 @@
     }
   };
   // Comprueba la colisión de una entidad con los límites y edificios del mapa.
-  Game.prototype._entityCollides = function(x, z, entity, excludedEntity){
+  Game.prototype._entityCollides = function(x, z, entity, excludedEntity, canPush){
     const bounds = entity.getCollisionBoundsAt(x, entity.group.position.y, z);
     if(!bounds.length) return false;
     if(this._checkPortalCollision(entity, bounds)) return false;
     for(const otherEntity of this.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || !otherEntity.collision) continue;
       const otherBounds = otherEntity.getCollisionBoundsAt(otherEntity.group.position.x, otherEntity.group.position.y, otherEntity.group.position.z);
-      if(this._overlapsAny(bounds, otherBounds)) return true;
+      if(this._overlapsAny(bounds, otherBounds)){
+        if(canPush && otherEntity.has('pushable')){
+          const pushed = this._pushEntity(otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush);
+          if(canPush === 'test' ? pushed > 0 : pushed === 1) continue;
+        }
+        return true;
+      }
     }
     return false;
+  };
+  // Modos de empuje: 'apply' mueve, 'test' solo comprueba; 'chain' y 'testchain' son los empujes encadenados (sin resistencia).
+  // Devuelve la fracción del movimiento aplicada o posible (0 = bloqueada).
+  Game.prototype._pushEntity = function(entity, dx, dz, pusher, mode){
+    if(dx === 0 && dz === 0) return 0;
+    const dryRun = mode === 'test' || mode === 'testchain';
+    const chained = mode === 'chain' || mode === 'testchain';
+    const fraction = chained ? 1 : 1 - entity.getCharacteristic('pushable').resistance;
+    if(fraction <= 0) return 0;
+    const position = entity.group.position;
+    const pushX = dx * fraction;
+    const pushZ = dz * fraction;
+    if(this._entityCollides(position.x + pushX, position.z + pushZ, entity, pusher, dryRun ? 'testchain' : 'chain')) return 0;
+    if(dryRun) return fraction;
+    position.x += pushX;
+    position.z += pushZ;
+    // El empujador solo avanza lo mismo que la entidad empujada para no solaparse con ella.
+    if(fraction < 1){ pusher.group.position.x += pushX; pusher.group.position.z += pushZ; }
+    return fraction;
   };
   Game.prototype._getEntityColliders = function(excludedEntity){
     return this.entities.filter(function(entity){

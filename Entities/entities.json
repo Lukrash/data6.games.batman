@@ -4,7 +4,7 @@
     "characteristics": {
       "navigation": true,
       "life": { "lives": 3 },
-      "movement": { "speed": 1.2, "turnSpeed": 0 },
+      "movement": { "speed": 3.2, "turnSpeed": 0 },
       "gravity": { "acceleration": 18 },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1.95, "depth": 0.95 } }
@@ -163,6 +163,21 @@
         "path": "./Models/Platform/Platform.gltf", 
         "texture" : "./Models/Platform/PlatformTexture.webp",
         "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.9, "height": 0.9, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "ElephantFoot": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "view3d": { 
+        "path": "./Models/ElephantFoot/ElephantFoot.gltf", 
+        "texture" : "./Models/ElephantFoot/ElephantFootTexture.webp",
+        "scale": 1
       },
       "collision": [
         { "boundingBox": { "width": 0.9, "height": 0.9, "depth": 1  } }

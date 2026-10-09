@@ -270,6 +270,10 @@ ejemplo:
 ```json
     "chase": { "direction": "north", "directions": 8 },
 ```
+- `pushable`: la entidad se desplaza en la dirección en que la empuja otra entidad con movimiento (el jugador, entidades con `navigation` o enemigos con `chase`) al colisionar con ella. Si detrás hay un obstáculo, no se mueve y bloquea como cualquier otra colisión; necesita `collision`. `resistance` (`0` a `1`, por defecto `0`) frena al empujador: se mueve ese porcentaje menos que él (`0` = sin resistencia, `1` = inamovible); se aplica a la entidad empujada directamente, no a las encadenadas.
+```json
+    "pushable": { "resistance": 0.5 }
+```
 - `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura el nivel y la posición de aparición; `direction` es opcional y orienta al personaje al llegar mediante un vector horizontal `{ x, z }`.
 
 ejemplo:

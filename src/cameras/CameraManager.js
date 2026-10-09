@@ -78,7 +78,10 @@
   };
   // Devuelve la cámara activa a su posición y objetivo originales.
   CameraManager.prototype.reset = function(){
-    if(this.controls && this.controls.target) this.camera.position.copy(this.controls.target).add(new THREE.Vector3(20,20,20));
+    const isoOffset = new THREE.Vector3(20,20,20);
+    // En perspectiva se conserva el zoom actual y solo se restaura la orientación.
+    if(this.isPerspective && this.controls && this.controls.target) this.perspective.applyDistance(this.controls.target, isoOffset);
+    else if(this.controls && this.controls.target) this.camera.position.copy(this.controls.target).add(isoOffset);
     else this.camera.position.set(20,20,20);
     if(this.controls && this.controls.target) this.camera.lookAt(this.controls.target);
     if(this.controls && this.controls.update) this.controls.update();

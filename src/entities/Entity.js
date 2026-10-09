@@ -6,6 +6,7 @@
     collision: CollisionCharacteristic,
     jump: JumpCharacteristic,
     chase: ChaseCharacteristic,
+    pushable: PushableCharacteristic,
     view3d: View3dCharacteristic,
     navigation: NavigationCharacteristic,
     portal: PortalCharacteristic,
