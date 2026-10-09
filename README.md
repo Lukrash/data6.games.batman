@@ -249,7 +249,12 @@ ejemplo:
         "lives": 3 
     },
 ```
-- `collision`: activa las colisiones únicamente cuando contiene un `boundingBox`. La caja se define con `width`, `height` y `depth`. `offset` es opcional y desplaza la caja con `x`, `y` y `z`. Si una entidad no tiene `boundingBox`, no colisiona.
+- `collision`: activa las colisiones únicamente cuando contiene algún volumen. Puede ser un objeto o un array de volúmenes. Cada volumen es un `boundingBox` (caja con `width`, `height` y `depth`) o un `cylinder` (cilindro vertical con `radius` y `height`). `offset` es opcional y desplaza el volumen con `x`, `y` y `z`; en el cilindro solo le afecta el giro en Y de la instancia. Si una entidad no tiene ningún volumen, no colisiona.
+```json
+    "collision": [
+        { "cylinder": { "radius": 0.4, "height": 1.5, "offset": { "x": 0, "y": 0, "z": 0 } } }
+    ]
+```
 ejemplo:
 ```json
     "collision": { 

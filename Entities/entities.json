@@ -180,7 +180,7 @@
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.9, "height": 0.9, "depth": 1  } }
+        { "cylinder": { "radius": 0.50, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }

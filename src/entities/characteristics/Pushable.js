@@ -20,11 +20,21 @@
     position.x += pushX;
     position.z += pushZ;
     // El empujador solo avanza lo mismo que la entidad empujada para no solaparse con ella.
-    if(fraction < 1){ pusher.group.position.x += pushX; pusher.group.position.z += pushZ; }
+    if(fraction < 1){
+      pusher.group.position.x += pushX;
+      pusher.group.position.z += pushZ;
+      // Su movimiento se anula tras el empuje, así que se gira aquí hacia la dirección del empuje.
+      const movement = pusher.getCharacteristic('movement');
+      if(movement) movement.turn(pusher, new THREE.Vector3(dx, 0, dz), game.dt);
+    }
     return fraction;
   };
   // Indica si el empujador puede seguir avanzando tras empujar (en 'test' basta con que se mueva algo).
   PushableCharacteristic.prototype.allowsPass = function(game, entity, dx, dz, pusher, mode){
+    // Si el empujador ya solapa la entidad y se aleja de ella, no se empuja (evita arrastrarla).
+    const from = pusher.group.position;
+    const to = entity.group.position;
+    if((to.x - from.x) * dx + (to.z - from.z) * dz <= 0) return true;
     const pushed = this.push(game, entity, dx, dz, pusher, mode);
     return mode === 'test' ? pushed > 0 : pushed === 1;
   };

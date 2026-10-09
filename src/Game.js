@@ -51,7 +51,7 @@
       const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       const color = self._getDebugEntityColor(entityIndex, self.entities.length);
       return bounds.map(function(bound, index){
-        const helper = new THREE.Box3Helper(self._toThreeBox(bound), color);
+        const helper = self._createBoundsHelper(bound, color);
         helper.visible = false;
         self.scene.add(helper);
         return { entity:entity, helper:helper, index:index };
@@ -129,7 +129,7 @@
       const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       const color = self._getDebugEntityColor(entityIndex, self.entities.length);
       return bounds.map(function(bound, index){
-        const helper = new THREE.Box3Helper(self._toThreeBox(bound), color);
+        const helper = self._createBoundsHelper(bound, color);
         helper.visible = self.debug;
         self.scene.add(helper);
         return { entity:entity, helper:helper, index:index };
@@ -263,7 +263,7 @@
       for(const debugBound of this.debugBounds){
         const position = debugBound.entity.group.position;
         const bounds = debugBound.entity.getCollisionBoundsAt(position.x, position.y, position.z);
-        if(bounds[debugBound.index]) debugBound.helper.box.copy(this._toThreeBox(bounds[debugBound.index]));
+        if(bounds[debugBound.index]) this._updateBoundsHelper(debugBound.helper, bounds[debugBound.index]);
       }
     }
     this.debugFrameCount += 1;
@@ -402,7 +402,7 @@
   };
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
-    var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t;
+    var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
     this.updateDebug(t);
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     if(this.started && !this.gameOver && this.controlledEntity){
@@ -498,6 +498,19 @@
   // Resta una vida si la entidad navegable cae fuera del nivel.
   Game.prototype._hasNavigationEntityFallen = function(){
     return this.navigationEntity && this.navigationEntity.getPosition().y < -20;
+  };
+  // Crea el helper de depuración de un volumen: cilindro alambrado o caja según su forma.
+  Game.prototype._createBoundsHelper = function(bound, color){
+    if(bound.shape !== 'cylinder') return new THREE.Box3Helper(this._toThreeBox(bound), color);
+    const helper = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(1, 1, 1, 16), 20), new THREE.LineBasicMaterial({ color:color }));
+    helper.isCylinderHelper = true;
+    this._updateBoundsHelper(helper, bound);
+    return helper;
+  };
+  Game.prototype._updateBoundsHelper = function(helper, bound){
+    if(!helper.isCylinderHelper){ helper.box.copy(this._toThreeBox(bound)); return; }
+    helper.position.set(bound.centerX, (bound.minY + bound.maxY) / 2, bound.centerZ);
+    helper.scale.set(bound.radius, bound.maxY - bound.minY, bound.radius);
   };
   // Convierte los límites numéricos en una caja compatible con Three.js.
   Game.prototype._toThreeBox = function(bounds){
