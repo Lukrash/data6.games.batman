@@ -56,6 +56,22 @@
     },
     "visual": {  "shape": "model" }
   },
+  "Pacman":{
+    "type" : "enemy",
+    "characteristics": {
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 4 },
+      "view3d": { 
+        "path": "./Models/Pacman/Pacman.gltf", 
+        "texture" : "./Models/Pacman/PacmanTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
   "CaveTile": {
     "type" : "tile",
     "characteristics": {

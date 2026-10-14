@@ -43,20 +43,19 @@
     this.current = candidates[Math.floor(Math.random() * candidates.length)];
     return true;
   };
-  // Devuelve el movimiento del frame: sigue recto y cambia de dirección al colisionar; la entidad empuja lo que sea Pushable.
+  // Devuelve el movimiento del frame: sigue recto y cambia de dirección al colisionar; los Pushable cuentan como paredes.
   ChaseCharacteristic.prototype.getMove = function(game, entity, dt){
     const speed = entity.characteristics.movement.speed;
     const position = entity.group.position;
     const nextOf = function(dir){ return { x: position.x + dir.x * speed * dt, z: position.z + dir.z * speed * dt }; };
-    // 'test' no empuja nada, para evaluar direcciones candidatas.
     const isFree = function(dir){
       const next = nextOf(dir);
-      return !entity.collision || !game._entityCollides(next.x, next.z, entity, game.controlledEntity, 'test');
+      return !entity.collision || !game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
     };
     let direction = this.getDirection();
     if(!isFree(direction) && this.changeDirection(isFree)) direction = this.getDirection();
     const next = nextOf(direction);
-    const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, game.controlledEntity, 'apply');
+    const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
     return blocked ? new THREE.Vector3() : direction;
   };
   // Mueve la entidad un frame siguiendo getMove y aplicando la gravedad.

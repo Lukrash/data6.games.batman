@@ -19,10 +19,6 @@
     this.gameOver = false; 
     this.started = false; 
     this._doorBounceContact = null;
-    //TODO: Crear un objeto Debug que gestione la visualización de los elementos de depuración y el overlay de FPS.
-    this.debugAxisSize = 16; 
-    this.debug = false;
-    this.debugMode = 0;
 
     // Configuración de las cámaras y los controles delegada en CameraManager
     if(typeof CameraManager === 'undefined') throw new Error('CameraManager no encontrado');
@@ -42,37 +38,14 @@
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
     for(const entity of this.entities){
-      if(entity.has('portal')) entity.group.visible = this.debug;
       this.scene.add(entity.group);
     }
-    // Crea un helper de depuración para cada entidad con colisión.
-    this.debugBounds = this.entities.flatMap(function(entity, entityIndex){
-      if(!entity.collision) return null;
-      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      const color = self._getDebugEntityColor(entityIndex, self.entities.length);
-      return bounds.map(function(bound, index){
-        const helper = self._createBoundsHelper(bound, color);
-        helper.visible = false;
-        self.scene.add(helper);
-        return { entity:entity, helper:helper, index:index };
-      });
-    }).filter(Boolean);
-    this.debugDoorDirectionHelpers = this._createDoorDebugHelpers(this.entities);
-    this.debugAxes = new THREE.AxesHelper(this.debugAxisSize);
-    this.debugAxes.visible = false;
-    this.scene.add(this.debugAxes);
-    this.debugAxisLabels = [
-      this._createAxisLabel('X', 0xff0000, new THREE.Vector3(this.debugAxisSize, 0, 0)),
-      this._createAxisLabel('Y', 0x00ff00, new THREE.Vector3(0, this.debugAxisSize, 0)),
-      this._createAxisLabel('Z', 0x0000ff, new THREE.Vector3(0, 0, this.debugAxisSize))
-    ];
-    for(const label of this.debugAxisLabels){ label.visible = false; this.scene.add(label); }
+    this.debugger = new Debug(this);
+    this.debugger.initializeLevel();
     this.overlay = document.getElementById('overlay');
-    this.debugOverlay = document.getElementById('debug-overlay');
     this.loadingOverlay = document.getElementById('loading-overlay');
     this.levelTransitioned = false;
-    this.debugFrameCount = 0;
-    this.debugLastUpdate = performance.now();
+    this._preloadLinkedLevels();
     this.updateOverlay();
     this.gameOverMenu = window.MenuManager && window.MenuManager.get('game-over');
     if(!this.gameOverMenu) throw new Error('Menú game-over no encontrado');
@@ -86,7 +59,7 @@
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
-    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.toggleDebug(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
+    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
@@ -106,40 +79,33 @@
     this._doorBounceContact = null;
     if(this.loadingOverlay) this.loadingOverlay.hidden = false;
     for(const entity of this.entities) this.scene.remove(entity.group);
-    for(const debugBound of this.debugBounds) this.scene.remove(debugBound.helper);
-    this._clearDoorDebugHelpers();
+    this.debugger.clearLevel();
+    const previousName = this.currentLevelName || (this.level && this.level.name);
     this.level = nextLevel;
     this.cameraManager.applyLevelDistances(this.level);
     this.lightManager.applyLevelConfig(this.level);
     this.onResize();
     const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
     const self = this;
-    this.entities = definitions.map(function(definition){ return self.entityFactory.create(definition); });
+    if(!this._preloadedLevels) this._preloadedLevels = new Map();
+    if(previousName && this.entities && this.entities.length){
+      for(const entity of this.entities) entity.reset();
+      this._preloadedLevels.set(previousName, this.entities);
+    }
+    this.originLevelName = previousName;
+    this.currentLevelName = levelName;
+    const preloaded = this._preloadedLevels.get(levelName);
+    if(preloaded) this._preloadedLevels.delete(levelName);
+    this.entities = preloaded || definitions.map(function(definition){ return self.entityFactory.create(definition); });
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
     const newLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     if(options && options.keepLives && newLife && previousLives !== null) newLife.currentLives = previousLives;
     this._placeAtEntryPoint();
     for(const entity of this.entities){
-      if(entity.has('portal')) entity.group.visible = this.debug;
       this.scene.add(entity.group);
     }
-    this.debugBounds = this.entities.flatMap(function(entity, entityIndex){
-      if(!entity.collision) return null;
-      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      const color = self._getDebugEntityColor(entityIndex, self.entities.length);
-      return bounds.map(function(bound, index){
-        const helper = self._createBoundsHelper(bound, color);
-        helper.visible = self.debug;
-        self.scene.add(helper);
-        return { entity:entity, helper:helper, index:index };
-      });
-    }).filter(Boolean);
-    this.debugDoorDirectionHelpers = this._createDoorDebugHelpers(this.entities);
-    this.debugAxes.position.set(0, 0, 0);
-    this.debugAxisLabels[0].position.set(this.debugAxisSize, 0, 0);
-    this.debugAxisLabels[1].position.set(0, this.debugAxisSize, 0);
-    this.debugAxisLabels[2].position.set(0, 0, this.debugAxisSize);
+    this.debugger.initializeLevel();
     this._setNavigationEnabled(this.started && !this.gameOver);
     this.updateOverlay();
     const entitiesReady = this.entities.map(function(entity){ return entity.ready; });
@@ -147,11 +113,51 @@
       self.levelLoading = false;
       self.levelTransitioned = false;
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
+      self._preloadLinkedLevels();
     }).catch(function(error){
       console.error('Error cargando el nivel', error);
       self.levelLoading = false;
       self.levelTransitioned = false;
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
+    });
+  };
+  // Crea en segundo plano las entidades de los niveles a los que llevan los portales del nivel activo.
+  Game.prototype._preloadLinkedLevels = function(){
+    if(!this._preloadedLevels) this._preloadedLevels = new Map();
+    const self = this;
+    const names = new Set();
+    for(const entity of this.entities){
+      if(!entity.has('portal')) continue;
+      const destination = entity.getCharacteristic('portal').getDestination();
+      if(destination && destination.level) names.add(destination.level);
+    }
+    names.forEach(function(name){
+      if(self._preloadedLevels.has(name)) return;
+      const level = (window.Levels && window.Levels[name]) || window[name];
+      if(!level) return;
+      const definitions = Array.isArray(level.entities) ? level.entities : [];
+      self._preloadedLevels.set(name, definitions.map(function(definition){ return self.entityFactory.create(definition); }));
+    });
+    for(const name of Array.from(this._preloadedLevels.keys())){
+      if(!names.has(name) && name !== this.originLevelName){
+        for(const entity of this._preloadedLevels.get(name)) self._disposeEntity(entity);
+        this._preloadedLevels.delete(name);
+      }
+    }
+  };
+  // Libera la memoria de GPU de geometrías, materiales y texturas de una entidad descartada.
+  Game.prototype._disposeEntity = function(entity){
+    Promise.resolve(entity.ready).catch(function(){}).then(function(){ Game._disposeObject(entity.group); });
+  };
+  Game._disposeObject = function(root){
+    root.traverse(function(object){
+      if(object.geometry) object.geometry.dispose();
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for(const material of materials){
+        if(!material) continue;
+        for(const key in material){ if(material[key] && material[key].isTexture) material[key].dispose(); }
+        material.dispose();
+      }
     });
   };
   // Coloca la entidad navegable en la puerta por la que entró al nivel actual, si la hay.
@@ -175,114 +181,6 @@
     return life ? life.currentLives : '-';
   };
 
-  // Genera un color estable para cada entidad del nivel.
-  Game.prototype._getDebugEntityColor = function(entityIndex, entityCount){
-    const color = new THREE.Color();
-    color.setHSL(entityCount > 1 ? entityIndex / entityCount : 0, 0.9, 0.55);
-    return color;
-  };
-  Game.prototype._createDoorDebugHelpers = function(entities){
-    const self = this;
-    return entities.filter(function(entity){ return entity.definition && entity.definition.type === 'door'; }).map(function(door){
-      const rotation = door.instance.rotation || {};
-      const euler = new THREE.Euler(
-        THREE.MathUtils.degToRad(Number(rotation.x) || 0),
-        THREE.MathUtils.degToRad(Number(rotation.y) || 0),
-        THREE.MathUtils.degToRad(Number(rotation.z) || 0)
-      );
-      const direction = new THREE.Vector3(1, 0, 0).applyEuler(euler).normalize();
-      const position = door.group.position;
-      const origin = new THREE.Vector3(position.x, position.y + 1.5, position.z);
-      const helper = new THREE.Group();
-      const shaftLength = 0.95;
-      const headLength = 0.3;
-      const shaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.05, shaftLength, 10),
-        new THREE.MeshBasicMaterial({ color: 0x00ffff, depthTest: false, depthWrite: false, toneMapped: false })
-      );
-      const head = new THREE.Mesh(
-        new THREE.ConeGeometry(0.17, headLength, 12),
-        new THREE.MeshBasicMaterial({ color: 0x00ffff, depthTest: false, depthWrite: false, toneMapped: false })
-      );
-      shaft.position.y = shaftLength / 2;
-      head.position.y = shaftLength + headLength / 2;
-      helper.add(shaft, head);
-      helper.position.copy(origin);
-      helper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-      helper.visible = self.debug;
-      helper.renderOrder = 1000;
-      shaft.renderOrder = 1000;
-      head.renderOrder = 1000;
-      self.scene.add(helper);
-      return helper;
-    });
-  };
-  Game.prototype._clearDoorDebugHelpers = function(){
-    for(const helper of this.debugDoorDirectionHelpers || []){
-      this.scene.remove(helper);
-      helper.traverse(function(object){
-        if(object.geometry) object.geometry.dispose();
-        if(object.material) object.material.dispose();
-      });
-    }
-    this.debugDoorDirectionHelpers = [];
-  };
-  // Alterna entre debug apagado, solo FPS y debug completo.
-  Game.prototype.toggleDebug = function(){
-    this.debugMode = (this.debugMode + 1) % 3;
-    this.debug = this.debugMode === 2;
-    if(this.debugOverlay){
-      this.debugOverlay.hidden = this.debugMode === 0;
-      this.debugOverlay.textContent = '';
-    }
-    for(const debugBound of this.debugBounds) debugBound.helper.visible = this.debug;
-    for(const helper of this.debugDoorDirectionHelpers) helper.visible = this.debug;
-    for(const entity of this.entities) if(entity.has('portal')) entity.group.visible = this.debug;
-    this.debugAxes.visible = this.debug;
-    for(const label of this.debugAxisLabels) label.visible = this.debug;
-    this.lightManager.setDebugVisible(this.debug);
-    this.debugFrameCount = 0;
-    this.debugLastUpdate = performance.now();
-  };
-  // Crea una etiqueta 3D para identificar un eje de coordenadas.
-  Game.prototype._createAxisLabel = function(text, color, position){
-    const canvas = document.createElement('canvas');
-    canvas.width = 64; canvas.height = 64;
-    const context = canvas.getContext('2d');
-    context.font = 'bold 48px Arial'; context.textAlign = 'center'; context.textBaseline = 'middle';
-    context.fillStyle = '#' + color.toString(16).padStart(6, '0'); context.fillText(text, 32, 32);
-    const material = new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(canvas), transparent:true, depthTest:false });
-    const sprite = new THREE.Sprite(material);
-    sprite.position.copy(position); sprite.scale.set(0.8, 0.8, 1);
-    return sprite;
-  };
-  // Actualiza la posición de los helpers y calcula los FPS periódicamente.
-  Game.prototype.updateDebug = function(t){
-    if(this.debugMode === 0 || !this.debugOverlay) return;
-    if(this.debug){
-      for(const debugBound of this.debugBounds){
-        const position = debugBound.entity.group.position;
-        const bounds = debugBound.entity.getCollisionBoundsAt(position.x, position.y, position.z);
-        if(bounds[debugBound.index]) this._updateBoundsHelper(debugBound.helper, bounds[debugBound.index]);
-      }
-    }
-    this.debugFrameCount += 1;
-    const elapsed = t - this.debugLastUpdate;
-    if(elapsed >= 500){
-      const levelName = this.level && this.level.name ? this.level.name : 'Unknown';
-      let debugText = 'FPS: ' + Math.round(this.debugFrameCount * 1000 / elapsed) + ' [' + levelName + ']';
-      if(this.debug){
-        const position = this.navigationEntity && this.navigationEntity.getPosition();
-        const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';
-        const lightDebugText = this.lightManager.getDebugText();
-        const cameraDistance = '\nCam dist: ' + this.cameraManager.getDebugDistance().toFixed(2);
-        debugText += coordinates + lightDebugText + cameraDistance;
-      }
-      this.debugOverlay.textContent = debugText;
-      this.debugFrameCount = 0;
-      this.debugLastUpdate = t;
-    }
-  };
   // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
   Game.prototype.onControlledEntityHit = function(){
     if(this.gameOver) return;
@@ -403,7 +301,7 @@
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
-    this.updateDebug(t);
+    this.debugger.update(t);
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     if(this.started && !this.gameOver && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
@@ -499,27 +397,6 @@
   Game.prototype._hasNavigationEntityFallen = function(){
     return this.navigationEntity && this.navigationEntity.getPosition().y < -20;
   };
-  // Crea el helper de depuración de un volumen: cilindro alambrado o caja según su forma.
-  Game.prototype._createBoundsHelper = function(bound, color){
-    if(bound.shape !== 'cylinder') return new THREE.Box3Helper(this._toThreeBox(bound), color);
-    const helper = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(1, 1, 1, 16), 20), new THREE.LineBasicMaterial({ color:color }));
-    helper.isCylinderHelper = true;
-    this._updateBoundsHelper(helper, bound);
-    return helper;
-  };
-  Game.prototype._updateBoundsHelper = function(helper, bound){
-    if(!helper.isCylinderHelper){ helper.box.copy(this._toThreeBox(bound)); return; }
-    helper.position.set(bound.centerX, (bound.minY + bound.maxY) / 2, bound.centerZ);
-    helper.scale.set(bound.radius, bound.maxY - bound.minY, bound.radius);
-  };
-  // Convierte los límites numéricos en una caja compatible con Three.js.
-  Game.prototype._toThreeBox = function(bounds){
-    return new THREE.Box3(
-      new THREE.Vector3(bounds.minX, bounds.minY, bounds.minZ),
-      new THREE.Vector3(bounds.maxX, bounds.maxY, bounds.maxZ)
-    );
-  };
-
   try{ new Game(); }catch(err){ console.error('Error iniciando Game', err); const overlay = document.getElementById('overlay') || document.body.appendChild(document.createElement('div')); overlay.style.background='rgba(128,0,0,0.9)'; overlay.style.color='#fff'; overlay.style.padding='8px'; overlay.style.borderRadius='6px'; overlay.textContent = 'Error inicializando el juego: ' + (err && err.message ? err.message : String(err)); }
   window.Game = Game;
 })();
