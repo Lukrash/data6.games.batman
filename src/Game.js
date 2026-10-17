@@ -63,6 +63,7 @@
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
+    this._rafId = null;
   }
   // Actualiza el texto de controles y vidas mostrado al jugador.
   Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • P: cambiar vista • Z: Debug • R: reiniciar cámara • Vidas: ' + this._getControlledLives(); };
@@ -147,7 +148,10 @@
   };
   // Libera la memoria de GPU de geometrías, materiales y texturas de una entidad descartada.
   Game.prototype._disposeEntity = function(entity){
-    Promise.resolve(entity.ready).catch(function(){}).then(function(){ Game._disposeObject(entity.group); });
+    Promise.resolve(entity.ready).catch(function(){}).then(function(){
+      if(entity.has('animation')) entity.getCharacteristic('animation').dispose();
+      Game._disposeObject(entity.group);
+    });
   };
   Game._disposeObject = function(root){
     root.traverse(function(object){
@@ -218,7 +222,7 @@
     this._setNavigationEnabled(true);
     var self = this;
     // Reanuda el ciclo de actualización después del reinicio.
-    requestAnimationFrame(function(t){ self._tick(t); });
+    this._scheduleTick();
   };
   // Detiene la partida y devuelve la interfaz al menú principal.
   Game.prototype.goToMainMenu = function(){
@@ -241,6 +245,14 @@
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.cameraManager.onResize();
   };
+  Game.prototype._scheduleTick = function(){
+    if(this._rafId !== null) return;
+    const self = this;
+    this._rafId = requestAnimationFrame(function(t){
+      self._rafId = null;
+      self._tick(t);
+    });
+  };
   // Oculta los menús y comienza el ciclo de actualización de la partida.
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
@@ -248,7 +260,7 @@
     const requestedLevel = levelName && ((window.Levels && window.Levels[levelName]) || window[levelName]);
     if(requestedLevel && requestedLevel !== this.level) this.loadLevel(levelName);
     this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
-    var self=this; requestAnimationFrame(function(t){ self._tick(t); });
+    this._scheduleTick();
   };
   Game.prototype._getCameraRelativeDirection = function(inputDirection){
     const cameraForward = this.cameraManager.camera.getWorldDirection(new THREE.Vector3());
@@ -303,6 +315,7 @@
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
     this.debugger.update(t);
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
+    this._updateAnimations(dt);
     if(this.started && !this.gameOver && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this._getCameraRelativeDirection(navigation.getDirection());
@@ -333,19 +346,20 @@
       this._updateEntities(dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
-    if(this.cameraManager.controls && this.cameraManager.controls.update) this.cameraManager.controls.update(); this.renderer.render(this.scene, this.cameraManager.camera); var self=this; requestAnimationFrame(function(tt){ self._tick(tt); });
+    if(this.cameraManager.controls && this.cameraManager.controls.update) this.cameraManager.controls.update(); this.renderer.render(this.scene, this.cameraManager.camera);
+    this._scheduleTick();
   };
   // Renderiza el nuevo nivel y reanuda el ciclo en el siguiente frame.
   Game.prototype._continueAfterLevelTransition = function(t){
     if(this.levelLoading){
       this.renderer.render(this.scene, this.cameraManager.camera);
-      var loadingSelf = this; requestAnimationFrame(function(tt){ loadingSelf._tick(tt); });
+      this._scheduleTick();
       return;
     }
     this.levelTransitioned = false;
     this._last = t;
     this.renderer.render(this.scene, this.cameraManager.camera);
-    var self = this; requestAnimationFrame(function(tt){ self._tick(tt); });
+    this._scheduleTick();
   };
   // Actualiza el movimiento de persecución y el contacto con los enemigos.
   Game.prototype._updateEntities = function(dt){
@@ -371,6 +385,11 @@
     for(const entity of this.entities){
       const navigation = entity.getCharacteristic('navigation');
       if(navigation) navigation.setEnabled(enabled);
+    }
+  };
+  Game.prototype._updateAnimations = function(dt){
+    for(const entity of this.entities){
+      if(entity.has('animation')) entity.getCharacteristic('animation').update(dt);
     }
   };
   // Mueve las entidades controladas por Navigation y aplica sus colisiones.

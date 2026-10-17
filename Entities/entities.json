@@ -56,6 +56,23 @@
     },
     "visual": {  "shape": "model" }
   },
+  "CyclopsAnim":{
+    "type" : "enemy",
+    "characteristics": {
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": true,
+      "view3d": { 
+        "path": "./Models/CyclopsAnim/CyclopsAnim.gltf", 
+        "texture" : "./Models/CyclopsAnim/CyclopsAnimTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
   "Pacman":{
     "type" : "enemy",
     "characteristics": {

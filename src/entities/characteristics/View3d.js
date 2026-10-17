@@ -41,6 +41,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
             }
           });
           entity.group.add(object);
+          if(entity.has('animation')) entity.getCharacteristic('animation').play(object, result.animations || []);
           resolve(object);
         };
         if(!this.texture) applyTexture(null);

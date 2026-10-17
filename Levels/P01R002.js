@@ -86,7 +86,7 @@ const P01R002 = {
     { type: 'Platform', name: 'Platform_X1_Z-3', x: 1, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //Cyclops
     { type: 'Cyclops', name: 'Cyclops_X2_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'Cyclops', name: 'Cyclops_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'CyclopsAnim', name: 'Cyclops_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
   ]
 
 };

@@ -13,7 +13,7 @@
       "id": "start",
       "type": "button",
       "label": "Empezar juego",
-      "action": { "name": "startGame", "level": "P01R004" },
+      "action": { "name": "startGame", "level": "P01R001" },
       "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
     }
   ]
