@@ -1,7 +1,16 @@
 const P01R003 = {
   name: 'P01R003',
-  cameras: { distance: 12, orthographicDistance: 5, perspectiveDistance: 11, target: { x: 0, y: 1, z: 0 } },
-  lights: [{ type: 'hemisphere' }],
+  cameras: [
+    { type: 'orthographic',elevation: 25, distance: 5, target: { x: -1, y: 1, z: -1 } },
+    { type: 'perspective', distance: 11, target: { x: -1, y: 1, z: -1 } }
+  ],
+  lights: [
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.2 },
+    { type: 'point', position: { x: 2, y: 3, z: -3 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -1.5, y: 3, z: -3 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -3, y: 3, z: -1 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -3, y: 3, z: 2 }, color: { r: 255, g: 255, b: 255 } }
+  ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z-2', x: -2, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -49,29 +58,30 @@ const P01R003 = {
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z3.75', x: 0.5, y: 0.5, z: 3.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 0.5, z: 4.25, width: 1, depth: 0.25, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R002', position: { x: 0.5, y: 0.5, z: -4.25 }, direction: { x: 0, z: 1 } } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z-2', x: -2.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z-1', x: -2.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-2.5_Z-1', x: -2.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z0', x: -2.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z1', x: -2.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z2', x: -2.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-2.5_Z2', x: -2.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Oeste_X-2.5_Z3', x: -2.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X3.5_Z-2', x: 3.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X3.5_Z-1', x: 3.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X3.5_Z2', x: 3.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Este_X3.5_Z3', x: 3.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X-2_Z-2.5', x: -2, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X-1_Z-2.5', x: -1, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Norte_X-1_Z-2.5', x: -1, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X0_Z-2.5', x: 0, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X1_Z-2.5', x: 1, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X2_Z-2.5', x: 2, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWallWindow_Norte_X2_Z-2.5', x: 2, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Norte_X3_Z-2.5', x: 3, y: 0.5, z: -2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-2_Z3.5', x: -2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X-1_Z3.5', x: -1, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X2_Z3.5', x: 2, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWallPlaneSimple', name: 'CaveWallPlaneSimple_Sur_X3_Z3.5', x: 3, y: 0.5, z: 3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //ElephantFoot
-    { type: 'ElephantFoot', name: 'ElephantFoot_X0_Z0', x: 2, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 45, z: 0 } },
+    { type: 'ElephantFoot', name: 'ElephantFoot_X0_Z0', x: 1, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 45, z: 0 } },
+    { type: 'ElephantFoot', name: 'ElephantFoot_X0_Z0', x: 1, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 45, z: 0 } },
     //Pacman
-    { type: 'Pacman', name: 'Pacman_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'Pacman', name: 'Pacman_X0_Z-2', x: 2, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
   ]
 };
 

@@ -1,8 +1,11 @@
 const P01R001 = {
   name: 'P01R001',
-  cameras: { orthographicDistance: 5, perspectiveDistance: 11, target: { x: 0, y: 1, z: 0 } },
+  cameras: [
+    { type: 'orthographic',elevation: 25, distance: 5, target: { x: 0, y: 1, z: 0 } },
+    { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
+  ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.2 },
     //{ type: 'spot', 
     //  position: { x: 0, y: 4, z: 1 }, 
     //  target: { x: 0, y: 0, z: 0 }, 

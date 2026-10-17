@@ -1,6 +1,9 @@
 const P01R005 = {
   name: 'P01R005',
-  cameras: { orthographicDistance: 5, perspectiveDistance: 11, target: { x: 0, y: 1, z: 0 } },
+  cameras: [
+    { type: 'orthographic', distance: 5, target: { x: 0, y: 1, z: 0 } },
+    { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
+  ],
   lights: [{ type: 'hemisphere' }],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },

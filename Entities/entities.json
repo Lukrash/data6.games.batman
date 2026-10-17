@@ -172,6 +172,22 @@
     },
     "visual": { "shape": "model" }
   },
+  "LabDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/LabDoor/LabDoor.gltf", 
+        "texture" : "./Models/LabDoor/LabDoorTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.4, "depth": 1.2 , "offset": { "x": 0, "y": 2.6, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
   "Platform": {
     "type" : "furniture",
     "characteristics": {
@@ -197,6 +213,20 @@
       },
       "collision": [
         { "cylinder": { "radius": 0.50, "height": 1 } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "HolePlatform": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/HolePlatform/HolePlatform.gltf", 
+        "texture" : "./Models/HolePlatform/HolePlatformTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.9, "height": 0.9, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }
