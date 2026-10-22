@@ -86,6 +86,7 @@
   Entity.prototype.update = function(move, dt, groundY){
     this.perform('move', move, dt);
     if(this.has('gravity')) this.characteristics.gravity.update(this, dt, groundY);
+    if(this.has('animation')) this.characteristics.animation.updateState(this, move);
   };
   window.Entity = Entity;
 })();

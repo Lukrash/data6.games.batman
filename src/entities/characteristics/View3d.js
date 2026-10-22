@@ -7,12 +7,14 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
     this.path = options.path;
     this.texture = options.texture;
     this.scale = options.scale || 1;
+    this.doubleSide = options.doubleSide === true;
   }
   View3dCharacteristic.prototype.load = function(entity){
     return new Promise(function(resolve, reject){
       const isGltf = this.path.toLowerCase().endsWith('.glb') || this.path.toLowerCase().endsWith('.gltf');
       const Loader = isGltf ? GLTFLoader : OBJLoader;
       const textureLoader = new THREE.TextureLoader();
+      const doubleSide = this.doubleSide;
       new Loader().load(this.path, function(result){
         const object = result.scene || result;
         object.scale.setScalar(this.scale);
@@ -28,6 +30,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.needsUpdate = true;
           }
+          const side = doubleSide ? THREE.DoubleSide : THREE.FrontSide;
           object.traverse(function(child){
             if(!child.isMesh) return;
             child.castShadow = true;
@@ -35,7 +38,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
             const materials = Array.isArray(child.material) ? child.material : [child.material];
             for(const material of materials){
               if(!material) continue;
-              material.side = THREE.FrontSide;
+              material.side = side;
               if(texture){ material.map = texture; material.color.set(0xffffff); }
               material.needsUpdate = true;
             }

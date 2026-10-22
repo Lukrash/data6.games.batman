@@ -4,16 +4,24 @@
     "characteristics": {
       "navigation": true,
       "life": { "lives": 3 },
-      "movement": { "speed": 3.2, "turnSpeed": 0 },
-      "gravity": { "acceleration": 18 },
+      "movement": { "speed": 1.2, "turnSpeed": 0 },
+      "gravity": { "acceleration": 15 },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1.95, "depth": 0.95 } }
       ],
       "jump": { "force": 5.6 },
+      "animation": {
+        "idle": { "clip": "Idle", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Jump", "speed": 2 },
+        "fall": { "clip": "Fall", "speed": 2 },
+        "fade": 0.2
+      },
       "view3d": { 
-        "path": "./Models/Batman/Batman.gltf", 
+        "path": "./Models/Batman/BatmanGame.gltf", 
         "texture" : "./Models/Batman/BatmanTexture.png",
-        "scale": 1
+        "scale": 0.5,
+        "doubleSide": true
       }
     },
     "visual": { "shape": "model" }
