@@ -1,7 +1,7 @@
 const P01R005 = {
   name: 'P01R005',
   cameras: [
-    { type: 'orthographic', distance: 5, target: { x: 0, y: 1, z: 0 } },
+    { type: 'orthographic', distance: 5, elevation: 25, target: { x: 0, y: 1, z: 0 } },
     { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
   ],
   lights: [{ type: 'hemisphere' }],

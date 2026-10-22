@@ -18,9 +18,9 @@
         "fade": 0.2
       },
       "view3d": { 
-        "path": "./Models/Batman/BatmanGame.gltf", 
-        "texture" : "./Models/Batman/BatmanTexture.png",
-        "scale": 0.5,
+        "path": "./Models/Batman/Batman.gltf", 
+        "texture" : "./Models/Batman/BatmanTexture.webp",
+        "scale": 0.4,
         "doubleSide": true
       }
     },
@@ -252,6 +252,34 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Bricks": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Bricks/Bricks.gltf", 
+        "texture" : "./Models/Bricks/BricksTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Bar": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Bar/Bar.gltf", 
+        "texture" : "./Models/Bar/BarTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.2, "height": 4, "depth": 0.2  } }
       ]
     },
     "visual": { "shape": "model" }
