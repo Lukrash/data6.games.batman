@@ -194,6 +194,7 @@
     if(!life.isAlive()){
       this.gameOver = true;
       this.started = false;
+      this._unloadAllLevels();
       this.cameraManager.controls.enabled = false;
       this._setNavigationEnabled(false);
       this.mainMenu.hide();
@@ -202,6 +203,27 @@
       return;
     }
     this.resetLevel();
+  };
+  // Descarga todas las entidades del nivel activo y de los niveles precargados, liberando su memoria.
+  Game.prototype._unloadAllLevels = function(){
+    for(const entity of this.entities){
+      this.scene.remove(entity.group);
+      this._disposeEntity(entity);
+    }
+    if(this._preloadedLevels){
+      for(const entities of this._preloadedLevels.values()){
+        for(const entity of entities) this._disposeEntity(entity);
+      }
+      this._preloadedLevels.clear();
+    }
+    this.debugger.clearLevel();
+    this.entities = [];
+    this.controlledEntity = null;
+    this.navigationEntity = null;
+    this.currentLevelName = null;
+    this.originLevelName = null;
+    this.entryPoint = null;
+    this._doorBounceContact = null;
   };
   // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
   Game.prototype.resetLevel = function(){
@@ -256,9 +278,11 @@
   // Oculta los menús y comienza el ciclo de actualización de la partida.
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
-    this.startLevelName = levelName || (this.level && this.level.name);
-    const requestedLevel = levelName && ((window.Levels && window.Levels[levelName]) || window[levelName]);
-    if(requestedLevel && requestedLevel !== this.level) this.loadLevel(levelName);
+    const previousStartLevel = this.startLevelName;
+    const levelToLoad = levelName || previousStartLevel;
+    this.startLevelName = levelToLoad || (this.level && this.level.name);
+    const requestedLevel = levelToLoad && ((window.Levels && window.Levels[levelToLoad]) || window[levelToLoad]);
+    if(requestedLevel && (requestedLevel !== this.level || !this.entities.length)) this.loadLevel(levelToLoad);
     this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
     this._scheduleTick();
   };
@@ -319,6 +343,7 @@
     if(this.started && !this.gameOver && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this._getCameraRelativeDirection(navigation.getDirection());
+      const facing = move.clone();
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
       let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
       const doorContactThisFrame = !!this._respondToDoorEntry(nextX, nextZ, position.y, move, dt);
@@ -338,7 +363,7 @@
       const landingX = position.x + move.x * speed * dt;
       const landingZ = position.z + move.z * speed * dt;
       const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
-      this.controlledEntity.update(move, dt, landingY);
+      this.controlledEntity.update(move, dt, landingY, facing);
     }
     if(this.started && !this.gameOver){
       this._updateNavigatedEntities(dt);

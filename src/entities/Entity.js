@@ -79,14 +79,14 @@
   Entity.prototype.resetLife = function(){ if(this.has('life')) this.getCharacteristic('life').reset(); };
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
-  Entity.prototype.perform = function(action, value, dt){
-    if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt);
+  Entity.prototype.perform = function(action, value, dt, facing){
+    if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
     if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this);
   };
-  Entity.prototype.update = function(move, dt, groundY){
-    this.perform('move', move, dt);
+  Entity.prototype.update = function(move, dt, groundY, facing){
+    this.perform('move', move, dt, facing);
     if(this.has('gravity')) this.characteristics.gravity.update(this, dt, groundY);
-    if(this.has('animation')) this.characteristics.animation.updateState(this, move);
+    if(this.has('animation')) this.characteristics.animation.updateState(this, facing && facing.lengthSq() > 0 ? facing : move);
   };
   window.Entity = Entity;
 })();

@@ -51,13 +51,14 @@
   // Mueve una entidad navegable no controlada por el bucle principal, aplicando colisiones y gravedad.
   NavigationCharacteristic.prototype.update = function(game, entity, dt){
     const move = this.getDirection();
+    const facing = move.clone();
     const position = entity.getPosition();
     const speed = entity.characteristics.movement.speed;
     const nextX = position.x + move.x * speed * dt;
     const nextZ = position.z + move.z * speed * dt;
     if(game._entityCollides(nextX, position.z, entity, undefined, 'apply')) move.x = 0;
     if(game._entityCollides(position.x, nextZ, entity, undefined, 'apply')) move.z = 0;
-    entity.update(move, dt, GravityCharacteristic.getGroundY(game, entity, dt, nextX, nextZ));
+    entity.update(move, dt, GravityCharacteristic.getGroundY(game, entity, dt, nextX, nextZ), facing);
   };
   window.NavigationCharacteristic = NavigationCharacteristic;
 })();
