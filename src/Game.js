@@ -187,10 +187,22 @@
 
   // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
   Game.prototype.onControlledEntityHit = function(){
-    if(this.gameOver) return;
+    if(this.gameOver || this.dying) return;
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     if(!life) return;
     life.lose();
+    const player = this.controlledEntity;
+    this.dying = true;
+    player.group.visible = false;
+    this.smoke = new SmokeEffect(player.group.position, { duration: 1 });
+    this.scene.add(this.smoke.group);
+    this._smokeCallback = function(){
+      player.group.visible = true;
+      this._finishLifeLoss(life);
+    }.bind(this);
+  };
+  // Aplica la consecuencia de perder una vida una vez terminado el humo.
+  Game.prototype._finishLifeLoss = function(life){
     if(!life.isAlive()){
       this.gameOver = true;
       this.started = false;
@@ -203,6 +215,17 @@
       return;
     }
     this.resetLevel();
+  };
+  // Avanza el humo de muerte y, al terminar, ejecuta la acción pendiente.
+  Game.prototype._updateSmoke = function(dt){
+    if(!this.smoke) return;
+    if(this.smoke.update(dt)) return;
+    this.smoke.dispose();
+    this.smoke = null;
+    this.dying = false;
+    const callback = this._smokeCallback;
+    this._smokeCallback = null;
+    if(callback) callback();
   };
   // Descarga todas las entidades del nivel activo y de los niveles precargados, liberando su memoria.
   Game.prototype._unloadAllLevels = function(){
@@ -340,7 +363,8 @@
     this.debugger.update(t);
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     this._updateAnimations(dt);
-    if(this.started && !this.gameOver && this.controlledEntity){
+    this._updateSmoke(dt);
+    if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this._getCameraRelativeDirection(navigation.getDirection());
       const facing = move.clone();
@@ -365,7 +389,7 @@
       const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
       this.controlledEntity.update(move, dt, landingY, facing);
     }
-    if(this.started && !this.gameOver){
+    if(this.started && !this.gameOver && !this.dying){
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       this._updateEntities(dt);
