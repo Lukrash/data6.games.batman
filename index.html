@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="overlay">Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • P: cambiar vista • Z: Debug • R: reiniciar cámara</div>
     <div id="debug-overlay" hidden>FPS: 0</div>
     <div id="loading-overlay" hidden><span>Cargando habitación</span><span class="loading-dots" aria-hidden="true"></span></div>
     <script type="importmap">
@@ -21,6 +20,7 @@
       import * as THREE from './thirdParty/three.js/three.module.js';
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
       import { MenuManager } from './src/menus/MenuManager.js';
+      import { Hud } from './src/hud/Hud.js';
       import './Levels/P01R001.js';
       import './Levels/P01R002.js';
       import './Levels/P01R003.js';
@@ -34,6 +34,7 @@
       window.EntityDefinitions = entityDefinitions;
       const menuManager = await new MenuManager('./Menus/menus.json').load();
       window.MenuManager = menuManager;
+      window.Hud = await new Hud('./Hud/hud.json').load();
 
       for (const source of [
         'entities/characteristics/Movement.js',

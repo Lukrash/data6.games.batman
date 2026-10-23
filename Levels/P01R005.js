@@ -4,7 +4,9 @@ const P01R005 = {
     { type: 'orthographic', distance: 5, elevation: 25, target: { x: 0, y: 1, z: 0 } },
     { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
   ],
-  lights: [{ type: 'hemisphere' }],
+  lights: [
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
+  ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-3', x: 0, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },

@@ -42,19 +42,26 @@
       this.characteristics[name] = new Characteristic(options || {});
     }
   };
+  // Material y contorno cartoon para las formas primitivas, igual que en los modelos 3D.
+  Entity.prototype._toonMaterial = function(color){
+    return new THREE.MeshToonMaterial({ color: color, gradientMap: View3dCharacteristic.getToonGradient() });
+  };
   Entity.prototype._createVisual = function(){
     const visual = this.definition.visual || {};
     const color = visual.color || 0xffffff;
     let mesh;
+    const toonMeshes = [];
     if(visual.shape === 'player'){
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.4), new THREE.MeshStandardMaterial({color:color}));
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.4), this._toonMaterial(color));
       body.position.y = 0.5;
-      const cape = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, 0.05), new THREE.MeshStandardMaterial({color:0x050521}));
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, 0.05), this._toonMaterial(0x050521));
       cape.position.set(0, 0.45, -0.25);
       this.group.add(body); this.group.add(cape);
+      toonMeshes.push(body);
     } else if(visual.shape === 'enemy'){
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(this.radius, 12, 12), new THREE.MeshStandardMaterial({color:color}));
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(this.radius, 12, 12), this._toonMaterial(color));
       mesh.position.y = this.radius; this.group.add(mesh);
+      toonMeshes.push(mesh);
     } else if(visual.shape === 'portal'){
       mesh = new THREE.Mesh(new THREE.BoxGeometry(this.instance.width, this.instance.height, this.instance.depth), new THREE.MeshStandardMaterial({color:color, emissive:color, emissiveIntensity:0.35}));
       mesh.position.y = this.instance.height / 2; this.group.add(mesh);
@@ -67,6 +74,10 @@
     }
     this.group.castShadow = true;
     this.group.traverse(function(object){ object.castShadow = true; object.receiveShadow = true; });
+    for(const toonMesh of toonMeshes){
+      const outline = View3dCharacteristic.createOutline(toonMesh, View3dCharacteristic.DEFAULT_OUTLINE, 0x000000, 1);
+      toonMesh.parent.add(outline);
+    }
   };
   Entity.prototype.setPosition = function(x, z, y){ this.group.position.set(x, y || 0, z); };
   Entity.prototype.getPosition = function(){ return this.group.position; };

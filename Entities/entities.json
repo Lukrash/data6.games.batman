@@ -7,9 +7,9 @@
       "movement": { "speed": 1.2, "turnSpeed": 0 },
       "gravity": { "acceleration": 15 },
       "collision": [
-        { "boundingBox": { "width": 0.8, "height": 1.80, "depth": 0.8 } }
+        { "boundingBox": { "width": 0.9, "height": 1.90, "depth": 0.9 } }
       ],
-      "jump": { "force": 5.8 },
+      "jump": { "force": 5 },
       "animation": {
         "idle": { "clip": "Idle", "speed": 1 },
         "walk": { "clip": "Walk", "speed": 1 },
@@ -20,7 +20,7 @@
       "view3d": { 
         "path": "./Models/Batman/Batman.gltf", 
         "texture" : "./Models/Batman/BatmanTexture.webp",
-        "scale": 0.4,
+        "scale": 0.45,
         "doubleSide": true
       }
     },
@@ -48,31 +48,21 @@
     },
     "visual": { "shape": "enemy", "color": 9109504 }
   },
-  "Cyclops":{
+  "Cyclop":{
     "type" : "enemy",
     "characteristics": {
       "movement": { "speed": 1.2 },
       "chase": { "direction": "north", "directions": 8 },
-      "view3d": { 
-        "path": "./Models/Cyclops/Cyclops.gltf", 
-        "texture" : "./Models/Cyclops/CyclopsTexture.webp",
-        "scale": 1
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
       },
-      "collision": [
-        { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
-      ]
-    },
-    "visual": {  "shape": "model" }
-  },
-  "CyclopsAnim":{
-    "type" : "enemy",
-    "characteristics": {
-      "movement": { "speed": 1.2 },
-      "chase": { "direction": "north", "directions": 8 },
-      "animation": true,
       "view3d": { 
-        "path": "./Models/CyclopsAnim/CyclopsAnim.gltf", 
-        "texture" : "./Models/CyclopsAnim/CyclopsAnimTexture.webp",
+        "path": "./Models/Cyclop/Cyclop.gltf", 
+        "texture" : "./Models/Cyclop/CyclopTexture.webp",
         "scale": 1
       },
       "collision": [

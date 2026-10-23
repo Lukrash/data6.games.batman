@@ -45,5 +45,38 @@
     const nextY = y + (entity.velocityY - gravity.acceleration * dt) * dt;
     return gravity.getLandingHeight(game, entity, x, z, y, nextY);
   };
+  // Si al subir la entidad golpea con la cabeza la parte inferior de otra, la detiene contra ella y anula su impulso.
+  GravityCharacteristic.applyCeiling = function(game, entity, dt, x, z){
+    const gravity = entity.getCharacteristic('gravity');
+    if(!gravity || dt <= 0 || entity.velocityY <= 0) return;
+    const y = entity.group.position.y;
+    const nextY = y + (entity.velocityY - gravity.acceleration * dt) * dt;
+    if(nextY <= y) return;
+    const oldBounds = entity.getCollisionBoundsAt(x, y, z);
+    const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);
+    if(!oldBounds || !nextBounds) return;
+    const epsilon = 1e-6;
+    let limitY = null;
+    for(const other of game.entities){
+      if(other === entity || !other.collision) continue;
+      const otherPosition = other.group.position;
+      const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
+      for(let index = 0; index < nextBounds.length; index += 1){
+        const oldBound = oldBounds[index];
+        const nextBound = nextBounds[index];
+        if(!oldBound || !nextBound) continue;
+        for(const otherBound of otherBounds){
+          if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
+          if(oldBound.maxY <= otherBound.minY + epsilon && nextBound.maxY > otherBound.minY){
+            const candidate = nextY - (nextBound.maxY - otherBound.minY);
+            limitY = limitY === null ? candidate : Math.min(limitY, candidate);
+          }
+        }
+      }
+    }
+    if(limitY === null) return;
+    entity.group.position.y = Math.max(y, limitY);
+    entity.velocityY = 0;
+  };
   window.GravityCharacteristic = GravityCharacteristic;
 })();

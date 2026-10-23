@@ -66,7 +66,7 @@
     this._rafId = null;
   }
   // Actualiza el texto de controles y vidas mostrado al jugador.
-  Game.prototype.updateOverlay = function(){ if(this.overlay) this.overlay.textContent = 'Flechas: mover • Espacio: saltar • W/S: zoom • A/D: girar cámara • P: cambiar vista • Z: Debug • R: reiniciar cámara • Vidas: ' + this._getControlledLives(); };
+  Game.prototype.updateOverlay = function(){};
   // Carga un nivel declarado globalmente y coloca allí la entidad navegable.
   Game.prototype.loadLevel = function(levelName, position, direction, options){
     const nextLevel = (window.Levels && window.Levels[levelName]) || window[levelName];
@@ -216,6 +216,20 @@
     }
     this.resetLevel();
   };
+  // Muestra el HUD solo con un nivel en pantalla y actualiza sus valores.
+  Game.prototype._updateHud = function(){
+    const hud = window.Hud;
+    if(!hud) return;
+    const visible = !!(this.started && !this.gameOver && this.entities.length);
+    hud.setVisible(visible);
+    if(!visible) return;
+    const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    hud.update({
+      lives: life ? life.currentLives : '-',
+      maxLives: life ? life.maxLives : '-',
+      level: this.currentLevelName || (this.level && this.level.name) || '-'
+    });
+  };
   // Avanza el humo de muerte y, al terminar, ejecuta la acción pendiente.
   Game.prototype._updateSmoke = function(dt){
     if(!this.smoke) return;
@@ -317,7 +331,9 @@
     const absX = Math.abs(cameraForward.x);
     const absZ = Math.abs(cameraForward.z);
     const forward = new THREE.Vector3();
-    if(absX > absZ || (Math.abs(absX - absZ) < 1e-6 && cameraForward.x * cameraForward.z < 0)){
+    const isDiagonal = Math.abs(absX - absZ) < 1e-4;
+    // En la diagonal exacta el ruido numérico no debe decidir el eje: se usa siempre el mismo desempate.
+    if(isDiagonal ? cameraForward.x * cameraForward.z < 0 : absX > absZ){
       forward.x = Math.sign(cameraForward.x);
     } else {
       forward.z = Math.sign(cameraForward.z);
@@ -361,6 +377,7 @@
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
     this.debugger.update(t);
+    this._updateHud();
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     this._updateAnimations(dt);
     this._updateSmoke(dt);
@@ -386,6 +403,7 @@
       if(!doorContactThisFrame) this._doorBounceContact = null;
       const landingX = position.x + move.x * speed * dt;
       const landingZ = position.z + move.z * speed * dt;
+      GravityCharacteristic.applyCeiling(this, this.controlledEntity, dt, landingX, landingZ);
       const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
       this.controlledEntity.update(move, dt, landingY, facing);
     }

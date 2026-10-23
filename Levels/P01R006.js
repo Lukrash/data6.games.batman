@@ -1,12 +1,11 @@
 const P01R006 = {
   name: 'P01R006',
   cameras: [
-    { type: 'orthographic', distance: 6, elevation: 25, target: { x: 0.5, y: 1, z: 0.5 } },
+    { type: 'orthographic', distance: 5, elevation: 25, target: { x: 0.5, y: 1, z: 0.5 } },
     { type: 'perspective', distance: 10, target: { x: 0.5, y: 1, z: 0.5 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.2 },
-    { type: 'hemisphere' },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },
