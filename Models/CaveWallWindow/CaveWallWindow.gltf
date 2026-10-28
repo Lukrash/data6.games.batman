@@ -23,19 +23,19 @@
 			"mesh":0,
 			"name":"Plane",
 			"rotation":[
-				0.49544525146484375,
-				-0.49544522166252136,
-				-0.5045136213302612,
-				0.504513680934906
+				-0.006412372458726168,
+				0.006412371527403593,
+				-0.70707768201828,
+				0.7070778012275696
 			],
 			"scale":[
-				1.5,
+				2,
 				0.5,
 				0.5
 			],
 			"translation":[
 				0,
-				1.5,
+				2,
 				0
 			]
 		}
@@ -43,7 +43,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Material",
+			"name":"CaveWallWindowMaterial",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -82,7 +82,7 @@
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"CaveWallWindow",
+			"name":"CaveWallWindowTexture",
 			"uri":"CaveWallWindowTexture.webp"
 		}
 	],

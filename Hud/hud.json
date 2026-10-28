@@ -64,12 +64,6 @@
       "fontSize": "28px",
       "fontWeight": "bold",
       "position": { "x": "calc(8% + 330px)", "y": "87%", "anchorX": 50, "anchorY": 0 }
-    },
-    {
-      "id": "hud-level",
-      "type": "text",
-      "text": "Sala: {level}",
-            "position": { "x": "96%", "y": "5%", "anchorX": 100, "anchorY": 0 }
     }
   ]
 }

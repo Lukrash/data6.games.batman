@@ -27,7 +27,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Material",
+			"name":"LabDoorMaterial",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -77,7 +77,7 @@
 			"count":758,
 			"max":[
 				0.32761457562446594,
-				3.2489616870880127,
+				4.248960018157959,
 				1.1966561079025269
 			],
 			"min":[

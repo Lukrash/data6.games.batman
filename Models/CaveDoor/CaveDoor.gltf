@@ -21,13 +21,18 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"CaveDoor"
+			"name":"CaveDoor",
+			"scale":[
+				1,
+				1.3333333730697632,
+				1
+			]
 		}
 	],
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Material",
+			"name":"CaveDoorMaterial",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0

@@ -164,7 +164,15 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
       const outline = this.outline;
       const outlineColor = this.outlineColor;
       const unitScale = this.scale;
-      new Loader().load(this.path, function(result){
+      // With an explicit texture configured, don't fetch the texture referenced inside the model.
+      const manager = new THREE.LoadingManager();
+      if(isGltf && this.texture){
+        const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+        manager.setURLModifier(function(url){
+          return /\.(png|jpe?g|webp|gif|ktx2?)(\?.*)?$/i.test(url) ? blank : url;
+        });
+      }
+      new Loader(manager).load(this.path, function(result){
         const object = result.scene || result;
         object.scale.setScalar(this.scale);
         const rotation = entity.instance.rotation || {};

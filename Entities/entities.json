@@ -75,6 +75,13 @@
     "type" : "enemy",
     "characteristics": {
       "movement": { "speed": 1.2 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 2 },
+        "walk": { "clip": "Walk", "speed": 2 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
       "chase": { "direction": "north", "directions": 4 },
       "view3d": { 
         "path": "./Models/Pacman/Pacman.gltf", 
@@ -115,16 +122,16 @@
     },
     "visual": { "shape": "model" }
   },
-  "CaveWallPlaneSimple": {
+  "CaveWall": {
     "type" : "wall",
     "characteristics": {
       "view3d": { 
-        "path": "./Models/WallPlane/WallPlane.gltf", 
-        "texture" : "./Models/WallPlane/CaveWallPlaneSimpleTexture.webp",
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/CaveWallTexture.webp",
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1, "offset": { "x": -0.05, "y": 0, "z": 0 } } }
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1, "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
     "visual": { "shape": "model" }
@@ -138,35 +145,63 @@
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1 , "offset": { "x": -0.05, "y": 0, "z": 0 } } }
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
     "visual": { "shape": "model" }
   },
-  "LabWall01Plane": {
+  "LabWall01": {
     "type" : "wall",
     "characteristics": {
       "view3d": { 
-        "path": "./Models/WallPlane/WallPlane.gltf", 
-        "texture" : "./Models/WallPlane/WallLab01PlaneTexture.webp",
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab01WallTexture.webp",
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1 , "offset": { "x": -0.05, "y": 0, "z": 0 } } }
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
     "visual": { "shape": "model" }
   },
-  "LabWall02Plane": {
+  "LabWall02": {
     "type" : "wall",
     "characteristics": {
       "view3d": { 
-        "path": "./Models/WallPlane/WallPlane.gltf", 
-        "texture" : "./Models/WallPlane/WallLab02PlaneTexture.webp",
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab02WallTexture.webp",
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.1, "height": 3, "depth": 1 , "offset": { "x": -0.05, "y": 0, "z": 0 } } }
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall03": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab03WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall04": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab04WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
     "visual": { "shape": "model" }
@@ -180,9 +215,9 @@
         "scale": 1
       },
       "collision": [
-        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
-        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
-        { "boundingBox": { "width": 0.5, "height": 0.4, "depth": 1.2 , "offset": { "x": 0, "y": 2.6, "z": 0 } } }
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.6, "depth": 1.2 , "offset": { "x": 0, "y": 3.4, "z": 0 } } }
       ]
     },
     "visual": { "shape": "model" }
