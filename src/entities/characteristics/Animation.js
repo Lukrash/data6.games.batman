@@ -8,8 +8,10 @@
       const config = options[state];
       if(!config) continue;
       this.states[state] = typeof config === 'string'
-        ? { clip: config, speed: 1 }
-        : { clip: config.clip || config.clipName, speed: config.speed !== undefined ? Number(config.speed) : 1 };
+        ? { clip: config, speed: 1 , loop: true }
+        : { clip: config.clip || config.clipName, 
+            speed: config.speed !== undefined ? Number(config.speed) : 1, 
+            loop: config.loop !== false };
     }
     this.speed = options.speed !== undefined ? Number(options.speed) : 1;
     this.hasStates = Object.keys(this.states).length > 0;
@@ -54,11 +56,15 @@
     next.timeScale = config.speed;
     if(next === this.currentAction) return;
     next.reset();
-    next.setLoop(THREE.LoopRepeat, Infinity);
+    let loopType = config.loop ? THREE.LoopRepeat : THREE.LoopOnce;
+    let numRep = config.loop ? Infinity : 1;
+    next.setLoop(loopType, numRep);
+    next.clampWhenFinished = !config.loop;
     next.play();
     if(this.currentAction) this.currentAction.crossFadeTo(next, this.fadeDuration, false);
     this.currentAction = next;
   };
+
   AnimationCharacteristic.prototype.updateState = function(entity, move){
     if(!this.hasStates) return;
     let state;
@@ -66,9 +72,11 @@
     else state = move && (move.x !== 0 || move.z !== 0) ? 'walk' : 'idle';
     this.setState(state);
   };
+
   AnimationCharacteristic.prototype.update = function(deltaTime){
     if(this.mixer) this.mixer.update(deltaTime);
   };
+
   AnimationCharacteristic.prototype.dispose = function(){
     if(!this.mixer) return;
     this.mixer.stopAllAction();

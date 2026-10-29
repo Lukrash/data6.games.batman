@@ -31,6 +31,7 @@
       : Promise.resolve();
     this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
   }
+
   Entity.prototype._addCharacteristics = function(){
     const definitions = this.definition.characteristics || {};
     for(const name of Object.keys(definitions)){
@@ -42,10 +43,12 @@
       this.characteristics[name] = new Characteristic(options || {});
     }
   };
+  
   // Material y contorno cartoon para las formas primitivas, igual que en los modelos 3D.
   Entity.prototype._toonMaterial = function(color){
     return new THREE.MeshToonMaterial({ color: color, gradientMap: View3dCharacteristic.getToonGradient() });
   };
+
   Entity.prototype._createVisual = function(){
     const visual = this.definition.visual || {};
     const color = visual.color || 0xffffff;
