@@ -1,5 +1,8 @@
+import { resolveDeviceConfig } from '../ui/DeviceConfig.js';
+
 export class Menu {
   constructor(config, configUrl) {
+    config = resolveDeviceConfig(config);
     this.config = config;
     this.configUrl = configUrl;
     this.actions = {};
@@ -14,6 +17,7 @@ export class Menu {
     if(config.visibleInitially) this.show();
   }
   createEntity(entity) {
+    if(entity.hidden) return;
     const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'button' ? 'button' : entity.type === 'text' ? 'p' : 'div');
     element.id = entity.id;
     if(entity.type === 'button'){
@@ -24,6 +28,9 @@ export class Menu {
     this.applyPosition(element, entity.position);
     if(entity.width !== undefined) element.style.width = entity.width;
     if(entity.height !== undefined) element.style.height = entity.height;
+    if(entity.fontSize !== undefined) element.style.fontSize = entity.fontSize;
+    if(entity.fontWeight !== undefined) element.style.fontWeight = entity.fontWeight;
+    if(entity.color !== undefined) element.style.color = entity.color;
     this.element.appendChild(element);
   }
   applyPosition(element, position) {
@@ -38,7 +45,12 @@ export class Menu {
     if(position.x !== undefined || position.y !== undefined) element.style.position = 'absolute';
   }
   setAction(actionName, handler) { this.actions[actionName] = handler; }
-  runAction(actionName) { this.hide(); if(typeof this.actions[actionName] === 'function') this.actions[actionName](); }
+  runAction(action) {
+    this.hide();
+    const actionName = typeof action === 'string' ? action : action && action.name;
+    const parameters = typeof action === 'object' ? action : {};
+    if(typeof this.actions[actionName] === 'function') this.actions[actionName](parameters);
+  }
   show() { this.element.classList.add('visible'); this.element.setAttribute('aria-hidden', 'false'); }
   hide() { this.element.classList.remove('visible'); this.element.setAttribute('aria-hidden', 'true'); }
 }

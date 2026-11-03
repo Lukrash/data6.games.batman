@@ -1,0 +1,69 @@
+{
+  "id": "hud",
+  "elements": [
+    {
+      "id": "hud-logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "160px",
+      "position": {       "x": "8%", "y": "86%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-lives",
+      "type": "text",
+      "text": "{lives}",
+      "fontSize": "36px",
+      "fontWeight": "bold",
+            "position": { "x": "8%", "y": "87%", "anchorX": 50, "anchorY": 0 }
+    },
+    {
+      "id": "hud-shield",
+      "type": "image",
+      "src": "../Assets/Hud/spring.webp",
+      "alt": "Shield",
+            "width": "50px",
+      "position": { "x": "calc(8% + 130px)", "y": "86%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-shield-count",
+      "type": "text",
+      "text": "99",
+      "fontSize": "28px",
+      "fontWeight": "bold",
+      "position": { "x": "calc(8% + 130px)", "y": "87%", "anchorX": 50, "anchorY": 0 }
+    },
+    {
+      "id": "hud-thunder",
+      "type": "image",
+      "src": "../Assets/Hud/shield.webp",
+      "alt": "Thunder",
+            "width": "50px",
+      "position": { "x": "calc(8% + 230px)", "y": "86%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-thunder-count",
+      "type": "text",
+      "text": "0",
+      "fontSize": "28px",
+      "fontWeight": "bold",
+      "position": { "x": "calc(8% + 230px)", "y": "87%", "anchorX": 50, "anchorY": 0 }
+    },
+    {
+      "id": "hud-spring",
+      "type": "image",
+      "src": "../Assets/Hud/thunder.webp",
+      "alt": "Spring",
+            "width": "50px",
+      "position": { "x": "calc(8% + 330px)", "y": "86%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-spring-count",
+      "type": "text",
+      "text": "0",
+      "fontSize": "28px",
+      "fontWeight": "bold",
+      "position": { "x": "calc(8% + 330px)", "y": "87%", "anchorX": 50, "anchorY": 0 }
+    }
+  ]
+}

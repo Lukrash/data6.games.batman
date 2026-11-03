@@ -4,16 +4,19 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 ## Estado del desarrollo
 
-- Escena 3D isométrica con jugador, mapa, edificios y enemigos.
+- Escena 3D isométrica con jugador, modelos y enemigos.
 - Three.js y `OrbitControls` se cargan desde la carpeta local `thirdParty/three.js`.
 - Iluminación ambiental, hemisférica y direccional para mejorar la visibilidad.
-- Colisiones contra los edificios y los límites del mapa.
-- Los edificios funcionan como plataformas: el jugador puede saltar sobre ellos y caminar por sus techos.
+- Colisiones contra los modelos declarados en cada nivel y sus límites.
 - Salto con gravedad mediante la barra espaciadora.
-- Zoom de cámara con `Q` y `A`.
+- Zoom de cámara con `W` y `S`.
+- Giro de cámara de 90 grados con `A` y `D`.
 - Pantalla inicial configurable con botón para comenzar el juego.
-- Al tocar al jugador, un enemigo resta una vida y reinicia el nivel.
-- Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`.
+- Al tocar al jugador, cualquier entidad de tipo `enemy` resta una vida.
+- Al perder una vida, el jugador reaparece en la puerta (portal) por la que entró al nivel; si aún no ha cambiado de nivel, en su posición inicial. Las vidas se conservan al cambiar de nivel.
+- Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`, que reinicia la partida desde el primer nivel.
+- Los modelos giran hacia la dirección en la que avanzan; la velocidad de giro es configurable.
+- Los enemigos con `chase` avanzan en línea recta y cambian de dirección al azar cuando colisionan.
 - La pantalla de Game Over también permite volver al menú principal.
 
 ## Controles
@@ -21,8 +24,12 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
 - Barra espaciadora: saltar.
-- `Q`: acercar la cámara.
-- `A`: alejar la cámara.
+- `W`: acercar la cámara.
+- `S`: alejar la cámara.
+- `A`: girar la cámara 90 grados a la izquierda.
+- `D`: girar la cámara 90 grados a la derecha.
+- `P`: alternar entre vista isométrica y vista con perspectiva.
+- `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
 Cómo ejecutar
@@ -50,10 +57,11 @@ python -m http.server 8000
 - `Entities/entities.json`: catálogo de entidades disponibles y sus características.
 - `src/entities/Entity.js`: entidad genérica que interpreta las características y acciones.
 - `src/entities/EntityFactory.js`: crea entidades a partir del catálogo JSON.
-- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js` y `Chase.js`).
-- `src/Map.js`: suelo, edificios y cajas de colisión con altura.
+- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js` y `View3d.js`).
+- `src/Game.js`: escena, límites y cajas de colisión de las entidades.
 - `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
-- `Levels/Level1.js`: definición de la pantalla inicial, las posiciones de inicio, su tamaño y sus edificios.
+- `Levels/Level1.js`: definición de la pantalla inicial, sus modelos y las posiciones de inicio.
+- `Levels/Level2.js`: nivel básico de prueba conectado mediante portales.
 - `Menus/GameOver.json`: configuración del título, botones y acciones del menú Game Over.
 - `Menus/MainMenu.json`: configuración de la pantalla inicial y su botón para empezar.
 - `Menus/menus.json`: manifiesto de los ficheros JSON de menú que debe cargar el juego.
@@ -69,7 +77,7 @@ Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea 
     "id": "start",
     "type": "button",
     "label": "Empezar juego",
-    "action": "startGame",
+    "action": { "name": "startGame", "level": "Level1" },
     "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
 }
 ```
@@ -77,6 +85,22 @@ Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea 
 La posición de los elementos también se configura en JSON. `position` mueve el contenedor del menú, `titlePosition` mueve el título y cada acción puede tener su propia `position`. `x` y `y` aceptan valores CSS como `"50%"` o `"120px"`; `anchorX` y `anchorY` indican el punto de anclaje en porcentaje.
 
 Los menús pueden mostrar imágenes declaradas en `elements`. La ruta se resuelve desde el fichero JSON del menú, por lo que una imagen situada en `Assets` se referencia como `"../Assets/nombre.png"`.
+
+Las acciones de los botones pueden recibir parámetros. Para iniciar la partida en un nivel concreto, configura `startGame` así:
+
+```json
+{
+    "action": { "name": "startGame", "level": "Level2" }
+}
+```
+
+Para navegar a otro menú, usa `goToMenu` e indica el identificador del menú sin la extensión `.json`:
+
+```json
+{
+    "action": { "name": "goToMenu", "menu": "main-menu" }
+}
+```
 
 ```json
 {
@@ -108,7 +132,7 @@ Los menús pueden mostrar imágenes declaradas en `elements`. La ruta se resuelv
             "id": "start",
             "type": "button",
             "label": "Empezar juego",
-            "action": "startGame",
+            "action": { "name": "startGame", "level": "Level1" },
             "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
         }
     ]
@@ -122,17 +146,227 @@ const Level1 = {
     entities: [
         { type: 'Player', x: 0.5, y: 0, z: 0.5 },
         { type: 'Enemy', x: 6, y: 0, z: 6 },
-        { type: 'Building', x: 0, y: 0, z: -5, width: 3, depth: 2, height: 3 }
+        { type: 'CaveTile', x: 0, y: 0, z: 0, width: 1, depth: 0.5, height: 1 }
     ]
 };
 ```
 
-Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo (`Player`, `Enemy` o `Building`); `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Por ejemplo, `movement` permite `move`, `gravity` permite caer, `collision` activa colisiones y `jump` permite saltar. Los edificios necesitan además `width`, `depth` y `height`.
+Cada entrada de `entities` representa un elemento de la pantalla. `type` debe coincidir con una entidad del catálogo; `x`, `y` y `z` definen su posición. Las características se declaran una sola vez en `Entities/entities.json` y se aplican a todas las instancias de ese tipo. Los parámetros geométricos como `width`, `depth` y `height` se escriben en la instancia del nivel cuando dependen de cada objeto.
 
-Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. Cada característica debe tener su implementación en un fichero propio dentro de `src/entities/characteristics/`; `Entity.js` solo la instancia y delega sus acciones.
+La cámara se configura en cada nivel mediante el objeto `cameras`. `orthographicDistance` define el tamaño de la vista isométrica, `perspectiveDistance` la distancia de la vista con perspectiva y `target` el punto al que miran ambas cámaras, expresado como coordenadas `{ x, y, z }`. El objetivo es opcional y por defecto es `{ x: 0, y: 0, z: 0 }`. Si se omiten las distancias, se usa `cameras.distance` como valor común; si tampoco existe, se utiliza `12`.
+
+```js
+const Level1 = {
+    name: 'Room01',
+    cameras: {
+        orthographicDistance: 5,
+        perspectiveDistance: 8,
+        target: { x: 0, y: 0, z: 0 }
+    },
+    entities: []
+};
+```
+
+Las luces de la escena se configuran en cada nivel mediante el array `lights`. Cada entrada elige un tipo con `type` (`ambient`, `hemisphere`, `directional`, `spot` o `point`) y sus propios parámetros. Si un nivel no declara `lights`, se aplica un set por defecto (`ambient` + `hemisphere` + `directional` en blanco).
+
+```js
+const Level1 = {
+    lights: [
+        { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.7 },
+        { type: 'hemisphere', skyColor: { r: 255, g: 255, b: 255 }, groundColor: { r: 102, g: 112, b: 133 }, intensity: 0.45 },
+        { type: 'directional', position: { x: 10, y: 20, z: 10 }, color: { r: 255, g: 220, b: 180 }, intensity: 1.3 }
+    ],
+    entities: []
+};
+```
+
+Cada tipo de luz admite sus propios parámetros:
+
+- `ambient`: `color` (RGB `0`-`255`) e `intensity`.
+- `hemisphere`: `skyColor`, `groundColor` (ambos RGB `0`-`255`) e `intensity`.
+- `directional`: `position` (`x`, `y`, `z`), `color` (RGB `0`-`255`) e `intensity`. Es la única luz visible en el modo Debug (cubo de color en su posición).
+- `spot`: `position`, `target` (`x`, `y`, `z` del punto al que apunta el cono), `color`, `intensity`, `angle` (grados), `penumbra`, `distance` y `decay`. Visible en el modo Debug.
+- `point`: `position`, `color`, `intensity`, `distance` y `decay`. Visible en el modo Debug.
+
+### Características de las entidades
+
+Las características se escriben dentro de `characteristics`. Una característica con valor `true` se activa sin parámetros; una característica con un objeto permite configurar sus valores:
+
+```json
+{
+    "Player": {
+        "characteristics": {
+            "navigation": true,
+            "movement": { "speed": 3 },
+            "gravity": { "acceleration": 18 },
+            "jump": { "force": 5.6 },
+            "life": { "lives": 3 },
+            "collision": {
+                "boundingBox": {
+                    "width": 0.8,
+                    "height": 1,
+                    "depth": 0.5,
+                    "offset": { "x": 0, "y": 0, "z": 0 }
+                }
+            }
+        }
+    }
+}
+```
+
+- `navigation`: permite controlar la entidad con las flechas `ArrowUp`, `ArrowDown`, `ArrowLeft` y `ArrowRight`. No tiene parámetros. Debe combinarse con `movement` para que la entidad se desplace.
+ejemplo:
+```json
+    "navigation": true
+```
+
+- `movement`: permite mover la entidad. `speed` indica la velocidad en unidades por segundo. `turnSpeed` (radianes por segundo, por defecto `12`) controla la velocidad a la que el modelo gira hacia la dirección de avance; `0` hace el giro instantáneo.
+ejemplo:
+```json
+    "movement": { 
+        "speed": 3,  -->  velocidad con la que se va a mover la entidad 
+        "turnSpeed": 12  -->  velocidad de giro (0 = instantáneo)
+    }
+```
+- `gravity`: aplica caída vertical. `acceleration` indica la aceleración de la gravedad; si se omite, se usa `18`.
+ejemplo:
+```json
+    "gravity": { 
+        "acceleration": 18  --> velocidad con la que cae
+    }
+```
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`.
+ejemplo:
+```json
+    "jump": { 
+        "force": 5.6 
+    }
+```
+- `life`: asigna vidas a la entidad. `lives` indica el número inicial y máximo de vidas. También se acepta `maxLives` como nombre alternativo.
+ejemplo:
+```json
+    "life": { 
+        "lives": 3 
+    },
+```
+- `collision`: activa las colisiones únicamente cuando contiene algún volumen. Puede ser un objeto o un array de volúmenes. Cada volumen es un `boundingBox` (caja con `width`, `height` y `depth`) o un `cylinder` (cilindro vertical con `radius` y `height`). `offset` es opcional y desplaza el volumen con `x`, `y` y `z`; en el cilindro solo le afecta el giro en Y de la instancia. Si una entidad no tiene ningún volumen, no colisiona.
+```json
+    "collision": [
+        { "cylinder": { "radius": 0.4, "height": 1.5, "offset": { "x": 0, "y": 0, "z": 0 } } }
+    ]
+```
+ejemplo:
+```json
+    "collision": { 
+        "radius": 0.6, 
+        "boundingBox": { 
+            "width": 0.8, 
+            "height": 1, 
+            "depth": 0.5 
+        } 
+    }
+```
+- `chase`: la entidad avanza en línea recta en una dirección hasta colisionar y entonces elige al azar otra dirección libre. Necesita `movement`.
+  - `directions`: `4` (norte, sur, este, oeste; por defecto) u `8` (añade noreste, noroeste, sureste y suroeste).
+  - `direction`: dirección inicial (`north`, `south`, `east`, `west`, y con 8 también `northeast`, `northwest`, `southeast`, `southwest`). Por defecto `north`.
+  - Si la instancia del nivel define `rotation.y`, la dirección inicial se toma de la orientación de la entidad (la más cercana entre las disponibles) y `direction` se ignora.
+
+ejemplo:
+```json
+    "chase": { "direction": "north", "directions": 8 },
+```
+- `pushable`: la entidad se desplaza en la dirección en que la empuja otra entidad con movimiento (el jugador, entidades con `navigation` o enemigos con `chase`) al colisionar con ella. Si detrás hay un obstáculo, no se mueve y bloquea como cualquier otra colisión; necesita `collision`. `resistance` (`0` a `1`, por defecto `0`) frena al empujador: se mueve ese porcentaje menos que él (`0` = sin resistencia, `1` = inamovible); se aplica a la entidad empujada directamente, no a las encadenadas.
+```json
+    "pushable": { "resistance": 0.5 }
+```
+- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura el nivel y la posición de aparición; `direction` es opcional y orienta al personaje al llegar mediante un vector horizontal `{ x, z }`.
+
+ejemplo:
+```js
+{ type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2,
+    portal: { level: 'Level2', position: { x: -3, y: 0, z: 0 }, direction: { x: 0, z: -1 } } }
+```
+- `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
+ejemplo:
+```json
+    "view3d": { 
+        "path": "./Models/tile.glb", 
+        "scale": 1 
+    },
+```
+
+Ejemplo de una entidad con modelo, navegación y colisión:
+
+```json
+{
+    "Tile": {
+        "characteristics": {
+            "navigation": true,
+            "movement": { "speed": 2 },
+            "view3d": { "path": "./Models/tile.glb", "scale": 1 },
+            "collision": {
+                "boundingBox": {
+                    "width": 1,
+                    "height": 0.5,
+                    "depth": 1
+                }
+            }
+        }
+    }
+}
+```
+
+La implementación de cada característica está en su propio fichero dentro de `src/entities/characteristics/`. `Entity.js` instancia las características declaradas y `Game.js` ejecuta las acciones que proporcionan.
+
+`collision` también puede ser un array para definir varios volúmenes de colisión. Cada elemento puede contener un `boundingBox` o un `radius`; la entidad colisiona si cualquiera de ellos se solapa:
+
+```json
+{
+    "Enemy": {
+        "characteristics": {
+            "collision": [
+                { "boundingBox": { "width": 0.8, "height": 1.2, "depth": 0.8, "offset": { "y": 0 } } },
+                { "radius": 0.35, "offset": { "y": 1.2 } }
+            ]
+        }
+    }
+}
+```
+
+En este ejemplo, la primera caja cubre la base de la entidad y la segunda crea un volumen circular aproximado en forma de caja a `1.2` unidades de altura. `radius` define la mitad del ancho, profundidad y altura de ese volumen; `offset` permite desplazar cada volumen respecto al origen de la entidad. La configuración antigua con un único objeto `boundingBox` sigue siendo válida.
+
+Para añadir una entidad disponible, añade una nueva clave al JSON con sus `characteristics` y su `visual`, y después úsala en `Levels/Level1.js`. La entidad del nivel puede añadir parámetros propios de esa instancia, como las dimensiones de un edificio:
+
+```js
+{ type: 'CaveTile', x: 0, y: 0, z: 0, width: 1, depth: 0.5, height: 1 }
+```
 
 ## Próximos pasos
 
-- Añadir colisiones y navegación de los enemigos con los edificios.
-- Mejorar las animaciones del jugador y los enemigos.
-- Añadir sprites, efectos de sonido y una condición de victoria.
+- Cambiar la caracteristica chase por dos:
+    - pursuer (entidad que buscará a otra entidad target)
+    ejemplo:
+```js
+    { "pursuer": true }
+```
+
+    - target (entidad que es buscada por otra entidad pursuer)
+    ejemplo:
+```js
+    { "target": true }
+```
+
+- Modificar la entidad movement para agregar que tipo de movimiento
+    - type : "free" --> movimiento libre (se usa para el player o para una entidad pursuer), Valor por defecto, sino se pone nada en la entidad en el fichero de nivel.
+    - type : "fixedPath" --> movimiento fijo siguiendo un path. Los puntos y si hace recorrido en bucle se define en el nivel en la entidad especñifica
+    - type : "bounce"  --> movimiento en una direccion hasta colisionar y rebota en el angulo indicado. La direccion y el angulo de rebote se define en el nivel en la entidad específica.
+ 
+    En el fichero Level hay que indicar los puntos por los que debe moverse la entidad, cuando
+    el tipo de movement es fixedPath.
+        points : [ --> array con las coordenadas de los puntos del path
+            { x: 1 , y: 1 , z : 1} 
+        ],
+
+
+      
+
