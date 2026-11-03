@@ -20,7 +20,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
-          server-dir: /data6_games_batman
+          server-dir: /data6_games_batman/
           exclude: |
             **/.git*
             **/.git*/**
