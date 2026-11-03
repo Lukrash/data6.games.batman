@@ -1,12 +1,15 @@
-{
+﻿{
   "menus": [
     {
       "id": "main-menu",
-      "file": "MainMenu.json"
+      "file": "MainMenu.json",
+      "mobileFile": "MainMenu.mobile.json"
     },
     {
       "id": "game-over",
-      "file": "GameOver.json"
+      "file": "GameOver.json",
+      "mobileFile": "GameOver.mobile.json"
     }
   ]
 }
+

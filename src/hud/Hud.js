@@ -1,3 +1,5 @@
+import { resolveDeviceConfig } from '../ui/DeviceConfig.js';
+
 // Interfaz en pantalla durante la partida; sus elementos se posicionan igual que los de los menús.
 export class Hud {
   constructor(configUrl) {
@@ -9,7 +11,7 @@ export class Hud {
   async load() {
     const response = await fetch(this.configUrl);
     if(!response.ok) throw new Error('No se pudo cargar el HUD');
-    const config = await response.json();
+    const config = resolveDeviceConfig(await response.json());
     const baseUrl = new URL(this.configUrl, window.location.href);
     this.element = document.createElement('div');
     this.element.id = config.id || 'hud';
@@ -20,6 +22,7 @@ export class Hud {
     return this;
   }
   createElement(entity, baseUrl) {
+    if(entity.hidden) return;
     const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'text' ? 'p' : 'div');
     element.id = entity.id;
     if(entity.type === 'image'){

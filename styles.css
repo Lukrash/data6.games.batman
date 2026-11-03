@@ -1,4 +1,4 @@
-html,body { height:100%; margin:0; }
+﻿html,body { height:100%; margin:0; }
 body { background:#0b0b0f; color:#eee; font-family: system-ui, Arial; }
 #debug-overlay { position:absolute; top:8px; right:8px; z-index:10; background:rgba(0,0,0,0.65); padding:6px 10px; border-radius:6px; font:14px monospace; white-space:pre-line; }
 #loading-overlay { position:absolute; inset:0; z-index:30; display:grid; place-content:center; justify-items:center; background:rgba(5,6,12,0.82); font-size:24px; }
@@ -13,3 +13,17 @@ body { background:#0b0b0f; color:#eee; font-family: system-ui, Arial; }
 .hud.visible { display:block; }
 .hud p { margin:0; font-size:24px; text-shadow:0 1px 3px #000; white-space:nowrap; }
 canvas { display:block }
+
+#orientation-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #000; color: #fff; font: 20px sans-serif; }
+#orientation-overlay[hidden] { display: none; }
+#mobile-pad { position: fixed; inset: auto 0 0 0; z-index: 50; display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 24px; pointer-events: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+#mobile-pad[hidden] { display: none; }
+#mobile-pad button { pointer-events: auto; touch-action: none; border: 2px solid rgba(255,255,255,.35); background: rgba(30,30,30,.3); color: #fff; font: bold 20px sans-serif; -webkit-tap-highlight-color: transparent; }
+#mobile-pad button.active { background: rgba(255,255,255,.4); color: #000; }
+.pad-dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 4px; }
+.pad-dpad button { border-radius: 10px; }
+.pad-up { grid-area: 1 / 2; } .pad-left { grid-area: 2 / 1; } .pad-right { grid-area: 2 / 3; } .pad-down { grid-area: 3 / 2; }
+.pad-actions { display: flex; gap: 16px; align-items: flex-end; }
+.pad-actions button { width: 72px; height: 72px; border-radius: 50%; }
+.pad-b { margin-bottom: 24px; }
+

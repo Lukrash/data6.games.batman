@@ -8,6 +8,7 @@
   </head>
   <body>
     <div id="debug-overlay" hidden>FPS: 0</div>
+    <div id="orientation-overlay" hidden>Este juego solo se puede jugar con el dispositivo en horizontal. Gira el dispositivo.</div>
     <div id="loading-overlay" hidden><span>Cargando habitación</span><span class="loading-dots" aria-hidden="true"></span></div>
     <script type="importmap">
       {
@@ -17,6 +18,26 @@
       }
     </script>
     <script type="module">
+      const isMobile = navigator.userAgentData?.mobile === true
+        || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))
+        || (matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches);
+      window.IsMobileDevice = isMobile;
+      if (isMobile) {
+        const orientationOverlay = document.getElementById('orientation-overlay');
+        const portrait = matchMedia('(orientation: portrait)');
+        if (portrait.matches) {
+          orientationOverlay.hidden = false;
+          await new Promise(resolve => {
+            portrait.addEventListener('change', function onChange() {
+              if (!portrait.matches) { portrait.removeEventListener('change', onChange); resolve(); }
+            });
+          });
+          orientationOverlay.hidden = true;
+        }
+        // Si vuelve a vertical durante la partida se vuelve a mostrar el aviso sobre el juego.
+        portrait.addEventListener('change', () => { orientationOverlay.hidden = !portrait.matches; });
+      }
       import * as THREE from './thirdParty/three.js/three.module.js';
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
       import { MenuManager } from './src/menus/MenuManager.js';
@@ -34,7 +55,7 @@
       window.EntityDefinitions = entityDefinitions;
       const menuManager = await new MenuManager('./Menus/menus.json').load();
       window.MenuManager = menuManager;
-      window.Hud = await new Hud('./Hud/hud.json').load();
+      window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json').load();
 
       for (const source of [
         'entities/characteristics/Movement.js',
@@ -61,7 +82,8 @@
         'lights/LightManager.js',
         'Debug.js',
         'effects/SmokeEffect.js',
-        'Game.js'
+        'Game.js',
+        'MobileControls.js'
       ]) {
         await import(`./src/${source}`);
       }
