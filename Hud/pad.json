@@ -1,0 +1,18 @@
+{
+  "opacity": 0.35,
+  "pressedOpacity": 1,
+  "buttons": [
+    { "id": "pad-up", "key": "ArrowUp", "label": "Arriba", "image": "../Assets/Pad/arrow-up.svg",
+      "width": "56px", "height": "56px", "position": { "left": "80px", "bottom": "132px" } },
+    { "id": "pad-left", "key": "ArrowLeft", "label": "Izquierda", "image": "../Assets/Pad/arrow-left.svg",
+      "width": "56px", "height": "56px", "position": { "left": "20px", "bottom": "72px" } },
+    { "id": "pad-right", "key": "ArrowRight", "label": "Derecha", "image": "../Assets/Pad/arrow-right.svg",
+      "width": "56px", "height": "56px", "position": { "left": "140px", "bottom": "72px" } },
+    { "id": "pad-down", "key": "ArrowDown", "label": "Abajo", "image": "../Assets/Pad/arrow-down.svg",
+      "width": "56px", "height": "56px", "position": { "left": "80px", "bottom": "12px" } },
+    { "id": "pad-b", "key": "a", "label": "B", "image": "../Assets/Pad/button-b.svg",
+      "width": "72px", "height": "72px", "position": { "right": "112px", "bottom": "52px" } },
+    { "id": "pad-a", "key": " ", "label": "A", "image": "../Assets/Pad/button-a.svg",
+      "width": "72px", "height": "72px", "position": { "right": "20px", "bottom": "24px" } }
+  ]
+}
