@@ -3,7 +3,6 @@
     "type" : "player",
     "characteristics": {
       "navigation": true,
-      "carry": true,
       "life": { "lives": 3 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
       "gravity": { "acceleration": 15 },
@@ -268,6 +267,7 @@
     "type" : "furniture",
     "characteristics": {
       "pushable": { "resistance": 0.5 },
+      "storable": true,
       "view3d": { 
         "path": "./Models/ElephantFoot/ElephantFoot.gltf", 
         "texture" : "./Models/ElephantFoot/ElephantFootTexture.webp",
@@ -324,7 +324,7 @@
   "BatBag": {
     "type" : "furniture",
     "characteristics": {
-      "storable": true,
+      "powerUp": true,
       "view3d": { 
         "path": "./Models/BatBag/BatBag.gltf", 
         "texture" : "./Models/BatBag/BatBagTexture.webp",

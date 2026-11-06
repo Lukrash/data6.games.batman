@@ -1,0 +1,222 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const THREE = require('../thirdParty/three.js/three.cjs');
+
+const context = vm.createContext({
+  window: { addEventListener: function(){} },
+  THREE,
+  document: {
+    createElement: function(){ throw new Error('No renderer in tests'); },
+    getElementById: function(){ return { style: {} }; }
+  },
+  console: { error: function(){}, warn: function(){} }
+});
+function load(file){
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
+  Object.assign(context, context.window);
+}
+for(const name of ['Movement', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Carry', 'Storable', 'PowerUp']){
+  load('src/entities/characteristics/' + name + '.js');
+}
+context.View3dCharacteristic = function(){};
+context.View3dCharacteristic.prototype.load = function(){ return Promise.resolve(); };
+load('src/entities/Entity.js');
+load('src/entities/EntityFactory.js');
+load('src/Game.js');
+
+function entity(characteristics, instance){
+  return new context.Entity({ characteristics, visual: {} }, instance || {});
+}
+const box = [{ boundingBox: { width: 1, height: 1, depth: 1 } }];
+function player(x, extra){
+  return entity(Object.assign({ navigation: true, movement: { speed: 1 }, collision: box }, extra), { x });
+}
+function pickup(characteristic, steps, options){
+  return entity({ collision: box, powerUp: true }, { powerUp: { characteristic, steps, options } });
+}
+function gameFor(entities, name){
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities,
+    level: { name: name || 'A' },
+    currentLevelName: name || 'A',
+    controlledEntity: entities[0],
+    navigationEntity: entities[0],
+    scene: new THREE.Scene(),
+    _consumedPowerUps: new Set()
+  });
+  entities.forEach(function(e){ game.scene.add(e.group); });
+  return game;
+}
+
+test('colisionar concede la habilidad configurada y consume el PowerUp', function(){
+  const carrier = player(0);
+  const item = pickup('jump', 2, { force: 8 });
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  assert.equal(carrier.getCharacteristic('jump').force, 8);
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 2);
+  assert.equal(item.stored, true);
+  assert.equal(item.group.parent, null);
+  game._collectPowerUps();
+  assert.equal(carrier.powerUpEffects.size, 1);
+});
+
+test('una habilidad original no se modifica ni se elimina al caducar', function(){
+  const carrier = player(0, { jump: { force: 6.5 } });
+  const original = carrier.getCharacteristic('jump');
+  const item = pickup('jump', 1, { force: 12 });
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  carrier.advancePowerUps(5, game);
+  assert.equal(carrier.getCharacteristic('jump'), original);
+  assert.equal(original.force, 6.5);
+  assert.equal(item.stored, true);
+});
+
+test('la BatBag de P01R004 concede carry indefinido sin reemplazar el carry original de Batman', function(){
+  load('Levels/P01R004.js');
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const instances = context.window.P01R004.entities;
+  const carrier = factory.create(instances.find(function(instance){ return instance.type === 'Batman'; }));
+  const item = factory.create(instances.find(function(instance){ return instance.type === 'BatBag'; }));
+  const original = carrier.getCharacteristic('carry');
+  carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
+  const game = gameFor([carrier, item], 'P01R004');
+  game._collectPowerUps();
+  assert.equal(item.getCharacteristic('powerUp').characteristic, 'carry');
+  assert.equal(item.getCharacteristic('powerUp').steps, null);
+  assert.equal(carrier.getCharacteristic('carry'), original);
+  assert.equal(item.stored, true);
+});
+
+test('duración temporal cuenta distancia real y expira exactamente al alcanzar el límite', function(){
+  const carrier = player(0);
+  const item = pickup('jump', 2, { force: 8 });
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  carrier.advancePowerUps(0, game);
+  carrier.advancePowerUps(0.75, game);
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 1.25);
+  carrier.advancePowerUps(1.249, game);
+  assert.equal(carrier.has('jump'), true);
+  carrier.advancePowerUps(0.001, game);
+  assert.equal(carrier.has('jump'), false);
+  assert.equal(carrier.powerUpEffects.size, 0);
+});
+
+test('el ciclo de juego cuenta desplazamiento, no frames parados ni movimiento bloqueado', function(){
+  const carrier = player(0);
+  const item = pickup('jump', 1);
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  const wall = entity({ collision: box }, { x: 1 });
+  game.entities.push(wall);
+  const navigation = carrier.getCharacteristic('navigation');
+  let direction = new THREE.Vector3();
+  navigation.getDirection = function(){ return direction.clone(); };
+  Object.assign(game, {
+    started: true, gameOver: false, dying: false, levelLoading: false, levelTransitioned: false,
+    _last: 0,
+    debugger: { update: function(){} },
+    _updateHud: function(){},
+    _updateAnimations: function(){},
+    _updateSmoke: function(){},
+    _getCameraRelativeDirection: function(move){ return move; },
+    _respondToDoorEntry: function(){ return null; },
+    _updateEntities: function(){},
+    _hasNavigationEntityFallen: function(){ return false; },
+    _scheduleTick: function(){},
+    cameraManager: { controls: null, camera: {} },
+    renderer: { render: function(){} }
+  });
+  game._tick(50);
+  direction = new THREE.Vector3(1, 0, 0);
+  game._tick(100);
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 1);
+  game.entities.pop();
+  for(let i = 1; i <= 19; i += 1) game._tick(100 + i * 50);
+  assert.equal(carrier.has('jump'), true);
+  game._tick(1100);
+  assert.equal(carrier.has('jump'), false);
+  assert.ok(Math.abs(carrier.getPosition().x - 1) < 1e-9);
+});
+
+test('el efecto indefinido no caduca y el de carry restaura los objetos al caducar', function(){
+  const carrier = player(0);
+  const game = gameFor([carrier]);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'jump', steps: null }));
+  carrier.advancePowerUps(1000, game);
+  assert.equal(carrier.has('jump'), true);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'carry', steps: 1 }));
+  const item = entity({ storable: true }, { x: 4, y: 1, z: 2 });
+  game.entities.push(item);
+  game.scene.add(item.group);
+  item.setPosition(7, 8, 3);
+  carrier.getCharacteristic('carry').store(game, item);
+  carrier.advancePowerUps(1, game);
+  assert.equal(carrier.has('carry'), false);
+  assert.equal(item.stored, false);
+  assert.equal(item.group.parent, game.scene);
+  assert.deepEqual(item.getPosition().toArray(), [4, 1, 2]);
+});
+
+test('los PowerUp no bloquean la navegación ni actúan como suelo o techo', function(){
+  const carrier = player(0, { gravity: true });
+  const item = pickup('jump', null);
+  item.setPosition(1, 0, 0);
+  const game = gameFor([carrier, item]);
+  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 1, 0), false);
+  item.setPosition(0, 0, 0);
+  assert.equal(carrier.getCharacteristic('gravity').getLandingHeight(game, carrier, 0, 0, 2, 0.5), null);
+});
+
+test('la configuración inválida falla explícitamente', function(){
+  assert.throws(function(){ pickup('collision', null); }, /PowerUp requiere una caracteristica valida/);
+  assert.throws(function(){ pickup('jump', 0); }, /entero positivo/);
+  assert.throws(function(){ pickup('jump', undefined); }, /entero positivo/);
+  assert.throws(function(){ pickup('jump', 1, 'bad'); }, /opciones/);
+  assert.throws(function(){ entity({ powerUp: true }, { powerUp: { characteristic: 'jump', steps: null } }); }, /colision/);
+});
+
+test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y descarte de precarga', async function(){
+  const carrier = player(0);
+  const item = pickup('jump', 3, { force: 9 });
+  const nextCarrier = player(5);
+  const game = gameFor([carrier, item], 'A');
+  game._collectPowerUps();
+  carrier.advancePowerUps(0.75, game);
+  Object.assign(game, {
+    _preloadedLevels: new Map([['B', [nextCarrier]]]),
+    debugger: { clearLevel: function(){}, initializeLevel: function(){} },
+    cameraManager: { applyLevelDistances: function(){}, reset: function(){} },
+    lightManager: { applyLevelConfig: function(){} },
+    onResize: function(){},
+    _placeAtEntryPoint: function(){},
+    _setNavigationEnabled: function(){},
+    updateOverlay: function(){},
+    _preloadLinkedLevels: function(){},
+    entityFactory: { create: function(instance){ return instance.type === 'player' ? player(0) : pickup('jump', 3, { force: 9 }); } }
+  });
+  context.window.Levels = { A: { name: 'A', entities: [{ type: 'player' }, { type: 'item' }] }, B: { name: 'B', entities: [] } };
+  game.resetLevel();
+  assert.equal(carrier.getCharacteristic('jump').force, 9);
+  assert.equal(item.group.parent, null);
+  game.loadLevel('B', null, null, { keepLives: true });
+  await new Promise(setImmediate);
+  assert.equal(nextCarrier.getCharacteristic('jump').force, 9);
+  assert.equal(nextCarrier.powerUpEffects.get('jump').remaining, 2.25);
+  assert.equal(carrier.has('jump'), false);
+  game._preloadedLevels.delete('A');
+  game.loadLevel('A', null, null, { keepLives: true });
+  await new Promise(setImmediate);
+  assert.equal(game.controlledEntity.getCharacteristic('jump').force, 9);
+  assert.equal(game.controlledEntity.powerUpEffects.get('jump').remaining, 2.25);
+  assert.equal(game.entities[1].stored, true);
+  assert.equal(game.entities[1].group.parent, null);
+});

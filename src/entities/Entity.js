@@ -13,19 +13,22 @@
     portal: PortalCharacteristic,
     life: LifeCharacteristic,
     carry: CarryCharacteristic,
-    storable: StorableCharacteristic
+    storable: StorableCharacteristic,
+    powerUp: PowerUpCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
     this.instance = instance || {};
     this.type = this.instance.type || 'Entity';
     this.characteristics = {};
+    this.powerUpEffects = new Map();
     this.stored = false;
     this.group = new THREE.Group();
     this.velocityY = 0;
     this.isGrounded = true;
     this._addCharacteristics();
     this.collision = this.has('collision') && this.characteristics.collision.isEnabled();
+    if(this.has('powerUp') && !this.collision) throw new Error('PowerUp requiere una colision configurada');
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
     if(this.has('portal')) this.group.visible = false;
@@ -42,6 +45,7 @@
       if(!Characteristic) throw new Error('Caracteristica no definida: ' + name);
       let options = definitions[name] === true ? {} : definitions[name];
       if(name === 'portal' && this.instance.portal) options = Object.assign({}, options, this.instance.portal);
+      if(name === 'powerUp') options = Object.assign({}, options, this.instance.powerUp);
       if(name === 'chase' && this.instance.rotation && this.instance.rotation.y !== undefined) options = Object.assign({}, options, { facingY: Number(this.instance.rotation.y) || 0 });
       this.characteristics[name] = new Characteristic(options || {});
     }
@@ -88,6 +92,42 @@
   Entity.prototype.setPosition = function(x, z, y){ this.group.position.set(x, y || 0, z); };
   Entity.prototype.getPosition = function(){ return this.group.position; };
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
+  Entity.prototype.addPowerUp = function(powerUp){
+    const name = powerUp.characteristic;
+    if(this.has(name) || this.powerUpEffects.has(name)) return;
+    const characteristic = new characteristicTypes[name](powerUp.options);
+    this.characteristics[name] = characteristic;
+    this.powerUpEffects.set(name, { characteristic: characteristic, remaining: powerUp.steps });
+  };
+  Entity.prototype.transferPowerUpsTo = function(target){
+    for(const [name, effect] of this.powerUpEffects){
+      if(this.characteristics[name] === effect.characteristic) delete this.characteristics[name];
+      if(!target) continue;
+      if(!target.has(name)) target.characteristics[name] = effect.characteristic;
+      target.powerUpEffects.set(name, effect);
+    }
+    this.powerUpEffects.clear();
+  };
+  Entity.prototype.advancePowerUps = function(distance, game){
+    if(distance <= 0) return;
+    for(const [name, effect] of this.powerUpEffects){
+      if(effect.remaining === null) continue;
+      effect.remaining -= distance;
+      if(effect.remaining > 1e-9) continue;
+      if(this.characteristics[name] === effect.characteristic){
+        if(name === 'carry'){
+          for(const item of effect.characteristic.storedEntities){
+            item.stored = false;
+            item.reset();
+            game.scene.add(item.group);
+          }
+          effect.characteristic.storedEntities.length = 0;
+        }
+        delete this.characteristics[name];
+      }
+      this.powerUpEffects.delete(name);
+    }
+  };
   Entity.prototype.getCollisionBoundsAt = function(x, y, z){
     if(!this.collision) return null;
     return this.characteristics.collision.getBoundsAt(this, x, y, z);

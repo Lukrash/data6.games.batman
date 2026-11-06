@@ -19,6 +19,7 @@
     this.gameOver = false; 
     this.started = false; 
     this._doorBounceContact = null;
+    this._consumedPowerUps = new Set();
 
     // Configuración de las cámaras y los controles delegada en CameraManager
     if(typeof CameraManager === 'undefined') throw new Error('CameraManager no encontrado');
@@ -59,7 +60,7 @@
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
-    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'Alt'){ e.preventDefault(); if(!e.repeat && !self.dying && !self.levelLoading) self._toggleStoredEntity(); return; } if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
+    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'Control'){ e.preventDefault(); if(!e.repeat && !self.dying && !self.levelLoading) self._toggleStoredEntity(); return; } if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
@@ -74,6 +75,7 @@
     if(this.levelLoading) return;
     const previousLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     const previousLives = previousLife ? previousLife.currentLives : null;
+    const previousControlled = this.controlledEntity;
     this.entryPoint = position ? { position: position, direction: direction } : null;
     this.levelTransitioned = true;
     this.levelLoading = true;
@@ -105,6 +107,10 @@
     this.entities = preloaded || definitions.map(function(definition){ return self.entityFactory.create(definition); });
     this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
+    if(options && options.keepLives && previousControlled && previousControlled !== this.controlledEntity && previousControlled.transferPowerUpsTo){
+      previousControlled.transferPowerUpsTo(this.controlledEntity);
+    }
+    this._applyConsumedPowerUps(levelName);
     const newLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     if(options && options.keepLives && newLife && previousLives !== null) newLife.currentLives = previousLives;
     this._placeAtEntryPoint();
@@ -266,6 +272,7 @@
     this.originLevelName = null;
     this.entryPoint = null;
     this._doorBounceContact = null;
+    this._consumedPowerUps = new Set();
   };
   // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
   Game.prototype.resetLevel = function(){
@@ -400,6 +407,43 @@
     }
     return false;
   };
+  Game.prototype._powerUpKey = function(levelName, index){
+    return JSON.stringify([levelName, index]);
+  };
+  Game.prototype._applyConsumedPowerUps = function(levelName){
+    if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
+    for(let index = 0; index < this.entities.length; index += 1){
+      const entity = this.entities[index];
+      if(entity.has('powerUp') && this._consumedPowerUps.has(this._powerUpKey(levelName, index))) entity.stored = true;
+    }
+  };
+  Game.prototype._collectPowerUps = function(){
+    const levelName = this.currentLevelName || (this.level && this.level.name);
+    for(const entity of this.entities){
+      if(entity.stored || !entity.collision || !entity.has('navigation')) continue;
+      const position = entity.getPosition();
+      const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
+      for(let index = 0; index < this.entities.length; index += 1){
+        const item = this.entities[index];
+        if(item === entity || item.stored || !item.collision || !item.has('powerUp')) continue;
+        const itemPosition = item.getPosition();
+        const itemBounds = item.getCollisionBoundsAt(itemPosition.x, itemPosition.y, itemPosition.z);
+        const touches = bounds.some(function(bound){
+          return itemBounds.some(function(itemBound){
+            return CollisionCharacteristic.overlaps2d(bound, itemBound)
+              && bound.minY <= itemBound.maxY + 1e-6 && bound.maxY >= itemBound.minY - 1e-6;
+          });
+        });
+        if(!touches) continue;
+        if(!levelName) throw new Error('No se puede guardar el PowerUp sin nombre de nivel');
+        entity.addPowerUp(item.getCharacteristic('powerUp'));
+        if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
+        this._consumedPowerUps.add(this._powerUpKey(levelName, index));
+        item.stored = true;
+        this.scene.remove(item.group);
+      }
+    }
+  };
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
@@ -413,6 +457,7 @@
       var move = this._getCameraRelativeDirection(navigation.getDirection());
       const facing = move.clone();
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
+      const startX = position.x; const startZ = position.z;
       let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
       const doorContactThisFrame = !!this._respondToDoorEntry(nextX, nextZ, position.y, move, dt);
       if(doorContactThisFrame){
@@ -433,10 +478,12 @@
       GravityCharacteristic.applyCeiling(this, this.controlledEntity, dt, landingX, landingZ);
       const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
       this.controlledEntity.update(move, dt, landingY, facing);
+      this.controlledEntity.advancePowerUps(Math.hypot(position.x - startX, position.z - startZ), this);
     }
     if(this.started && !this.gameOver && !this.dying){
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
+      this._collectPowerUps();
       this._updateEntities(dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
@@ -504,7 +551,11 @@
   Game.prototype._updateNavigatedEntities = function(dt){
     for(const entity of this.entities){
       if(entity === this.controlledEntity || entity.stored || !entity.has('navigation') || !entity.has('movement')) continue;
+      const position = entity.getPosition();
+      const startX = position.x; const startZ = position.z;
       entity.getCharacteristic('navigation').update(this, entity, dt);
+      if(this.levelTransitioned) return;
+      entity.advancePowerUps(Math.hypot(position.x - startX, position.z - startZ), this);
     }
   };
   // Comprueba la colisión de una entidad con el resto de entidades del mapa (delegada en Collision).

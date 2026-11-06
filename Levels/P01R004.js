@@ -126,7 +126,7 @@ const P01R004 = {
     //Lion
     { type: 'Lion', name: 'Lion_X2_Z2', x: -1, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //BatBag
-    { type: 'BatBag', name: 'BatBag_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'BatBag', name: 'BatBag_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'carry', steps: null } }
   ]
 };
 

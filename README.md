@@ -24,7 +24,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
 - Barra espaciadora: saltar.
-- `Alt`: guardar una entidad `Storable` al estar encima de ella, o volver a colocar la entidad guardada debajo del personaje.
+- `Ctrl`: guardar una entidad `Storable` al estar encima de ella, o volver a colocar la entidad guardada debajo del personaje.
 - `W`: acercar la cámara.
 - `S`: alejar la cámara.
 - `A`: girar la cámara 90 grados a la izquierda.
@@ -33,7 +33,20 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
-Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Alt` mientras están apoyadas encima. Al volver a pulsar `Alt`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman tiene `carry` y BatBag tiene `storable`.
+Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman tiene `carry` y BatBag tiene `storable`.
+
+### PowerUp
+
+Una entidad con `powerUp` y `collision` concede una característica al entrar en contacto con una entidad con `navigation`. Se configura en la instancia del nivel:
+
+```js
+{ type: 'BatBag', x: 0, y: 0.5, z: -2,
+  powerUp: { characteristic: 'jump', options: { force: 8 }, steps: 10 } }
+```
+
+`characteristic` admite `jump`, `carry` y `pushable`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original.
+
+El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales. La BatBag de P01R004 concede `carry` indefinidamente; Batman ya posee esa característica, por lo que su configuración no cambia.
 
 Cómo ejecutar
 

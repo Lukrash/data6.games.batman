@@ -85,6 +85,7 @@
     if(PortalCharacteristic.checkEntry(game, entity, bounds)) return false;
     for(const otherEntity of game.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || otherEntity.stored || !otherEntity.collision) continue;
+      if(entity.has('navigation') && otherEntity.has('powerUp')) continue;
       const otherPosition = otherEntity.group.position;
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){

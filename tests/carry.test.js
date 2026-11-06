@@ -47,16 +47,65 @@ function fixture(){
   const carrier = makeEntity(0, 1, 0, 0.8, 2, 0, { carry });
   const item = makeEntity(0, 0, 0, 1, 1, 0, { storable: true });
   const present = new Set([carrier.group, item.group]);
-  const game = {
+  const game = Object.assign(Object.create(context.window.Game.prototype), {
     controlledEntity: carrier,
     entities: [carrier, item],
     scene: { add: function(group){ present.add(group); }, remove: function(group){ present.delete(group); } }
-  };
+  });
   return { carry, carrier, item, present, game };
 }
 const toggle = context.window.Game.prototype._toggleStoredEntity;
 
-test('Alt guarda y vuelve a colocar el objeto bajo el portador en su nueva posición', function(){
+test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', function(){
+  const handlers = {};
+  const menu = { setAction: function(){} };
+  const window = {
+    addEventListener: function(type, handler){ handlers[type] = handler; },
+    devicePixelRatio: 1,
+    innerWidth: 800,
+    innerHeight: 600,
+    MenuManager: { get: function(){ return menu; }, setAction: function(){} }
+  };
+  function Renderer(){ this.shadowMap = {}; }
+  Renderer.prototype.setPixelRatio = function(){};
+  Renderer.prototype.setSize = function(){};
+  Renderer.prototype.setClearColor = function(){};
+  const globals = {
+    window,
+    THREE: { WebGLRenderer: Renderer, Scene: function(){ this.add = function(){}; } },
+    EntityFactory: function(){ this.create = function(){}; },
+    CameraManager: function(){},
+    LightManager: function(){},
+    Debug: function(){ this.initializeLevel = function(){}; },
+    document: { createElement: function(){ return {}; }, body: { appendChild: function(){} }, getElementById: function(){ return null; } },
+    performance: { now: function(){ return 0; } },
+    console: { log: function(){}, error: function(error){ throw error; } }
+  };
+  const sandbox = vm.createContext(globals);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'Game.js'), 'utf8'), sandbox);
+  const game = window.GameInstance;
+  game.started = true;
+  let calls = 0;
+  game._toggleStoredEntity = function(){ calls += 1; };
+  function press(key, repeat){
+    let prevented = false;
+    handlers.keydown({ key, repeat: !!repeat, preventDefault: function(){ prevented = true; } });
+    return prevented;
+  }
+  assert.equal(press('Alt'), false);
+  assert.equal(calls, 0);
+  assert.equal(press('Control'), true);
+  assert.equal(calls, 1);
+  assert.equal(press('Control', true), true);
+  game.dying = true;
+  press('Control');
+  game.dying = false;
+  game.levelLoading = true;
+  press('Control');
+  assert.equal(calls, 1);
+});
+
+test('guardar y colocar el objeto bajo el portador en su nueva posición', function(){
   const { carry, carrier, item, present, game } = fixture();
   assert.equal(toggle.call(game), true);
   assert.equal(item.stored, true);
