@@ -59,7 +59,7 @@
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
     // Procesa las teclas de depuración, movimiento, salto y cámara.
-    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
+    window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'Alt'){ e.preventDefault(); if(!e.repeat && !self.dying && !self.levelLoading) self._toggleStoredEntity(); return; } if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self.controlledEntity.perform('jump'); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
     window.addEventListener('resize', function(){ self.onResize(); });
     this._last = performance.now();
@@ -90,7 +90,12 @@
     const self = this;
     if(!this._preloadedLevels) this._preloadedLevels = new Map();
     if(previousName && this.entities && this.entities.length){
-      for(const entity of this.entities) entity.reset();
+      for(const entity of this.entities){
+        entity.reset();
+        entity.stored = false;
+        const carry = entity.getCharacteristic('carry');
+        if(carry) carry.storedEntities.length = 0;
+      }
       this._preloadedLevels.set(previousName, this.entities);
     }
     this.originLevelName = previousName;
@@ -104,7 +109,7 @@
     if(options && options.keepLives && newLife && previousLives !== null) newLife.currentLives = previousLives;
     this._placeAtEntryPoint();
     for(const entity of this.entities){
-      this.scene.add(entity.group);
+      if(!entity.stored) this.scene.add(entity.group);
     }
     this.debugger.initializeLevel();
     this._setNavigationEnabled(this.started && !this.gameOver);
@@ -373,6 +378,28 @@
     }
     return null;
   };
+  Game.prototype._toggleStoredEntity = function(){
+    const carrier = this.controlledEntity;
+    if(!carrier || !carrier.has('carry') || !carrier.collision) return false;
+    const position = carrier.getPosition();
+    const carrierBounds = carrier.getCollisionBoundsAt(position.x, position.y, position.z);
+    const carry = carrier.getCharacteristic('carry');
+    if(carry.storedEntities.length) return carry.release(this, carrier);
+    const supportTolerance = 0.05;
+    for(const entity of this.entities){
+      if(entity === carrier || entity.stored || !entity.has('storable') || !entity.collision) continue;
+      const itemPosition = entity.getPosition();
+      const itemBounds = entity.getCollisionBoundsAt(itemPosition.x, itemPosition.y, itemPosition.z);
+      const isOnTop = carrierBounds.some(function(carrierBound){
+        return itemBounds.some(function(itemBound){
+          return CollisionCharacteristic.overlaps2d(carrierBound, itemBound)
+            && Math.abs(carrierBound.minY - itemBound.maxY) <= supportTolerance;
+        });
+      });
+      if(isOnTop && carry.store(this, entity)) return true;
+    }
+    return false;
+  };
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
@@ -431,9 +458,12 @@
   // Actualiza el movimiento de persecución y el contacto con los enemigos.
   Game.prototype._updateEntities = function(dt){
     if(!this.controlledEntity) return;
+    const STOMP_HIT_DELAY = 0;
+    const STOMP_TOLERANCE = 0.15;
+    let touchedStompEnemy = false;
     const targetPosition = this.controlledEntity.getPosition();
     for(const entity of this.entities){
-      if(entity === this.controlledEntity || entity.alive === false) continue;
+      if(entity === this.controlledEntity || entity.alive === false || entity.stored) continue;
       if(!entity.has('chase') && entity.definition.type !== 'enemy') continue;
       if(entity.has('chase')){
         entity.getCharacteristic('chase').update(this, entity, dt);
@@ -441,12 +471,23 @@
       const margin = 0.05;
       const targetBounds = this.controlledEntity.collision
         ? this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z).map(function(b){
-            return { minX:b.minX - margin, maxX:b.maxX + margin, minY:b.minY, maxY:b.maxY, minZ:b.minZ - margin, maxZ:b.maxZ + margin };
+            return { minX:b.minX - margin, maxX:b.maxX + margin, minY:b.minY - margin, maxY:b.maxY, minZ:b.minZ - margin, maxZ:b.maxZ + margin };
           })
         : null;
       const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      if(targetBounds && entityBounds && CollisionCharacteristic.overlapsAny(targetBounds, entityBounds)){ entity.alive = false; this.onControlledEntityHit(); }
+      if(targetBounds && entityBounds && CollisionCharacteristic.overlapsAny(targetBounds, entityBounds)){
+        // Si el player cae encima del enemigo, la vida se pierde tras un breve retardo en vez de al instante.
+        const stomping = targetBounds.some(function(t){ return entityBounds.some(function(e){ return t.minY + margin >= e.maxY - STOMP_TOLERANCE; }); });
+        if(stomping){
+          touchedStompEnemy = true;
+          this._stompTimer = (this._stompTimer || 0) + dt;
+          if(this._stompTimer < STOMP_HIT_DELAY) continue;
+        }
+        this._stompTimer = 0;
+        entity.alive = false; this.onControlledEntityHit();
+      }
     }
+    if(!touchedStompEnemy) this._stompTimer = 0;
   };
   Game.prototype._setNavigationEnabled = function(enabled){
     for(const entity of this.entities){
@@ -456,13 +497,13 @@
   };
   Game.prototype._updateAnimations = function(dt){
     for(const entity of this.entities){
-      if(entity.has('animation')) entity.getCharacteristic('animation').update(dt);
+      if(!entity.stored && entity.has('animation')) entity.getCharacteristic('animation').update(dt);
     }
   };
   // Mueve las entidades controladas por Navigation y aplica sus colisiones.
   Game.prototype._updateNavigatedEntities = function(dt){
     for(const entity of this.entities){
-      if(entity === this.controlledEntity || !entity.has('navigation') || !entity.has('movement')) continue;
+      if(entity === this.controlledEntity || entity.stored || !entity.has('navigation') || !entity.has('movement')) continue;
       entity.getCharacteristic('navigation').update(this, entity, dt);
     }
   };
@@ -473,7 +514,7 @@
   };
   Game.prototype._getEntityColliders = function(excludedEntity){
     return this.entities.filter(function(entity){
-      return entity !== excludedEntity && entity.collision;
+      return entity !== excludedEntity && !entity.stored && entity.collision;
     }).flatMap(function(entity){
       const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
       return bounds.map(function(bound){ return { minX:bound.minX, maxX:bound.maxX, minY:bound.minY, maxY:bound.maxY, minZ:bound.minZ, maxZ:bound.maxZ, topY:bound.maxY }; });

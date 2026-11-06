@@ -6,24 +6,27 @@
   };
   const ORDER_4 = ['north', 'east', 'south', 'west'];
   const ORDER_8 = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
-  // Opciones: { direction: 'north', directions: 4 | 8, facingY: grados }. facingY (rotación del nivel) tiene prioridad sobre direction.
+  // Opciones: { direction: 'north', directions: 2 | 4 | 8, facingY: grados }. facingY (rotación del nivel) tiene prioridad sobre direction.
+  // Con directions 2 solo se alterna entre la dirección inicial y su opuesta.
   function ChaseCharacteristic(options){
     options = options || {};
-    this.directions = Number(options.directions) === 8 ? 8 : 4;
-    this.available = this.directions === 8 ? ORDER_8 : ORDER_4;
+    const count = Number(options.directions);
+    this.directions = count === 8 ? 8 : count === 2 ? 2 : 4;
+    const searchable = this.directions === 8 ? ORDER_8 : ORDER_4;
     let initial = String(options.direction || 'north').toLowerCase();
     if(options.facingY !== undefined){
       // Con rotación Y = a, el modelo mira hacia (sin a, cos a) en XZ.
       const a = THREE.MathUtils.degToRad(options.facingY);
       const fx = Math.sin(a), fz = Math.cos(a);
       let best = -Infinity;
-      for(const name of this.available){
+      for(const name of searchable){
         const v = DIRECTIONS[name];
         const dot = (v[0] * fx + v[1] * fz) / Math.hypot(v[0], v[1]);
         if(dot > best){ best = dot; initial = name; }
       }
     }
-    if(!this.available.includes(initial)) throw new Error('Direccion invalida para chase (' + this.directions + '): ' + options.direction);
+    if(!searchable.includes(initial)) throw new Error('Direccion invalida para chase (' + this.directions + '): ' + options.direction);
+    this.available = this.directions === 2 ? [initial, ORDER_4[(ORDER_4.indexOf(initial) + 2) % 4]] : searchable;
     this.initialDirection = initial;
     this.current = initial;
   }

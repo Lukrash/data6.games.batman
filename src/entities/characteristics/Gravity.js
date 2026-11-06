@@ -20,7 +20,7 @@
     if(!nextBounds || !oldBounds) return null;
     let landingY = null;
     for(const other of game.entities){
-      if(other === entity || !other.collision) continue;
+      if(other === entity || other.stored || !other.collision) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
@@ -58,7 +58,7 @@
     const epsilon = 1e-6;
     let limitY = null;
     for(const other of game.entities){
-      if(other === entity || !other.collision) continue;
+      if(other === entity || other.stored || !other.collision) continue;
       const otherPosition = other.group.position;
       const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       for(let index = 0; index < nextBounds.length; index += 1){

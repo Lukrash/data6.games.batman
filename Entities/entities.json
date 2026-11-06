@@ -3,11 +3,12 @@
     "type" : "player",
     "characteristics": {
       "navigation": true,
+      "carry": true,
       "life": { "lives": 3 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
       "gravity": { "acceleration": 15 },
       "collision": [
-        { "boundingBox": { "width": 0.9, "height": 1.90, "depth": 0.9 } }
+        { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
       "jump": { "force": 6.5 },
       "animation": {
@@ -78,6 +79,29 @@
       },
       "collision": [
         { "boundingBox": { "width": 1, "height": 1.3, "depth": 1 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "Lion":{
+    "type" : "enemy",
+    "characteristics": {
+      "movement": { "speed": 1 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 0.8 },
+        "jump": { "clip": "Walk", "speed": 1 },
+        "fall": { "clip": "Walk", "speed": 1 },
+        "fade": 0.2
+      },
+      "chase": { "direction": "north", "directions": 2 },
+      "view3d": { 
+        "path": "./Models/Lion/Lion.gltf", 
+        "texture" : "./Models/Lion/LionTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 2, "depth": 1 } }
       ]
     },
     "visual": {  "shape": "model" }
@@ -293,6 +317,21 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.2, "height": 4, "depth": 0.2  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBag": {
+    "type" : "furniture",
+    "characteristics": {
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/BatBag/BatBag.gltf", 
+        "texture" : "./Models/BatBag/BatBagTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
       ]
     },
     "visual": { "shape": "model" }

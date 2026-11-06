@@ -8,7 +8,7 @@
       "alt": "Batman",
       "width": "160px",
       "mobile": { "width": "100px" },
-      "position": {       "x": "8%", "y": "30%", "anchorX": 50, "anchorY": 100 }
+      "position": { "x": "8%", "y": "86%", "anchorX": 50, "anchorY": 100 }
     },
     {
       "id": "hud-lives",

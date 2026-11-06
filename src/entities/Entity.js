@@ -11,13 +11,16 @@
     view3d: View3dCharacteristic,
     navigation: NavigationCharacteristic,
     portal: PortalCharacteristic,
-    life: LifeCharacteristic
+    life: LifeCharacteristic,
+    carry: CarryCharacteristic,
+    storable: StorableCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
     this.instance = instance || {};
     this.type = this.instance.type || 'Entity';
     this.characteristics = {};
+    this.stored = false;
     this.group = new THREE.Group();
     this.velocityY = 0;
     this.isGrounded = true;

@@ -24,6 +24,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
 - Barra espaciadora: saltar.
+- `Alt`: guardar una entidad `Storable` al estar encima de ella, o volver a colocar la entidad guardada debajo del personaje.
 - `W`: acercar la cámara.
 - `S`: alejar la cámara.
 - `A`: girar la cámara 90 grados a la izquierda.
@@ -31,6 +32,8 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - `P`: alternar entre vista isométrica y vista con perspectiva.
 - `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
+
+Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Alt` mientras están apoyadas encima. Al volver a pulsar `Alt`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman tiene `carry` y BatBag tiene `storable`.
 
 Cómo ejecutar
 
@@ -267,7 +270,7 @@ ejemplo:
     }
 ```
 - `chase`: la entidad avanza en línea recta en una dirección hasta colisionar y entonces elige al azar otra dirección libre. Necesita `movement`.
-  - `directions`: `4` (norte, sur, este, oeste; por defecto) u `8` (añade noreste, noroeste, sureste y suroeste).
+  - `directions`: `4` (norte, sur, este, oeste; por defecto), `8` (añade noreste, noroeste, sureste y suroeste) o `2` (solo la dirección inicial y su opuesta: con `north` alterna entre norte y sur, con `east` entre este y oeste).
   - `direction`: dirección inicial (`north`, `south`, `east`, `west`, y con 8 también `northeast`, `northwest`, `southeast`, `southwest`). Por defecto `north`.
   - Si la instancia del nivel define `rotation.y`, la dirección inicial se toma de la orientación de la entidad (la más cercana entre las disponibles) y `direction` se ignora.
 
@@ -369,4 +372,3 @@ Para añadir una entidad disponible, añade una nueva clave al JSON con sus `cha
 
 
       
-

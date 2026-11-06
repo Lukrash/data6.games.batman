@@ -28,6 +28,8 @@
     button.appendChild(image);
     const position = definition.position || {};
     for(const side of ['left', 'right', 'top', 'bottom']) if(position[side] !== undefined) button.style[side] = position[side];
+    if(position.x !== undefined) button.style.left = position.x;
+    if(position.y !== undefined) button.style.top = position.y;
     if(position.anchorX !== undefined || position.anchorY !== undefined){
       const format = function(value){ return typeof value === 'string' ? '-' + value : (-(value || 0)) + '%'; };
       button.style.transform = `translate(${format(position.anchorX)}, ${format(position.anchorY)})`;

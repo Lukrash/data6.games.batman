@@ -30,7 +30,7 @@
       const color = self._getEntityColor(entityIndex, game.entities.length);
       return bounds.map(function(bound, index){
         const helper = self._createBoundsHelper(bound, color);
-        helper.visible = self.enabled;
+        helper.visible = self.enabled && !entity.stored;
         game.scene.add(helper);
         return { entity:entity, helper:helper, index:index };
       });
@@ -131,7 +131,7 @@
       this.overlay.hidden = this.mode === 0;
       this.overlay.textContent = '';
     }
-    for(const entry of this.bounds) entry.helper.visible = this.enabled;
+    for(const entry of this.bounds) entry.helper.visible = this.enabled && !entry.entity.stored;
     for(const helper of this.doorHelpers) helper.visible = this.enabled;
     for(const entity of game.entities) if(entity.has('portal')) entity.group.visible = this.enabled;
     this.axes.visible = this.enabled;
@@ -145,6 +145,8 @@
     if(this.mode === 0 || !this.overlay) return;
     if(this.enabled){
       for(const entry of this.bounds){
+        entry.helper.visible = !entry.entity.stored;
+        if(entry.entity.stored) continue;
         const position = entry.entity.group.position;
         const bounds = entry.entity.getCollisionBoundsAt(position.x, position.y, position.z);
         if(bounds[entry.index]) this._updateBoundsHelper(entry.helper, bounds[entry.index]);

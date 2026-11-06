@@ -1,41 +1,36 @@
 // Gestiona la navegación de una entidad mediante las teclas de dirección.
+// El estado de las teclas es compartido para que se mantenga al cambiar de nivel y crear nuevas entidades.
 (function(){
+  const shared = { enabled: false, keys: { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false }, keyOrder: [] };
+  window.addEventListener('keydown', function(event){
+    if(!shared.enabled || !Object.prototype.hasOwnProperty.call(shared.keys, event.key)) return;
+    if(!shared.keys[event.key]) shared.keyOrder.push(event.key);
+    shared.keys[event.key] = true;
+  });
+  window.addEventListener('keyup', function(event){
+    if(!Object.prototype.hasOwnProperty.call(shared.keys, event.key)) return;
+    shared.keys[event.key] = false;
+    shared.keyOrder = shared.keyOrder.filter(function(key){ return key !== event.key; });
+  });
   function NavigationCharacteristic(){
     this.enabled = false;
-    this.keys = { ArrowUp:false, ArrowDown:false, ArrowLeft:false, ArrowRight:false };
-    this.keyOrder = [];
-    this.onKeyDown = this.onKeyDown.bind(this);
-    this.onKeyUp = this.onKeyUp.bind(this);
-    window.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('keyup', this.onKeyUp);
   }
   // Activa o desactiva la respuesta a las teclas de dirección.
   NavigationCharacteristic.prototype.setEnabled = function(enabled){
     this.enabled = enabled;
+    shared.enabled = enabled;
     if(!enabled) this.clear();
-  };
-  // Registra una tecla de dirección pulsada.
-  NavigationCharacteristic.prototype.onKeyDown = function(event){
-    if(!this.enabled || !Object.prototype.hasOwnProperty.call(this.keys, event.key)) return;
-    if(!this.keys[event.key]) this.keyOrder.push(event.key);
-    this.keys[event.key] = true;
-  };
-  // Libera una tecla de dirección cuando deja de pulsarse.
-  NavigationCharacteristic.prototype.onKeyUp = function(event){
-    if(!Object.prototype.hasOwnProperty.call(this.keys, event.key)) return;
-    this.keys[event.key] = false;
-    this.keyOrder = this.keyOrder.filter(function(key){ return key !== event.key; });
   };
   // Borra todas las teclas retenidas, por ejemplo al abrir un menú.
   NavigationCharacteristic.prototype.clear = function(){
-    for(const key of Object.keys(this.keys)) this.keys[key] = false;
-    this.keyOrder = [];
+    for(const key of Object.keys(shared.keys)) shared.keys[key] = false;
+    shared.keyOrder = [];
   };
   // Devuelve el vector de movimiento solicitado por las teclas actuales.
   NavigationCharacteristic.prototype.getDirection = function(){
     const direction = new THREE.Vector3();
     if(!this.enabled) return direction;
-    const key = this.keyOrder[this.keyOrder.length - 1];
+    const key = shared.keyOrder[shared.keyOrder.length - 1];
     if(key === 'ArrowUp') direction.z = -1;
     if(key === 'ArrowDown') direction.z = 1;
     if(key === 'ArrowLeft') direction.x = -1;
