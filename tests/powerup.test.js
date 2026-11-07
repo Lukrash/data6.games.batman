@@ -18,7 +18,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Carry', 'Storable', 'PowerUp']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Carry', 'Storable', 'PowerUp']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -65,6 +65,66 @@ test('colisionar concede la habilidad configurada y consume el PowerUp', functio
   assert.equal(carrier.powerUpEffects.size, 1);
 });
 
+test('planning permite corregir el rumbo en el aire y, sin ella, conserva el rumbo de despegue', function(){
+  const direction = new THREE.Vector3(-1, 0, 0);
+  const locked = player(0);
+  locked.update(new THREE.Vector3(1, 0, 0), 1, null);
+  locked.setPosition(0, 0, 0);
+  locked.isGrounded = false;
+  const lockedMove = locked.resolveMovementDirection(direction);
+  locked.update(lockedMove, 1, null, direction);
+  assert.equal(locked.getPosition().x, 1);
+  assert.equal(locked.getPosition().z, 0);
+
+  const glider = player(0, { planning: true });
+  glider.isGrounded = false;
+  glider.getCharacteristic('movement').getAirDirection().set(1, 0, 0);
+  const steeredMove = glider.resolveMovementDirection(direction);
+  glider.update(steeredMove, 1, null, direction);
+  assert.equal(glider.getPosition().x, -1);
+  assert.equal(glider.getPosition().z, 0);
+});
+
+test('planning se puede conceder como PowerUp', function(){
+  const carrier = player(0);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null }));
+  assert.equal(carrier.has('planning'), true);
+});
+
+test('planning solo se activa cuando su valor de configuración es true', function(){
+  const disabled = player(0, { planning: false });
+  disabled.isGrounded = false;
+  disabled.getCharacteristic('movement').getAirDirection().set(1, 0, 0);
+  assert.equal(disabled.has('planning'), false);
+  assert.equal(disabled.resolveMovementDirection(new THREE.Vector3(-1, 0, 0)).x, 1);
+
+  const enabled = player(0, { planning: true });
+  assert.equal(enabled.has('planning'), true);
+});
+
+test('planning permite dirigir la subida y la caída, y jump sin planning bloquea la caída', function(){
+  const jumper = player(0, { jump: { force: 6 }, gravity: { acceleration: 18 }, planning: true });
+  jumper.update(new THREE.Vector3(1, 0, 0), 0.1, 0);
+  jumper.perform('jump');
+  assert.equal(jumper.getCharacteristic('jump').getPhase(jumper), 'ascending');
+  const ascendingDirection = jumper.resolveMovementDirection(new THREE.Vector3(-1, 0, 0));
+  assert.equal(ascendingDirection.x, -1);
+  jumper.update(ascendingDirection, 0.1, null);
+  assert.equal(jumper.getPosition().x, 0);
+
+  jumper.velocityY = 0;
+  const fallingDirection = jumper.resolveMovementDirection(new THREE.Vector3(-1, 0, 0));
+  assert.equal(fallingDirection.x, -1);
+  jumper.update(fallingDirection, 0.1, null);
+  assert.equal(jumper.getPosition().x, -0.1);
+
+  const noPlanning = player(0, { jump: { force: 6 }, gravity: { acceleration: 18 } });
+  noPlanning.update(new THREE.Vector3(1, 0, 0), 0.1, 0);
+  noPlanning.perform('jump');
+  noPlanning.velocityY = 0;
+  assert.equal(noPlanning.resolveMovementDirection(new THREE.Vector3(-1, 0, 0)).lengthSq(), 0);
+});
+
 test('una habilidad original no se modifica ni se elimina al caducar', function(){
   const carrier = player(0, { jump: { force: 6.5 } });
   const original = carrier.getCharacteristic('jump');
@@ -75,6 +135,19 @@ test('una habilidad original no se modifica ni se elimina al caducar', function(
   assert.equal(carrier.getCharacteristic('jump'), original);
   assert.equal(original.force, 6.5);
   assert.equal(item.stored, true);
+});
+
+test('un PowerUp de jump que caduca en el aire conserva el control del salto hasta aterrizar', function(){
+  const carrier = player(0);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'jump', steps: 1 }));
+  carrier.perform('jump');
+  const game = gameFor([carrier]);
+  carrier.advancePowerUps(1, game);
+  assert.equal(carrier.has('jump'), true);
+
+  carrier.isGrounded = true;
+  carrier.advancePowerUps(0, game);
+  assert.equal(carrier.has('jump'), false);
 });
 
 test('la BatBag de P01R004 concede carry indefinido sin reemplazar el carry original de Batman', function(){

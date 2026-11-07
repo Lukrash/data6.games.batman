@@ -45,7 +45,7 @@
   };
   // Mueve una entidad navegable no controlada por el bucle principal, aplicando colisiones y gravedad.
   NavigationCharacteristic.prototype.update = function(game, entity, dt){
-    const move = this.getDirection();
+    let move = entity.resolveMovementDirection(this.getDirection());
     const facing = move.clone();
     const position = entity.getPosition();
     const speed = entity.characteristics.movement.speed;

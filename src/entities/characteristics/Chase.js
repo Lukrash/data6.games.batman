@@ -31,6 +31,10 @@
     this.current = initial;
   }
   ChaseCharacteristic.prototype.reset = function(){ this.current = this.initialDirection; };
+  ChaseCharacteristic.getOptions = function(options, instance){
+    if(!instance.rotation || instance.rotation.y === undefined) return options;
+    return Object.assign({}, options, { facingY: Number(instance.rotation.y) || 0 });
+  };
   ChaseCharacteristic.prototype.getDirection = function(){
     const v = DIRECTIONS[this.current];
     return new THREE.Vector3(v[0], 0, v[1]).normalize();
@@ -55,8 +59,9 @@
       const next = nextOf(dir);
       return !entity.collision || !game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
     };
-    let direction = this.getDirection();
-    if(!isFree(direction) && this.changeDirection(isFree)) direction = this.getDirection();
+    let direction = entity.resolveMovementDirection(this.getDirection());
+    const canChangeDirection = PlanningCharacteristic.canChangeDirection(entity);
+    if(!isFree(direction) && canChangeDirection && this.changeDirection(isFree)) direction = this.getDirection();
     const next = nextOf(direction);
     const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
     return blocked ? new THREE.Vector3() : direction;

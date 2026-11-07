@@ -454,7 +454,7 @@
     this._updateSmoke(dt);
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
-      var move = this._getCameraRelativeDirection(navigation.getDirection());
+      var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
       const facing = move.clone();
       const position = this.controlledEntity.getPosition(); const speed = this.controlledEntity.characteristics.movement.speed;
       const startX = position.x; const startZ = position.z;

@@ -49,5 +49,13 @@
     if(carrier.has('jump')) carrier.perform('jump');
     return true;
   };
+  CarryCharacteristic.prototype.onExpire = function(game){
+    for(const entity of this.storedEntities){
+      entity.stored = false;
+      entity.reset();
+      game.scene.add(entity.group);
+    }
+    this.storedEntities.length = 0;
+  };
   window.CarryCharacteristic = CarryCharacteristic;
 })();

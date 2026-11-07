@@ -44,7 +44,7 @@ Una entidad con `powerUp` y `collision` concede una característica al entrar en
   powerUp: { characteristic: 'jump', options: { force: 8 }, steps: 10 } }
 ```
 
-`characteristic` admite `jump`, `carry` y `pushable`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original.
+`characteristic` admite `jump`, `carry`, `pushable` y `planning`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original.
 
 El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales. La BatBag de P01R004 concede `carry` indefinidamente; Batman ya posee esa característica, por lo que su configuración no cambia.
 
@@ -251,12 +251,17 @@ ejemplo:
         "acceleration": 18  --> velocidad con la que cae
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`. Sin `planning`, el rumbo horizontal al despegar se mantiene durante la subida y el movimiento horizontal se detiene al comenzar a caer. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 
         "force": 5.6 
     }
+```
+- `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos mantienen el rumbo del despegue durante la subida y descienden verticalmente; los demás vuelos conservan en el aire la dirección del despegue. No tiene parámetros.
+ejemplo:
+```json
+    "planning": true
 ```
 - `life`: asigna vidas a la entidad. `lives` indica el número inicial y máximo de vidas. También se acepta `maxLives` como nombre alternativo.
 ejemplo:

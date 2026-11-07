@@ -14,7 +14,8 @@
     life: LifeCharacteristic,
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
-    powerUp: PowerUpCharacteristic
+    powerUp: PowerUpCharacteristic,
+    planning: PlanningCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
@@ -28,7 +29,9 @@
     this.isGrounded = true;
     this._addCharacteristics();
     this.collision = this.has('collision') && this.characteristics.collision.isEnabled();
-    if(this.has('powerUp') && !this.collision) throw new Error('PowerUp requiere una colision configurada');
+    for(const characteristic of Object.values(this.characteristics)){
+      if(characteristic.validateEntity) characteristic.validateEntity(this);
+    }
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
     if(this.has('portal')) this.group.visible = false;
@@ -43,10 +46,9 @@
     for(const name of Object.keys(definitions)){
       const Characteristic = characteristicTypes[name];
       if(!Characteristic) throw new Error('Caracteristica no definida: ' + name);
+      if(Characteristic.isEnabled && !Characteristic.isEnabled(definitions[name])) continue;
       let options = definitions[name] === true ? {} : definitions[name];
-      if(name === 'portal' && this.instance.portal) options = Object.assign({}, options, this.instance.portal);
-      if(name === 'powerUp') options = Object.assign({}, options, this.instance.powerUp);
-      if(name === 'chase' && this.instance.rotation && this.instance.rotation.y !== undefined) options = Object.assign({}, options, { facingY: Number(this.instance.rotation.y) || 0 });
+      if(Characteristic.getOptions) options = Characteristic.getOptions(options, this.instance);
       this.characteristics[name] = new Characteristic(options || {});
     }
   };
@@ -93,11 +95,7 @@
   Entity.prototype.getPosition = function(){ return this.group.position; };
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
   Entity.prototype.addPowerUp = function(powerUp){
-    const name = powerUp.characteristic;
-    if(this.has(name) || this.powerUpEffects.has(name)) return;
-    const characteristic = new characteristicTypes[name](powerUp.options);
-    this.characteristics[name] = characteristic;
-    this.powerUpEffects.set(name, { characteristic: characteristic, remaining: powerUp.steps });
+    PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes);
   };
   Entity.prototype.transferPowerUpsTo = function(target){
     for(const [name, effect] of this.powerUpEffects){
@@ -109,41 +107,36 @@
     this.powerUpEffects.clear();
   };
   Entity.prototype.advancePowerUps = function(distance, game){
-    if(distance <= 0) return;
-    for(const [name, effect] of this.powerUpEffects){
-      if(effect.remaining === null) continue;
-      effect.remaining -= distance;
-      if(effect.remaining > 1e-9) continue;
-      if(this.characteristics[name] === effect.characteristic){
-        if(name === 'carry'){
-          for(const item of effect.characteristic.storedEntities){
-            item.stored = false;
-            item.reset();
-            game.scene.add(item.group);
-          }
-          effect.characteristic.storedEntities.length = 0;
-        }
-        delete this.characteristics[name];
-      }
-      this.powerUpEffects.delete(name);
-    }
+    PowerUpCharacteristic.advance(this, distance, game);
   };
   Entity.prototype.getCollisionBoundsAt = function(x, y, z){
     if(!this.collision) return null;
     return this.characteristics.collision.getBoundsAt(this, x, y, z);
   };
-  Entity.prototype.reset = function(){ this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0); this.velocityY = 0; this.isGrounded = true; this.alive = true; if(this.has('chase')) this.getCharacteristic('chase').reset(); };
+  Entity.prototype.reset = function(){
+    this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
+    this.velocityY = 0;
+    this.isGrounded = true;
+    for(const characteristic of Object.values(this.characteristics)){
+      if(characteristic.resetState) characteristic.resetState();
+    }
+    this.alive = true;
+    if(this.has('chase')) this.getCharacteristic('chase').reset();
+  };
   Entity.prototype.resetLife = function(){ if(this.has('life')) this.getCharacteristic('life').reset(); };
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
+  Entity.prototype.resolveMovementDirection = function(direction){ return PlanningCharacteristic.resolveMovementDirection(this, direction); };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
   Entity.prototype.perform = function(action, value, dt, facing){
     if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
     if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this);
   };
   Entity.prototype.update = function(move, dt, groundY, facing){
-    this.perform('move', move, dt, facing);
+    const resolvedFacing = PlanningCharacteristic.resolveFacing(this, move, facing);
+    this.perform('move', move, dt, resolvedFacing);
     if(this.has('gravity')) this.characteristics.gravity.update(this, dt, groundY);
-    if(this.has('animation')) this.characteristics.animation.updateState(this, facing && facing.lengthSq() > 0 ? facing : move);
+    if(this.has('jump')) this.characteristics.jump.updateState(this);
+    if(this.has('animation')) this.characteristics.animation.updateState(this, resolvedFacing);
   };
   window.Entity = Entity;
 })();

@@ -1,6 +1,13 @@
 (function(){
-  function MovementCharacteristic(options){ this.speed = options.speed || 3; this.turnSpeed = options.turnSpeed === undefined ? 12 : options.turnSpeed; }
+  function MovementCharacteristic(options){
+    this.speed = options.speed || 3;
+    this.turnSpeed = options.turnSpeed === undefined ? 12 : options.turnSpeed;
+    this.airDirection = new THREE.Vector3();
+  }
+  MovementCharacteristic.prototype.getAirDirection = function(){ return this.airDirection; };
+  MovementCharacteristic.prototype.resetState = function(){ this.airDirection.set(0, 0, 0); };
   MovementCharacteristic.prototype.move = function(entity, direction, dt, facing){
+    if(entity.isGrounded) this.airDirection.copy(direction);
     const turnDirection = facing && facing.lengthSq() > 0 ? facing : direction;
     if(direction.lengthSq() > 0){
       const movement = direction.clone().normalize().multiplyScalar(this.speed * dt);

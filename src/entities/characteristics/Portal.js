@@ -6,6 +6,9 @@
     this.position = options.position || options.spawn || {};
     this.direction = options.direction;
   }
+  PortalCharacteristic.getOptions = function(options, instance){
+    return instance.portal ? Object.assign({}, options, instance.portal) : options;
+  };
   PortalCharacteristic.prototype.getDestination = function(){
     return { level:this.level, position:this.position, direction:this.direction };
   };
