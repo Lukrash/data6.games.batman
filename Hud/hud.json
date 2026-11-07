@@ -64,6 +64,14 @@
       "fontSize": "28px",
       "fontWeight": "bold",
       "position": { "x": "calc(8% + 330px)", "y": "87%", "anchorX": 50, "anchorY": 0 }
+    },
+    {
+      "id": "hud-batbag",
+      "type": "image",
+      "src": "../Assets/Hud/Batbag.jpg",
+      "alt": "BatBag",
+      "width": "50px",
+      "position": { "x": "70%", "y": "90%", "anchorX": 50, "anchorY": 100 }
     }
   ]
 }

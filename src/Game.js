@@ -235,6 +235,7 @@
     hud.setVisible(visible);
     if(!visible) return;
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',

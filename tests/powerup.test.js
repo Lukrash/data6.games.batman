@@ -102,6 +102,11 @@ test('planning solo se activa cuando su valor de configuración es true', functi
   assert.equal(enabled.has('planning'), true);
 });
 
+test('carry false no se considera una característica activa', function(){
+  const carrier = player(0, { carry: false });
+  assert.equal(carrier.has('carry'), false);
+});
+
 test('planning permite dirigir la subida y la caída, y jump sin planning bloquea la caída', function(){
   const jumper = player(0, { jump: { force: 6 }, gravity: { acceleration: 18 }, planning: true });
   jumper.update(new THREE.Vector3(1, 0, 0), 0.1, 0);
@@ -150,20 +155,21 @@ test('un PowerUp de jump que caduca en el aire conserva el control del salto has
   assert.equal(carrier.has('jump'), false);
 });
 
-test('la BatBag de P01R004 concede carry indefinido sin reemplazar el carry original de Batman', function(){
+test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
   load('Levels/P01R004.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
   const factory = new context.EntityFactory(definitions);
   const instances = context.window.P01R004.entities;
   const carrier = factory.create(instances.find(function(instance){ return instance.type === 'Batman'; }));
   const item = factory.create(instances.find(function(instance){ return instance.type === 'BatBag'; }));
-  const original = carrier.getCharacteristic('carry');
+  assert.equal(carrier.has('carry'), false);
   carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
   const game = gameFor([carrier, item], 'P01R004');
   game._collectPowerUps();
   assert.equal(item.getCharacteristic('powerUp').characteristic, 'carry');
   assert.equal(item.getCharacteristic('powerUp').steps, null);
-  assert.equal(carrier.getCharacteristic('carry'), original);
+  assert.equal(carrier.has('carry'), true);
+  assert.equal(carrier.powerUpEffects.get('carry').remaining, null);
   assert.equal(item.stored, true);
 });
 

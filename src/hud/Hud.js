@@ -56,6 +56,10 @@ export class Hud {
       if(text !== item.last){ item.element.textContent = text; item.last = text; }
     }
   }
+  setImageState(id, active) {
+    const item = this.elements.find(function(entry){ return entry.element.id === id; });
+    if(item) item.element.classList.toggle('active', !!active);
+  }
   setVisible(visible) {
     if(!this.element || visible === this.visible) return;
     this.visible = visible;
