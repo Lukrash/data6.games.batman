@@ -1,56 +1,92 @@
 (function(){
+  function resolveValue(value, instance){
+    if(typeof value !== 'string' || value.indexOf('instance.') !== 0) return Number(value) || 0;
+    return Number(instance[value.slice(9)]) || 0;
+  }
+  function rotatedBounds(matrix, x, y, z, centerX, centerY, centerZ, width, height, depth){
+    const halfWidth = width / 2;
+    const halfHeight = height / 2;
+    const halfDepth = depth / 2;
+    const transformedX = matrix.m00 * centerX + matrix.m01 * centerY + matrix.m02 * centerZ;
+    const transformedY = matrix.m10 * centerX + matrix.m11 * centerY + matrix.m12 * centerZ;
+    const transformedZ = matrix.m20 * centerX + matrix.m21 * centerY + matrix.m22 * centerZ;
+    const extentX = Math.abs(matrix.m00) * halfWidth + Math.abs(matrix.m01) * halfHeight + Math.abs(matrix.m02) * halfDepth;
+    const extentY = Math.abs(matrix.m10) * halfWidth + Math.abs(matrix.m11) * halfHeight + Math.abs(matrix.m12) * halfDepth;
+    const extentZ = Math.abs(matrix.m20) * halfWidth + Math.abs(matrix.m21) * halfHeight + Math.abs(matrix.m22) * halfDepth;
+    return {
+      minX:x + (transformedX - extentX), maxX:x + (transformedX + extentX),
+      minY:y + (transformedY - extentY), maxY:y + (transformedY + extentY),
+      minZ:z + (transformedZ - extentZ), maxZ:z + (transformedZ + extentZ)
+    };
+  }
   function CollisionCharacteristic(options){
     options = options || {};
     this.volumes = Array.isArray(options) ? options : [options];
     this.radius = (this.volumes.find(function(volume){ return volume.radius; }) || {}).radius || 0.6;
+    this.rotationMatrix = null;
+    this.rotationX = null;
+    this.rotationY = null;
+    this.rotationZ = null;
+    this.yawSin = 0;
+    this.yawCos = 1;
   }
   CollisionCharacteristic.prototype.isEnabled = function(){ return this.volumes.some(function(volume){ return !!(volume.boundingBox || volume.box || volume.cylinder || volume.radius); }); };
   CollisionCharacteristic.prototype.getBoundsAt = function(entity, x, y, z){
     const bounds = [];
     const rotation = entity.instance.rotation || {};
-    const euler = new THREE.Euler(
-      THREE.MathUtils.degToRad(Number(rotation.x) || 0),
-      THREE.MathUtils.degToRad(Number(rotation.y) || 0),
-      THREE.MathUtils.degToRad(Number(rotation.z) || 0)
-    );
-    const yawEuler = new THREE.Euler(0, euler.y, 0);
-    const resolve = function(value){
-      if(typeof value !== 'string' || value.indexOf('instance.') !== 0) return Number(value) || 0;
-      return Number(entity.instance[value.slice(9)]) || 0;
-    };
-    const rotatedBounds = function(center, width, height, depth){
-      const half = { x:width / 2, y:height / 2, z:depth / 2 };
-      const minimum = new THREE.Vector3(Infinity, Infinity, Infinity);
-      const maximum = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-      for(const xSign of [-1, 1]) for(const ySign of [-1, 1]) for(const zSign of [-1, 1]){
-        const corner = new THREE.Vector3(center.x + xSign * half.x, center.y + ySign * half.y, center.z + zSign * half.z).applyEuler(euler);
-        minimum.min(corner);
-        maximum.max(corner);
-      }
-      return { minX:x + minimum.x, maxX:x + maximum.x, minY:y + minimum.y, maxY:y + maximum.y, minZ:z + minimum.z, maxZ:z + maximum.z };
-    };
+    const rotationX = Number(rotation.x) || 0;
+    const rotationY = Number(rotation.y) || 0;
+    const rotationZ = Number(rotation.z) || 0;
+    if(rotationX !== this.rotationX || rotationY !== this.rotationY || rotationZ !== this.rotationZ){
+      const halfX = THREE.MathUtils.degToRad(rotationX) / 2;
+      const halfY = THREE.MathUtils.degToRad(rotationY) / 2;
+      const halfZ = THREE.MathUtils.degToRad(rotationZ) / 2;
+      const sinX = Math.sin(halfX); const cosX = Math.cos(halfX);
+      const sinY = Math.sin(halfY); const cosY = Math.cos(halfY);
+      const sinZ = Math.sin(halfZ); const cosZ = Math.cos(halfZ);
+      const qx = sinX * cosY * cosZ + cosX * sinY * sinZ;
+      const qy = cosX * sinY * cosZ - sinX * cosY * sinZ;
+      const qz = cosX * cosY * sinZ + sinX * sinY * cosZ;
+      const qw = cosX * cosY * cosZ - sinX * sinY * sinZ;
+      this.rotationMatrix = {
+        m00: 1 - 2 * (qy * qy + qz * qz),
+        m01: 2 * (qx * qy - qz * qw),
+        m02: 2 * (qx * qz + qy * qw),
+        m10: 2 * (qx * qy + qz * qw),
+        m11: 1 - 2 * (qx * qx + qz * qz),
+        m12: 2 * (qy * qz - qx * qw),
+        m20: 2 * (qx * qz - qy * qw),
+        m21: 2 * (qy * qz + qx * qw),
+        m22: 1 - 2 * (qx * qx + qy * qy)
+      };
+      this.rotationX = rotationX;
+      this.rotationY = rotationY;
+      this.rotationZ = rotationZ;
+      this.yawSin = Math.sin(THREE.MathUtils.degToRad(rotationY));
+      this.yawCos = Math.cos(THREE.MathUtils.degToRad(rotationY));
+    }
+    const matrix = this.rotationMatrix;
     for(const volume of this.volumes){
       const box = volume.boundingBox || volume.box;
       const offset = (box && box.offset) || volume.offset || {};
       if(box){
-        const width = resolve(box.width);
-        const height = resolve(box.height);
-        const depth = resolve(box.depth);
-        bounds.push(rotatedBounds(new THREE.Vector3(offset.x || 0, (offset.y || 0) + height / 2, offset.z || 0), width, height, depth));
+        const width = resolveValue(box.width, entity.instance);
+        const height = resolveValue(box.height, entity.instance);
+        const depth = resolveValue(box.depth, entity.instance);
+        bounds.push(rotatedBounds(matrix, x, y, z, offset.x || 0, (offset.y || 0) + height / 2, offset.z || 0, width, height, depth));
       } else if(volume.cylinder){
         // El cilindro es vertical y solo le afecta el giro en Y (sobre su desplazamiento).
         const cylinder = volume.cylinder;
-        const radius = resolve(cylinder.radius);
-        const height = resolve(cylinder.height);
+        const radius = resolveValue(cylinder.radius, entity.instance);
+        const height = resolveValue(cylinder.height, entity.instance);
         const cylinderOffset = cylinder.offset || {};
-        const center = new THREE.Vector3(cylinderOffset.x || 0, 0, cylinderOffset.z || 0).applyEuler(yawEuler);
-        const centerX = x + center.x;
-        const centerZ = z + center.z;
+        const centerX = x + this.yawCos * (cylinderOffset.x || 0) + this.yawSin * (cylinderOffset.z || 0);
+        const centerZ = z - this.yawSin * (cylinderOffset.x || 0) + this.yawCos * (cylinderOffset.z || 0);
         const minY = y + (cylinderOffset.y || 0);
         bounds.push({ shape:'cylinder', radius:radius, centerX:centerX, centerZ:centerZ, minX:centerX - radius, maxX:centerX + radius, minY:minY, maxY:minY + height, minZ:centerZ - radius, maxZ:centerZ + radius });
       } else if(volume.radius){
-        const radius = resolve(volume.radius);
-        bounds.push(rotatedBounds(new THREE.Vector3(offset.x || 0, (offset.y || 0) + radius, offset.z || 0), radius * 2, radius * 2, radius * 2));
+        const radius = resolveValue(volume.radius, entity.instance);
+        bounds.push(rotatedBounds(matrix, x, y, z, offset.x || 0, (offset.y || 0) + radius, offset.z || 0, radius * 2, radius * 2, radius * 2));
       }
     }
     return bounds;

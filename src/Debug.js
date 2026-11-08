@@ -42,7 +42,11 @@
     this.axisLabels[2].position.set(0, 0, this.axisSize);
   };
   Debug.prototype.clearLevel = function(){
-    for(const entry of this.bounds) this.game.scene.remove(entry.helper);
+    for(const entry of this.bounds){
+      this.game.scene.remove(entry.helper);
+      entry.helper.geometry.dispose();
+      entry.helper.material.dispose();
+    }
     this.bounds = [];
     for(const helper of this.doorHelpers){
       this.game.scene.remove(helper);
@@ -140,6 +144,18 @@
     this.frameCount = 0;
     this.lastUpdate = performance.now();
   };
+  Debug.prototype._countLevelPolys = function(){
+    let triangles = 0;
+    for(const entity of this.game.entities){
+      entity.group.traverse(function(object){
+        if(!object.isMesh || object.userData.isOutline) return;
+        const geometry = object.geometry;
+        const vertices = geometry.index || geometry.attributes.position;
+        if(vertices) triangles += Math.floor(vertices.count / 3) * (object.isInstancedMesh ? object.count : 1);
+      });
+    }
+    return triangles;
+  };
   Debug.prototype.update = function(time){
     const game = this.game;
     if(this.mode === 0 || !this.overlay) return;
@@ -154,9 +170,10 @@
     }
     this.frameCount += 1;
     const elapsed = time - this.lastUpdate;
-    if(elapsed < 500) return;
+    if(elapsed < 250) return;
     const levelName = game.level && game.level.name ? game.level.name : 'Unknown';
-    let text = 'FPS: ' + Math.round(this.frameCount * 1000 / elapsed) + ' [' + levelName + ']';
+    let text = 'FPS: ' + Math.round(this.frameCount * 1000 / elapsed) + ' [' + levelName + ']'
+      + '\nPolys: ' + this._countLevelPolys();
     if(this.enabled){
       const position = game.navigationEntity && game.navigationEntity.getPosition();
       const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';

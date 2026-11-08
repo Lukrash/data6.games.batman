@@ -12,6 +12,7 @@
     navigation: NavigationCharacteristic,
     portal: PortalCharacteristic,
     life: LifeCharacteristic,
+    damage: DamageCharacteristic,
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,

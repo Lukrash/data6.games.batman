@@ -12,7 +12,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - Zoom de cámara con `W` y `S`.
 - Giro de cámara de 90 grados con `A` y `D`.
 - Pantalla inicial configurable con botón para comenzar el juego.
-- Al tocar al jugador, cualquier entidad de tipo `enemy` resta una vida.
+- Al tocar al jugador, las entidades con la característica `damage` restan una vida.
 - Al perder una vida, el jugador reaparece en la puerta (portal) por la que entró al nivel; si aún no ha cambiado de nivel, en su posición inicial. Las vidas se conservan al cambiar de nivel.
 - Cuando las vidas llegan a cero, aparece la pantalla de Game Over con el botón `Volver a jugar`, que reinicia la partida desde el primer nivel.
 - Los modelos giran hacia la dirección en la que avanzan; la velocidad de giro es configurable.
@@ -33,6 +33,8 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
+Al pulsar `Z`, el panel muestra FPS y `Polys`: el total de triángulos de las geometrías de las entidades del nivel cargado, incluidas las ocultas o almacenadas. No incluye contornos ni pasadas de sombras; se actualiza cada 250 ms.
+
 Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman tiene `carry` y BatBag tiene `storable`.
 
 ### PowerUp
@@ -47,6 +49,10 @@ Una entidad con `powerUp` y `collision` concede una característica al entrar en
 `characteristic` admite `jump`, `carry`, `pushable` y `planning`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original.
 
 El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales. La BatBag de P01R004 concede `carry` indefinidamente; Batman ya posee esa característica, por lo que su configuración no cambia.
+
+### Damage
+
+Una entidad con `"damage": true` causa daño al jugador al tocarlo y le resta una vida. La característica se configura en la definición de la entidad, dentro de `characteristics`.
 
 Cómo ejecutar
 

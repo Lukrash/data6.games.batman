@@ -55,6 +55,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
     outline.castShadow = false;
     outline.receiveShadow = false;
     outline.frustumCulled = false;
+    outline.userData.isOutline = true;
     return outline;
   };
   // Copia de la geometría con normales promediadas por posición, para que el casco inflado no se abra en las aristas.

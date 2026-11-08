@@ -41,6 +41,7 @@
   "Cyclop":{
     "type" : "enemy",
     "characteristics": {
+      "damage": true,
       "movement": { "speed": 1.2 },
       "chase": { "direction": "north", "directions": 8 },
       "animation": {
@@ -64,6 +65,7 @@
   "Pacman":{
     "type" : "enemy",
     "characteristics": {
+      "damage": true,
       "movement": { "speed": 1.2 },
       "animation": {
         "idle": { "clip": "Walk", "speed": 2 },
@@ -87,6 +89,7 @@
   "Lion":{
     "type" : "enemy",
     "characteristics": {
+      "damage": false,
       "movement": { "speed": 1 },
       "animation": {
         "idle": { "clip": "Walk", "speed": 1 },
@@ -334,6 +337,21 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "DeadCake": {
+    "type" : "furniture",
+    "characteristics": {
+      "damage": true,
+      "view3d": { 
+        "path": "./Models/DeadCake/DeadCake.gltf", 
+        "texture" : "./Models/DeadCake/DeadCakeTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }

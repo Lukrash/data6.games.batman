@@ -50,6 +50,7 @@ function fixture(){
   const game = Object.assign(Object.create(context.window.Game.prototype), {
     controlledEntity: carrier,
     entities: [carrier, item],
+    staticGeometryBatch: { clear: function(){}, build: function(){} },
     scene: { add: function(group){ present.add(group); }, remove: function(group){ present.delete(group); } }
   });
   return { carry, carrier, item, present, game };
@@ -76,6 +77,7 @@ test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', fu
     EntityFactory: function(){ this.create = function(){}; },
     CameraManager: function(){},
     LightManager: function(){},
+    StaticGeometryBatch: function(){ this.clear = function(){}; this.build = function(){}; },
     Debug: function(){ this.initializeLevel = function(){}; },
     document: { createElement: function(){ return {}; }, body: { appendChild: function(){} }, getElementById: function(){ return null; } },
     performance: { now: function(){ return 0; } },

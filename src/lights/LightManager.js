@@ -14,11 +14,16 @@
   // Reconstruye las luces de la escena según la configuración del nivel activo.
   LightManager.prototype.applyLevelConfig = function(level){
     for(const entry of this.lights){
-      this.scene.remove(entry.controller.light);
-      if(entry.controller.debugCube) this.scene.remove(entry.controller.debugCube);
-      if(entry.controller.debugSphere) this.scene.remove(entry.controller.debugSphere);
-      if(entry.controller.debugPyramid) this.scene.remove(entry.controller.debugPyramid);
-      if(entry.controller.target) this.scene.remove(entry.controller.target);
+      const controller = entry.controller;
+      this.scene.remove(controller.light);
+      controller.light.dispose();
+      for(const helper of [controller.debugCube, controller.debugSphere, controller.debugPyramid]){
+        if(!helper) continue;
+        this.scene.remove(helper);
+        helper.geometry.dispose();
+        helper.material.dispose();
+      }
+      if(controller.target) this.scene.remove(controller.target);
     }
     this.lights = this._getLevelLightConfigs(level).map(function(config){
       const ControllerClass = window.LightControllers && window.LightControllers[config.type];
@@ -45,4 +50,3 @@
   };
   window.LightManager = LightManager;
 })();
-

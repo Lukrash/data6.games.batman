@@ -18,13 +18,14 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Carry', 'Storable', 'PowerUp']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Carry', 'Storable', 'PowerUp']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
 context.View3dCharacteristic.prototype.load = function(){ return Promise.resolve(); };
 load('src/entities/Entity.js');
 load('src/entities/EntityFactory.js');
+load('src/StaticGeometryBatch.js');
 load('src/Game.js');
 
 function entity(characteristics, instance){
@@ -48,9 +49,27 @@ function gameFor(entities, name){
     scene: new THREE.Scene(),
     _consumedPowerUps: new Set()
   });
+  game.staticGeometryBatch = new context.StaticGeometryBatch(game.scene);
   entities.forEach(function(e){ game.scene.add(e.group); });
   return game;
 }
+
+test('al descartar un modelo se libera una sola vez el esqueleto compartido con su contorno', function(){
+  const root = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  const skeleton = new THREE.Skeleton([new THREE.Bone()]);
+  skeleton.computeBoneTexture();
+  let disposed = 0;
+  skeleton.boneTexture.addEventListener('dispose', function(){ disposed += 1; });
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  const outline = new THREE.SkinnedMesh(geometry.clone(), new THREE.MeshBasicMaterial());
+  mesh.bind(skeleton);
+  outline.bind(skeleton);
+  root.add(mesh, outline);
+  context.Game._disposeObject(root);
+  assert.equal(disposed, 1);
+  assert.equal(skeleton.boneTexture, null);
+});
 
 test('colisionar concede la habilidad configurada y consume el PowerUp', function(){
   const carrier = player(0);

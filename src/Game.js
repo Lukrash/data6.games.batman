@@ -15,6 +15,7 @@
     this.renderer.shadowMap.enabled = true;
 
     this.scene = new THREE.Scene(); 
+    this.staticGeometryBatch = new StaticGeometryBatch(this.scene);
     this.level = window.Level1 || { entities: [] }; 
     this.gameOver = false; 
     this.started = false; 
@@ -81,6 +82,7 @@
     this.levelLoading = true;
     this._doorBounceContact = null;
     if(this.loadingOverlay) this.loadingOverlay.hidden = false;
+    this.staticGeometryBatch.clear();
     for(const entity of this.entities) this.scene.remove(entity.group);
     this.debugger.clearLevel();
     const previousName = this.currentLevelName || (this.level && this.level.name);
@@ -122,6 +124,7 @@
     this.updateOverlay();
     const entitiesReady = this.entities.map(function(entity){ return entity.ready; });
     Promise.all(entitiesReady).then(function(){
+      self.staticGeometryBatch.build(self.entities);
       self.levelLoading = false;
       self.levelTransitioned = false;
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
@@ -165,7 +168,9 @@
     });
   };
   Game._disposeObject = function(root){
+    const skeletons = new Set();
     root.traverse(function(object){
+      if(object.isSkinnedMesh && object.skeleton) skeletons.add(object.skeleton);
       if(object.geometry) object.geometry.dispose();
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       for(const material of materials){
@@ -174,6 +179,7 @@
         material.dispose();
       }
     });
+    for(const skeleton of skeletons) skeleton.dispose();
   };
   // Coloca la entidad navegable en la puerta por la que entró al nivel actual, si la hay.
   Game.prototype._placeAtEntryPoint = function(){
@@ -255,6 +261,7 @@
   };
   // Descarga todas las entidades del nivel activo y de los niveles precargados, liberando su memoria.
   Game.prototype._unloadAllLevels = function(){
+    this.staticGeometryBatch.clear();
     for(const entity of this.entities){
       this.scene.remove(entity.group);
       this._disposeEntity(entity);
@@ -506,36 +513,11 @@
   // Actualiza el movimiento de persecución y el contacto con los enemigos.
   Game.prototype._updateEntities = function(dt){
     if(!this.controlledEntity) return;
-    const STOMP_HIT_DELAY = 0;
-    const STOMP_TOLERANCE = 0.15;
-    let touchedStompEnemy = false;
-    const targetPosition = this.controlledEntity.getPosition();
     for(const entity of this.entities){
       if(entity === this.controlledEntity || entity.alive === false || entity.stored) continue;
-      if(!entity.has('chase') && entity.definition.type !== 'enemy') continue;
-      if(entity.has('chase')){
-        entity.getCharacteristic('chase').update(this, entity, dt);
-      }
-      const margin = 0.05;
-      const targetBounds = this.controlledEntity.collision
-        ? this.controlledEntity.getCollisionBoundsAt(targetPosition.x, targetPosition.y, targetPosition.z).map(function(b){
-            return { minX:b.minX - margin, maxX:b.maxX + margin, minY:b.minY - margin, maxY:b.maxY, minZ:b.minZ - margin, maxZ:b.maxZ + margin };
-          })
-        : null;
-      const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      if(targetBounds && entityBounds && CollisionCharacteristic.overlapsAny(targetBounds, entityBounds)){
-        // Si el player cae encima del enemigo, la vida se pierde tras un breve retardo en vez de al instante.
-        const stomping = targetBounds.some(function(t){ return entityBounds.some(function(e){ return t.minY + margin >= e.maxY - STOMP_TOLERANCE; }); });
-        if(stomping){
-          touchedStompEnemy = true;
-          this._stompTimer = (this._stompTimer || 0) + dt;
-          if(this._stompTimer < STOMP_HIT_DELAY) continue;
-        }
-        this._stompTimer = 0;
-        entity.alive = false; this.onControlledEntityHit();
-      }
+      if(entity.has('chase')) entity.getCharacteristic('chase').update(this, entity, dt);
+      if(entity.has('damage')) entity.getCharacteristic('damage').update(this, entity);
     }
-    if(!touchedStompEnemy) this._stompTimer = 0;
   };
   Game.prototype._setNavigationEnabled = function(enabled){
     for(const entity of this.entities){
