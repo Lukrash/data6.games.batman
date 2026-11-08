@@ -5,14 +5,7 @@ const P01R001 = {
     { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.4 },
-    //{ type: 'spot', 
-    //  position: { x: 0, y: 4, z: 1 }, 
-    //  target: { x: 0, y: 0, z: 0 }, 
-    //  color: { r: 255, g: 255, b: 255 },
-    //  angle: 100 ,
-    //  penumbra: 0.4,
-    //},
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
     { type: 'spot', 
       position: { x: -3.95, y: 5, z: 0.5 }, 
       target: { x: -3.95, y: 0, z: 0.5 }, 

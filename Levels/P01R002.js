@@ -5,13 +5,13 @@ const P01R002 = {
     { type: 'perspective', distance: 8, target: { x: 0, y: 1, z: 0 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
     { type: 'point', position: { x: -2.5, y: 3, z: -4 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: -2.5, y: 3, z: -0.5 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: -2.5, y: 3, z: 3 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0, y: 1, z: 0 },
+    { type: 'Batman', name: 'Batman', x: 0, y: 5, z: 0 },
     { type: 'Portal', name: 'Portal_Norte_X0.5_Z-5.25', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R003', position: { x: 0.5, y: 0.5, z: 3.25 }, direction: { x: 0, z: -1 } } },
     { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R001', position: { x: -0.45, y: 0.5, z: -0.50 }, direction: { x: 0, z: 1 } } },
     //Suelo

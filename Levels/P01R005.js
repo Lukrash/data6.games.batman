@@ -5,10 +5,13 @@ const P01R005 = {
     { type: 'perspective', distance: 11, target: { x: 0, y: 1, z: 0 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
+    { type: 'point', position: { x: -2, y: 3, z: -3 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -2, y: 3, z: 4 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -2, y: 3, z: 0 }, color: { r: 255, g: 255, b: 255 } }, //
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },
+    { type: 'Batman', name: 'Batman', x: 0.5, y: 4, z: 0.5 },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-3', x: 0, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-2', x: 0, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-1', x: 0, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -49,22 +52,22 @@ const P01R005 = {
     { type: 'Portal', name: 'Portal_Norte_X0.5_Z-4.25', x: 0.5, y: 0.5, z: -4.25, width: 1, depth: 0.25, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R004', position: { x: 0.5, y: 0.5, z: 4.64 }, direction: { x: 0, z: -1 } } },
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z4.75', x: 0.5, y: 0.5, z: 4.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Portal', name: 'Portal_Sur_X0.5_Z5.25', x: 0.5, y: 0.5, z: 5.25, width: 1, depth: 0.25, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R006', position: { x: 0.5, y: 0.5, z: -2.64 }, direction: { x: 0, z: 1 } } },
-    { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z-3', x: -1.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Oeste_X-1.5_Z-3', x: -1.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z-2', x: -1.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z-1', x: -1.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z0', x: -1.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z1', x: -1.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Oeste_X-1.5_Z0', x: -1.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Oeste_X-1.5_Z1', x: -1.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z2', x: -1.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z3', x: -1.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z4', x: -1.5, y: 0.5, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z-3', x: 2.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Oeste_X-1.5_Z4', x: -1.5, y: 0.5, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Este_X2.5_Z-3', x: 2.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z-2', x: 2.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z-1', x: 2.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z0', x: 2.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z1', x: 2.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Este_X2.5_Z0', x: 2.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Este_X2.5_Z1', x: 2.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z2', x: 2.5, y: 0.5, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z3', x: 2.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z4', x: 2.5, y: 0.5, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWallWindow', name: 'CaveWall_Este_X2.5_Z4', x: 2.5, y: 0.5, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Norte_X-1_Z-3.5', x: -1, y: 0.5, z: -3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Norte_X2_Z-3.5', x: 2, y: 0.5, z: -3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Sur_X-1_Z4.5', x: -1, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
@@ -73,7 +76,10 @@ const P01R005 = {
     { type: 'Lion', name: 'Lion_X2_Z2', x: -1, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Lion', name: 'Lion_X2_Z2', x: 1, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     //DeadCake
-    { type: 'DeadCake', name: 'DeadCake_X1_Z2', x: 2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadCake', name: 'DeadCake_X2_Z1', x: 2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadCake', name: 'DeadCake_X2_Z2', x: 2, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadCake', name: 'DeadCake_X-1_Z1', x: -1, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadCake', name: 'DeadCake_X-1_Z2', x: -1, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } }
   ]
 };
 

@@ -13,6 +13,7 @@
     portal: PortalCharacteristic,
     life: LifeCharacteristic,
     damage: DamageCharacteristic,
+    hurt: HurtCharacteristic,
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,

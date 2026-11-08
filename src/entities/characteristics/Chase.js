@@ -57,13 +57,13 @@
     const nextOf = function(dir){ return { x: position.x + dir.x * speed * dt, z: position.z + dir.z * speed * dt }; };
     const isFree = function(dir){
       const next = nextOf(dir);
-      return !entity.collision || !game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
+      return !entity.collision || !game._entityCollides(next.x, next.z, entity, undefined, false);
     };
     let direction = entity.resolveMovementDirection(this.getDirection());
     const canChangeDirection = PlanningCharacteristic.canChangeDirection(entity);
     if(!isFree(direction) && canChangeDirection && this.changeDirection(isFree)) direction = this.getDirection();
     const next = nextOf(direction);
-    const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, game.controlledEntity, false);
+    const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, undefined, false);
     return blocked ? new THREE.Vector3() : direction;
   };
   // Mueve la entidad un frame siguiendo getMove y aplicando la gravedad.

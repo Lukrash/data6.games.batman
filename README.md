@@ -1,5 +1,218 @@
 # Batman - Isométrico
+## Llamadas del bucle principal
 
+Se muestran las llamadas principales del código del juego, incluidas las condicionales y los callbacks de transición. Las funciones compartidas se desarrollan una sola vez cuando aparecen en el árbol; no se desglosan las funciones de JavaScript, del navegador ni de Three.js.
+
+- `Game.js` — `Game._tick`
+  - `Debug.js` — `Debug.update`
+    - `Entity.js` — `Entity.getCollisionBoundsAt`
+      - `Collision.js` — `CollisionCharacteristic.getBoundsAt`
+        - `Collision.js` — `resolveValue`
+        - `Collision.js` — `rotatedBounds`
+    - `Debug.js` — `Debug._updateBoundsHelper`
+      - `Debug.js` — `Debug._toThreeBox`
+    - `Debug.js` — `Debug._countLevelPolys`
+    - `Entity.js` — `Entity.getPosition`
+    - `LightManager.js` — `LightManager.getDebugText`
+      - `DirectionalLightController.js` — `DirectionalLightController.getDebugText`
+      - `PointLightController.js` — `PointLightController.getDebugText`
+      - `SpotLightController.js` — `SpotLightController.getDebugText`
+    - `CameraManager.js` — `CameraManager.getDebugDistance`
+  - `Game.js` — `Game._updateHud`
+    - `Hud.js` — `Hud.setVisible`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Entity.js` — `Entity.has`
+    - `Hud.js` — `Hud.setImageState`
+    - `Hud.js` — `Hud.update`
+  - `Game.js` — `Game._continueAfterLevelTransition`
+    - `Game.js` — `Game._scheduleTick`
+      - `Game.js` — `Game._tick`
+  - `Game.js` — `Game._updateAnimations`
+    - `Entity.js` — `Entity.has`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Animation.js` — `AnimationCharacteristic.update`
+  - `Game.js` — `Game._updateSmoke`
+    - `SmokeEffect.js` — `SmokeEffect.update`
+    - `SmokeEffect.js` — `SmokeEffect.dispose`
+    - `Game.js` — `Game._finishLifeLoss`
+      - `Life.js` — `LifeCharacteristic.isAlive`
+      - `Game.js` — `Game._unloadAllLevels`
+        - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
+        - `Game.js` — `Game._disposeEntity`
+          - `Animation.js` — `AnimationCharacteristic.dispose`
+          - `Game.js` — `Game._disposeObject`
+        - `Debug.js` — `Debug.clearLevel`
+      - `Game.js` — `Game._setNavigationEnabled`
+        - `Entity.js` — `Entity.getCharacteristic`
+        - `Navigation.js` — `NavigationCharacteristic.setEnabled`
+          - `Navigation.js` — `NavigationCharacteristic.clear`
+      - `Menu.js` — `Menu.hide`
+      - `Game.js` — `Game.updateOverlay`
+      - `Menu.js` — `Menu.show`
+      - `Game.js` — `Game.resetLevel`
+        - `Entity.js` — `Entity.reset`
+          - `Entity.js` — `Entity.setPosition`
+          - `Movement.js` — `MovementCharacteristic.resetState`
+          - `Jump.js` — `JumpCharacteristic.resetState`
+          - `Hurt.js` — `HurtCharacteristic.resetState`
+          - `Chase.js` — `ChaseCharacteristic.reset`
+        - `Game.js` — `Game._placeAtEntryPoint`
+        - `CameraManager.js` — `CameraManager.reset`
+        - `Game.js` — `Game.updateOverlay`
+  - `Entity.js` — `Entity.getCharacteristic`
+  - `Navigation.js` — `NavigationCharacteristic.getDirection`
+  - `Game.js` — `Game._getCameraRelativeDirection`
+  - `Entity.js` — `Entity.resolveMovementDirection`
+    - `Planning.js` — `PlanningCharacteristic.resolveMovementDirection`
+      - `Entity.js` — `Entity.getCharacteristic`
+      - `Jump.js` — `JumpCharacteristic.getPhase`
+      - `Entity.js` — `Entity.has`
+      - `Movement.js` — `MovementCharacteristic.getAirDirection`
+  - `Entity.js` — `Entity.getPosition`
+  - `Game.js` — `Game._respondToDoorEntry`
+    - `Entity.js` — `Entity.getCollisionBoundsAt`
+    - `Collision.js` — `CollisionCharacteristic.overlapsAny`
+      - `Collision.js` — `CollisionCharacteristic.overlaps2d`
+      - `Collision.js` — `CollisionCharacteristic.overlapsY`
+  - `Game.js` — `Game._entityCollides`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Collision.js` — `CollisionCharacteristic.collidesAt`
+      - `Collision.js` — `CollisionCharacteristic.getBoundsAt`
+      - `Portal.js` — `PortalCharacteristic.checkEntry`
+        - `Entity.js` — `Entity.has`
+        - `Entity.js` — `Entity.getCharacteristic`
+        - `Portal.js` — `PortalCharacteristic.getDestination`
+        - `Entity.js` — `Entity.getCollisionBoundsAt`
+        - `Collision.js` — `CollisionCharacteristic.overlapsAny`
+        - `Game.js` — `Game.loadLevel`
+          - `Entity.js` — `Entity.getCharacteristic`
+          - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
+          - `Debug.js` — `Debug.clearLevel`
+          - `CameraManager.js` — `CameraManager.applyLevelDistances`
+          - `LightManager.js` — `LightManager.applyLevelConfig`
+          - `Game.js` — `Game.onResize`
+            - `CameraManager.js` — `CameraManager.onResize`
+          - `Entity.js` — `Entity.reset`
+          - `EntityFactory.js` — `EntityFactory.create`
+          - `Entity.js` — `Entity.has`
+          - `Entity.js` — `Entity.transferPowerUpsTo`
+          - `Game.js` — `Game._applyConsumedPowerUps`
+            - `Entity.js` — `Entity.has`
+            - `Game.js` — `Game._powerUpKey`
+          - `Game.js` — `Game._placeAtEntryPoint`
+          - `Debug.js` — `Debug.initializeLevel`
+          - `Game.js` — `Game._setNavigationEnabled`
+          - `Game.js` — `Game.updateOverlay`
+          - `StaticGeometryBatch.js` — `StaticGeometryBatch.build`
+          - `Game.js` — `Game._preloadLinkedLevels`
+            - `Entity.js` — `Entity.has`
+            - `Entity.js` — `Entity.getCharacteristic`
+            - `Portal.js` — `PortalCharacteristic.getDestination`
+            - `EntityFactory.js` — `EntityFactory.create`
+            - `Game.js` — `Game._disposeEntity`
+      - `Entity.js` — `Entity.has`
+      - `Entity.js` — `Entity.getCollisionBoundsAt`
+      - `Collision.js` — `CollisionCharacteristic.overlapsAny`
+      - `Pushable.js` — `PushableCharacteristic.allowsPass`
+        - `Pushable.js` — `PushableCharacteristic.push`
+          - `Game.js` — `Game._entityCollides`
+          - `Entity.js` — `Entity.getCharacteristic`
+          - `Movement.js` — `MovementCharacteristic.turn`
+            - `Entity.js` — `Entity.has`
+  - `Game.js` — `Game._continueAfterLevelTransition`
+  - `Gravity.js` — `GravityCharacteristic.applyCeiling`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Entity.js` — `Entity.getCollisionBoundsAt`
+    - `Entity.js` — `Entity.has`
+    - `Collision.js` — `CollisionCharacteristic.overlaps2d`
+  - `Gravity.js` — `GravityCharacteristic.getGroundY`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Gravity.js` — `GravityCharacteristic.getLandingHeight`
+      - `Entity.js` — `Entity.has`
+      - `Entity.js` — `Entity.getCollisionBoundsAt`
+      - `Collision.js` — `CollisionCharacteristic.overlaps2d`
+  - `Entity.js` — `Entity.update`
+    - `Planning.js` — `PlanningCharacteristic.resolveFacing`
+      - `Entity.js` — `Entity.has`
+    - `Entity.js` — `Entity.perform`
+      - `Entity.js` — `Entity.can`
+        - `Entity.js` — `Entity.has`
+      - `Movement.js` — `MovementCharacteristic.move`
+        - `Movement.js` — `MovementCharacteristic.turn`
+      - `Jump.js` — `JumpCharacteristic.jump`
+        - `Entity.js` — `Entity.getCharacteristic`
+        - `Movement.js` — `MovementCharacteristic.getAirDirection`
+    - `Entity.js` — `Entity.has`
+    - `Gravity.js` — `GravityCharacteristic.update`
+    - `Jump.js` — `JumpCharacteristic.updateState`
+      - `Jump.js` — `JumpCharacteristic.resetState`
+      - `Jump.js` — `JumpCharacteristic.getPhase`
+    - `Animation.js` — `AnimationCharacteristic.updateState`
+      - `Animation.js` — `AnimationCharacteristic.setState`
+  - `Entity.js` — `Entity.advancePowerUps`
+    - `PowerUp.js` — `PowerUpCharacteristic.advance`
+      - `Jump.js` — `JumpCharacteristic.canExpire`
+        - `Jump.js` — `JumpCharacteristic.getPhase`
+      - `Carry.js` — `CarryCharacteristic.onExpire`
+        - `Entity.js` — `Entity.reset`
+  - `Game.js` — `Game._updateNavigatedEntities`
+    - `Entity.js` — `Entity.has`
+    - `Entity.js` — `Entity.getPosition`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Navigation.js` — `NavigationCharacteristic.update`
+      - `Navigation.js` — `NavigationCharacteristic.getDirection`
+      - `Entity.js` — `Entity.resolveMovementDirection`
+      - `Entity.js` — `Entity.getPosition`
+      - `Game.js` — `Game._entityCollides`
+      - `Gravity.js` — `GravityCharacteristic.getGroundY`
+      - `Entity.js` — `Entity.update`
+    - `Entity.js` — `Entity.advancePowerUps`
+  - `Game.js` — `Game._collectPowerUps`
+    - `Entity.js` — `Entity.has`
+    - `Entity.js` — `Entity.getPosition`
+    - `Entity.js` — `Entity.getCollisionBoundsAt`
+    - `Collision.js` — `CollisionCharacteristic.overlaps2d`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Entity.js` — `Entity.addPowerUp`
+      - `PowerUp.js` — `PowerUpCharacteristic.addTo`
+        - `Entity.js` — `Entity.has`
+    - `Game.js` — `Game._powerUpKey`
+  - `Game.js` — `Game._updateEntities`
+    - `Entity.js` — `Entity.has`
+    - `Entity.js` — `Entity.getCharacteristic`
+    - `Chase.js` — `ChaseCharacteristic.update`
+      - `Chase.js` — `ChaseCharacteristic.getMove`
+        - `Chase.js` — `ChaseCharacteristic.getDirection`
+        - `Entity.js` — `Entity.resolveMovementDirection`
+        - `Planning.js` — `PlanningCharacteristic.canChangeDirection`
+        - `Chase.js` — `isFree`
+          - `Chase.js` — `nextOf`
+          - `Game.js` — `Game._entityCollides`
+        - `Chase.js` — `ChaseCharacteristic.changeDirection`
+          - `Chase.js` — `isFree`
+        - `Chase.js` — `nextOf`
+        - `Game.js` — `Game._entityCollides`
+      - `Gravity.js` — `GravityCharacteristic.getGroundY`
+      - `Entity.js` — `Entity.update`
+    - `Damage.js` — `DamageCharacteristic.update`
+      - `Entity.js` — `Entity.getPosition`
+      - `Entity.js` — `Entity.getCollisionBoundsAt`
+      - `Damage.js` — `overlaps`
+        - `Entity.js` — `Entity.getPosition`
+        - `Entity.js` — `Entity.getCollisionBoundsAt`
+        - `Damage.js` — `expandBounds`
+        - `Collision.js` — `CollisionCharacteristic.overlapsAny`
+      - `Damage.js` — `registerContact`
+      - `Entity.js` — `Entity.has`
+      - `Entity.js` — `Entity.getCharacteristic`
+      - `Hurt.js` — `HurtCharacteristic.takeDamage`
+      - `Game.js` — `Game.onControlledEntityHit`
+        - `Entity.js` — `Entity.getCharacteristic`
+        - `Life.js` — `LifeCharacteristic.lose`
+  - `Game.js` — `Game._hasNavigationEntityFallen`
+    - `Entity.js` — `Entity.getPosition`
+  - `Game.js` — `Game.onControlledEntityHit`
+  - `Game.js` — `Game._scheduleTick`
 Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 ## Estado del desarrollo
@@ -52,7 +265,23 @@ El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incl
 
 ### Damage
 
-Una entidad con `"damage": true` causa daño al jugador al tocarlo y le resta una vida. La característica se configura en la definición de la entidad, dentro de `characteristics`.
+Una entidad con `"damage": true` causa daño al jugador al tocarlo y le resta una vida. Al tocar una entidad con `hurt`, le resta una unidad de aguante. Para configurar cuánto aguante quita por contacto, indica `stamina` en `damage`:
+
+```json
+"damage": { "stamina": 2 }
+```
+
+`"damage": true` conserva el daño predeterminado de una unidad de aguante. El daño no altera el movimiento ni el estado de la entidad; cada contacto solo se aplica una vez hasta que las entidades se separan. La característica se configura en la definición de la entidad, dentro de `characteristics`.
+
+### Hurt
+
+Una entidad con `hurt` puede recibir daño de entidades con `damage`. Configura su aguante con `stamina`; cada contacto resta la cantidad especificada por `damage.stamina` (o 1 por defecto). Al llegar a cero, una entidad normal queda inactiva; si es el jugador, pierde una vida y recupera su aguante al reiniciar el nivel:
+
+```json
+"hurt": { "stamina": 3 }
+```
+
+Si no se indica `stamina` (o se configura `hurt: true`), el aguante inicial es 1.
 
 Cómo ejecutar
 
@@ -79,7 +308,7 @@ python -m http.server 8000
 - `Entities/entities.json`: catálogo de entidades disponibles y sus características.
 - `src/entities/Entity.js`: entidad genérica que interpreta las características y acciones.
 - `src/entities/EntityFactory.js`: crea entidades a partir del catálogo JSON.
-- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js` y `View3d.js`).
+- `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js`, `Hurt.js` y `View3d.js`).
 - `src/Game.js`: escena, límites y cajas de colisión de las entidades.
 - `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
 - `Levels/Level1.js`: definición de la pantalla inicial, sus modelos y las posiciones de inicio.

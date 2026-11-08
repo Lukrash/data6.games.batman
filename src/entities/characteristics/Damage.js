@@ -1,20 +1,58 @@
-// Hace que una entidad reste una vida al jugador al tocarlo.
+// Hace que una entidad cause daño al tocar al jugador o una entidad con hurt.
 (function(){
   const MARGIN = 0.05;
-  function DamageCharacteristic(){}
-  DamageCharacteristic.isEnabled = function(value){ return value === true; };
-  // Comprueba el contacto con la entidad controlada y le aplica el daño.
-  DamageCharacteristic.prototype.update = function(game, entity){
-    const player = game.controlledEntity;
-    if(!player || !player.collision) return;
-    const position = player.getPosition();
-    const playerBounds = player.getCollisionBoundsAt(position.x, position.y, position.z).map(function(b){
+  function DamageCharacteristic(options){
+    options = options || {};
+    const stamina = Number(options.stamina);
+    this.staminaDamage = Number.isFinite(stamina) && stamina > 0 ? stamina : 1;
+    this.contacts = new Set();
+  }
+  DamageCharacteristic.isEnabled = function(value){ return value === true || (!!value && typeof value === 'object'); };
+  function expandBounds(bounds){
+    return bounds.map(function(b){
       return { minX:b.minX - MARGIN, maxX:b.maxX + MARGIN, minY:b.minY - MARGIN, maxY:b.maxY, minZ:b.minZ - MARGIN, maxZ:b.maxZ + MARGIN };
     });
-    const entityBounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-    if(!entityBounds || !CollisionCharacteristic.overlapsAny(playerBounds, entityBounds)) return;
-    entity.alive = false;
-    game.onControlledEntityHit();
+  }
+  function overlaps(bounds, target){
+    if(!target || target.alive === false || target.stored || !target.collision) return false;
+    const position = target.getPosition();
+    const targetBounds = target.getCollisionBoundsAt(position.x, position.y, position.z);
+    return !!targetBounds && CollisionCharacteristic.overlapsAny(expandBounds(targetBounds), bounds);
+  }
+  function registerContact(characteristic, target){
+    characteristic.contacts.add(target);
+  }
+  // Comprueba el contacto con el jugador o una entidad con hurt y le aplica daño.
+  DamageCharacteristic.prototype.update = function(game, entity){
+    const entityPosition = entity.getPosition();
+    const entityBounds = entity.getCollisionBoundsAt(entityPosition.x, entityPosition.y, entityPosition.z);
+    if(!entityBounds) return;
+    for(const target of this.contacts){
+      if(!overlaps(entityBounds, target)) this.contacts.delete(target);
+    }
+    const player = game.controlledEntity;
+    if(player && player.collision){
+      if(overlaps(entityBounds, player)){
+        if(!this.contacts.has(player)){
+          registerContact(this, player);
+          if(player.has('hurt')){
+            const stamina = player.getCharacteristic('hurt').takeDamage(player, this.staminaDamage);
+            if(stamina === 0) game.onControlledEntityHit();
+          } else {
+            game.onControlledEntityHit();
+          }
+        }
+        return;
+      }
+    }
+    for(const target of game.entities){
+      if(target === entity || target === player || target.alive === false || target.stored || !target.has('hurt') || !target.collision) continue;
+      if(!overlaps(entityBounds, target)) continue;
+      if(this.contacts.has(target)) return;
+      registerContact(this, target);
+      target.getCharacteristic('hurt').takeDamage(target, this.staminaDamage);
+      return;
+    }
   };
   window.DamageCharacteristic = DamageCharacteristic;
 })();

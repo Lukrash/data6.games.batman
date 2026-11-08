@@ -5,14 +5,14 @@ const P01R003 = {
     { type: 'perspective', distance: 11, target: { x: -1, y: 1, z: -1 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
     { type: 'point', position: { x: 2, y: 3, z: -3 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: -1.5, y: 3, z: -3 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: -3, y: 3, z: -1 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: -3, y: 3, z: 2 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },
+    { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5 },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z-2', x: -2, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z-1', x: -2, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z0', x: -2, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
