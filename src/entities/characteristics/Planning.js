@@ -4,7 +4,7 @@
   PlanningCharacteristic.resolveMovementDirection = function(entity, direction){
     const jump = entity.getCharacteristic('jump');
     const phase = jump && jump.getPhase(entity);
-    if(phase === 'ascending') return entity.has('planning') ? direction.clone() : jump.direction ? jump.direction.clone() : new THREE.Vector3();
+    if(phase === 'ascending') return entity.has('planning') ? direction.clone() : direction.lengthSq() > 0 && jump.direction ? jump.direction.clone() : new THREE.Vector3();
     if(phase === 'falling') return entity.has('planning') ? direction.clone() : new THREE.Vector3();
     const movement = entity.getCharacteristic('movement');
     const airDirection = movement ? movement.getAirDirection() : new THREE.Vector3();

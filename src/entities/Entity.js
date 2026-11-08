@@ -131,7 +131,7 @@
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
   Entity.prototype.perform = function(action, value, dt, facing){
     if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
-    if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this);
+    if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this, value);
   };
   Entity.prototype.update = function(move, dt, groundY, facing){
     const resolvedFacing = PlanningCharacteristic.resolveFacing(this, move, facing);

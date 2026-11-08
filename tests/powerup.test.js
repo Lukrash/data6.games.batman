@@ -150,6 +150,39 @@ test('planning permite dirigir la subida y la caída, y jump sin planning bloque
   assert.equal(noPlanning.resolveMovementDirection(new THREE.Vector3(-1, 0, 0)).lengthSq(), 0);
 });
 
+test('sin planning el salto avanza solo mientras se mantiene una direccion durante la subida', function(){
+  const jumper = player(0, { jump: { force: 6 }, planning: false });
+  jumper.characteristics.view3d = {};
+  jumper.instance.rotation = { y: 90 };
+  jumper.group.rotation.y = 0;
+  jumper.perform('jump', new THREE.Vector3());
+  const stationary = jumper.resolveMovementDirection(new THREE.Vector3());
+  assert.equal(stationary.lengthSq(), 0);
+  const forward = jumper.resolveMovementDirection(new THREE.Vector3(0, 0, -1));
+  assert.ok(Math.abs(forward.x - 1) < 1e-10);
+  assert.ok(Math.abs(forward.z) < 1e-10);
+  jumper.update(forward, 0.1, null);
+  assert.equal(jumper.resolveMovementDirection(new THREE.Vector3()).lengthSq(), 0);
+  const opposite = jumper.resolveMovementDirection(new THREE.Vector3(-1, 0, 0));
+  assert.ok(Math.abs(opposite.x - 1) < 1e-10);
+  jumper.velocityY = 0;
+  assert.equal(jumper.resolveMovementDirection(new THREE.Vector3(1, 0, 0)).lengthSq(), 0);
+});
+
+test('el salto usa la direccion actual de navegacion aunque no haya transcurrido un fotograma', function(){
+  const jumper = player(0, { jump: { force: 6 }, planning: false });
+  const navigation = jumper.getCharacteristic('navigation');
+  let input = new THREE.Vector3(-1, 0, 0);
+  navigation.getDirection = function(){ return input.clone(); };
+  const game = gameFor([jumper]);
+  game.cameraManager = { camera: { getWorldDirection: function(target){ return target.set(0, 0, -1); } } };
+  jumper.getCharacteristic('movement').getAirDirection().set(1, 0, 0);
+  game._jumpControlledEntity();
+  assert.equal(jumper.resolveMovementDirection(input).x, -1);
+  input = new THREE.Vector3();
+  assert.equal(jumper.resolveMovementDirection(input).lengthSq(), 0);
+});
+
 test('una habilidad original no se modifica ni se elimina al caducar', function(){
   const carrier = player(0, { jump: { force: 6.5 } });
   const original = carrier.getCharacteristic('jump');

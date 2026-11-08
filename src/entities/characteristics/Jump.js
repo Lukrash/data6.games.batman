@@ -4,11 +4,16 @@
     this.phase = null;
     this.direction = null;
   }
-  JumpCharacteristic.prototype.jump = function(entity){
+  JumpCharacteristic.prototype.jump = function(entity, direction){
     if(!entity.isGrounded) return;
     entity.velocityY = this.force;
     const movement = entity.getCharacteristic('movement');
-    this.direction = movement ? movement.getAirDirection().clone() : null;
+    if(direction && direction.lengthSq() > 0) this.direction = direction.clone();
+    else if(entity.has('view3d')){
+      const rotation = entity.instance.rotation || {};
+      const angle = entity.group.rotation.y + THREE.MathUtils.degToRad(Number(rotation.y) || 0);
+      this.direction = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle));
+    } else this.direction = movement ? movement.getAirDirection().clone() : null;
     this.phase = 'ascending';
     entity.isGrounded = false;
   };

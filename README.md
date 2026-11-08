@@ -485,14 +485,14 @@ ejemplo:
         "acceleration": 18  --> velocidad con la que cae
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`. Sin `planning`, el rumbo horizontal al despegar se mantiene durante la subida y el movimiento horizontal se detiene al comenzar a caer. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 
         "force": 5.6 
     }
 ```
-- `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos mantienen el rumbo del despegue durante la subida y descienden verticalmente; los demás vuelos conservan en el aire la dirección del despegue. No tiene parámetros.
+- `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos avanzan durante la subida solo mientras se pulsa una dirección, sin cambiar de rumbo, y descienden verticalmente; los demás vuelos conservan en el aire la dirección del despegue. No tiene parámetros.
 ejemplo:
 ```json
     "planning": true
