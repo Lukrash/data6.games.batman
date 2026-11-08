@@ -22,6 +22,7 @@ load('src/entities/characteristics/Collision.js');
 context.CollisionCharacteristic = context.window.CollisionCharacteristic;
 load('src/entities/characteristics/Jump.js');
 load('src/entities/characteristics/Carry.js');
+load('src/LevelManager.js');
 load('src/Game.js');
 
 function makeEntity(x, y, z, width, height, bottom, characteristics){
@@ -78,6 +79,7 @@ test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', fu
     CameraManager: function(){},
     LightManager: function(){},
     StaticGeometryBatch: function(){ this.clear = function(){}; this.build = function(){}; },
+    LevelManager: context.window.LevelManager,
     Debug: function(){ this.initializeLevel = function(){}; },
     document: { createElement: function(){ return {}; }, body: { appendChild: function(){} }, getElementById: function(){ return null; } },
     performance: { now: function(){ return 0; } },
@@ -280,22 +282,21 @@ for(const storedAtExit of [true, false]) test('el objeto ' + (storedAtExit ? 'gu
   Object.assign(game, {
     level: { name: 'A' },
     currentLevelName: 'A',
-    _preloadedLevels: new Map([['B', [nextCarrier]]]),
     debugger: { clearLevel: function(){}, initializeLevel: function(){} },
     cameraManager: { applyLevelDistances: function(){} },
     lightManager: { applyLevelConfig: function(){} },
     onResize: function(){},
-    _placeAtEntryPoint: function(){},
-    _setNavigationEnabled: function(){},
-    updateOverlay: function(){},
-    _preloadLinkedLevels: function(){}
+    _setNavigationEnabled: function(){}
   });
+  game.levelManager = new context.window.LevelManager(game);
+  game.levelManager.preloadedLevels.set('B', [nextCarrier]);
+  game.levelManager.preloadLinkedLevels = function(){};
   context.window.Game.prototype.loadLevel.call(game, 'B', null, null, { keepLives: true });
   await new Promise(setImmediate);
   assert.equal(carry.storedEntities.length, 0);
   assert.equal(nextCarry.storedEntities.length, 0);
   assert.equal(game.entities.includes(item), false);
-  assert.equal(game._preloadedLevels.get('A').includes(item), true);
+  assert.equal(game.levelManager.preloadedLevels.get('A').includes(item), true);
   assert.equal(present.has(item.group), false);
   assert.equal(toggle.call(game), false);
   context.window.Game.prototype.loadLevel.call(game, 'A', null, null, { keepLives: true });

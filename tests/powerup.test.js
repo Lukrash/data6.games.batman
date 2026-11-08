@@ -26,6 +26,7 @@ context.View3dCharacteristic.prototype.load = function(){ return Promise.resolve
 load('src/entities/Entity.js');
 load('src/entities/EntityFactory.js');
 load('src/StaticGeometryBatch.js');
+load('src/LevelManager.js');
 load('src/Game.js');
 
 function entity(characteristics, instance){
@@ -66,7 +67,7 @@ test('al descartar un modelo se libera una sola vez el esqueleto compartido con 
   mesh.bind(skeleton);
   outline.bind(skeleton);
   root.add(mesh, outline);
-  context.Game._disposeObject(root);
+  context.LevelManager.disposeObject(root);
   assert.equal(disposed, 1);
   assert.equal(skeleton.boneTexture, null);
 });
@@ -290,17 +291,16 @@ test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y d
   game._collectPowerUps();
   carrier.advancePowerUps(0.75, game);
   Object.assign(game, {
-    _preloadedLevels: new Map([['B', [nextCarrier]]]),
     debugger: { clearLevel: function(){}, initializeLevel: function(){} },
     cameraManager: { applyLevelDistances: function(){}, reset: function(){} },
     lightManager: { applyLevelConfig: function(){} },
     onResize: function(){},
-    _placeAtEntryPoint: function(){},
     _setNavigationEnabled: function(){},
-    updateOverlay: function(){},
-    _preloadLinkedLevels: function(){},
     entityFactory: { create: function(instance){ return instance.type === 'player' ? player(0) : pickup('jump', 3, { force: 9 }); } }
   });
+  game.levelManager = new context.LevelManager(game);
+  game.levelManager.preloadedLevels.set('B', [nextCarrier]);
+  game.levelManager.preloadLinkedLevels = function(){};
   context.window.Levels = { A: { name: 'A', entities: [{ type: 'player' }, { type: 'item' }] }, B: { name: 'B', entities: [] } };
   game.resetLevel();
   assert.equal(carrier.getCharacteristic('jump').force, 9);
@@ -310,7 +310,7 @@ test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y d
   assert.equal(nextCarrier.getCharacteristic('jump').force, 9);
   assert.equal(nextCarrier.powerUpEffects.get('jump').remaining, 2.25);
   assert.equal(carrier.has('jump'), false);
-  game._preloadedLevels.delete('A');
+  game.levelManager.preloadedLevels.delete('A');
   game.loadLevel('A', null, null, { keepLives: true });
   await new Promise(setImmediate);
   assert.equal(game.controlledEntity.getCharacteristic('jump').force, 9);

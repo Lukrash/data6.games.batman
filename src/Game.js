@@ -7,8 +7,8 @@
   // Inicializa la escena, la cámara, las entidades, los menús y los controles.
   function Game(){
     console.log('Game: constructor start');
-    this.canvas = document.createElement('canvas'); document.body.appendChild(this.canvas);
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+    const canvas = document.createElement('canvas'); document.body.appendChild(canvas);
+    this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio); 
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setClearColor(0x171923); 
@@ -30,25 +30,15 @@
     if(typeof LightManager === 'undefined') throw new Error('LightManager no encontrado');
     this.lightManager = new LightManager(this.scene, this.level);
 
-    const entities = Array.isArray(this.level.entities) ? this.level.entities : [];
     const self = this;
     this.entityFactory = new EntityFactory(window.EntityDefinitions);
-
-    // Convierte cada definición del nivel en una entidad jugable.
-    this.entities = entities.map(function(definition){ return self.entityFactory.create(definition); });
-    // Localiza la entidad controlada por las características de navegación y movimiento.
-    this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
-    this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
-    for(const entity of this.entities){
-      this.scene.add(entity.group);
-    }
+    this.levelManager = new LevelManager(this);
+    this.levelManager.initialize();
     this.debugger = new Debug(this);
     this.debugger.initializeLevel();
-    this.overlay = document.getElementById('overlay');
     this.loadingOverlay = document.getElementById('loading-overlay');
     this.levelTransitioned = false;
-    this._preloadLinkedLevels();
-    this.updateOverlay();
+    this.levelManager.preloadLinkedLevels();
     this.gameOverMenu = window.MenuManager && window.MenuManager.get('game-over');
     if(!this.gameOverMenu) throw new Error('Menú game-over no encontrado');
     // Conecta la acción de reinicio del menú con el juego.
@@ -67,141 +57,9 @@
     this._last = performance.now();
     this._rafId = null;
   }
-  // Actualiza el texto de controles y vidas mostrado al jugador.
-  Game.prototype.updateOverlay = function(){};
-  // Carga un nivel declarado globalmente y coloca allí la entidad navegable.
   Game.prototype.loadLevel = function(levelName, position, direction, options){
-    const nextLevel = (window.Levels && window.Levels[levelName]) || window[levelName];
-    if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
-    if(this.levelLoading) return;
-    const previousLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
-    const previousLives = previousLife ? previousLife.currentLives : null;
-    const previousControlled = this.controlledEntity;
-    this.entryPoint = position ? { position: position, direction: direction } : null;
-    this.levelTransitioned = true;
-    this.levelLoading = true;
-    this._doorBounceContact = null;
-    if(this.loadingOverlay) this.loadingOverlay.hidden = false;
-    this.staticGeometryBatch.clear();
-    for(const entity of this.entities) this.scene.remove(entity.group);
-    this.debugger.clearLevel();
-    const previousName = this.currentLevelName || (this.level && this.level.name);
-    this.level = nextLevel;
-    this.cameraManager.applyLevelDistances(this.level);
-    this.lightManager.applyLevelConfig(this.level);
-    this.onResize();
-    const definitions = Array.isArray(nextLevel.entities) ? nextLevel.entities : [];
-    const self = this;
-    if(!this._preloadedLevels) this._preloadedLevels = new Map();
-    if(previousName && this.entities && this.entities.length){
-      for(const entity of this.entities){
-        entity.reset();
-        entity.stored = false;
-        const carry = entity.getCharacteristic('carry');
-        if(carry) carry.storedEntities.length = 0;
-      }
-      this._preloadedLevels.set(previousName, this.entities);
-    }
-    this.originLevelName = previousName;
-    this.currentLevelName = levelName;
-    const preloaded = this._preloadedLevels.get(levelName);
-    if(preloaded) this._preloadedLevels.delete(levelName);
-    this.entities = preloaded || definitions.map(function(definition){ return self.entityFactory.create(definition); });
-    this.controlledEntity = this.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
-    this.navigationEntity = this.entities.find(function(entity){ return entity.has('navigation'); });
-    if(options && options.keepLives && previousControlled && previousControlled !== this.controlledEntity && previousControlled.transferPowerUpsTo){
-      previousControlled.transferPowerUpsTo(this.controlledEntity);
-    }
-    this._applyConsumedPowerUps(levelName);
-    const newLife = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
-    if(options && options.keepLives && newLife && previousLives !== null) newLife.currentLives = previousLives;
-    this._placeAtEntryPoint();
-    for(const entity of this.entities){
-      if(!entity.stored) this.scene.add(entity.group);
-    }
-    this.debugger.initializeLevel();
-    this._setNavigationEnabled(this.started && !this.gameOver);
-    this.updateOverlay();
-    const entitiesReady = this.entities.map(function(entity){ return entity.ready; });
-    Promise.all(entitiesReady).then(function(){
-      self.staticGeometryBatch.build(self.entities);
-      self.levelLoading = false;
-      self.levelTransitioned = false;
-      if(self.loadingOverlay) self.loadingOverlay.hidden = true;
-      self._preloadLinkedLevels();
-    }).catch(function(error){
-      console.error('Error cargando el nivel', error);
-      self.levelLoading = false;
-      self.levelTransitioned = false;
-      if(self.loadingOverlay) self.loadingOverlay.hidden = true;
-    });
+    return this.levelManager.loadLevel(levelName, position, direction, options);
   };
-  // Crea en segundo plano las entidades de los niveles a los que llevan los portales del nivel activo.
-  Game.prototype._preloadLinkedLevels = function(){
-    if(!this._preloadedLevels) this._preloadedLevels = new Map();
-    const self = this;
-    const names = new Set();
-    for(const entity of this.entities){
-      if(!entity.has('portal')) continue;
-      const destination = entity.getCharacteristic('portal').getDestination();
-      if(destination && destination.level) names.add(destination.level);
-    }
-    names.forEach(function(name){
-      if(self._preloadedLevels.has(name)) return;
-      const level = (window.Levels && window.Levels[name]) || window[name];
-      if(!level) return;
-      const definitions = Array.isArray(level.entities) ? level.entities : [];
-      self._preloadedLevels.set(name, definitions.map(function(definition){ return self.entityFactory.create(definition); }));
-    });
-    for(const name of Array.from(this._preloadedLevels.keys())){
-      if(!names.has(name) && name !== this.originLevelName){
-        for(const entity of this._preloadedLevels.get(name)) self._disposeEntity(entity);
-        this._preloadedLevels.delete(name);
-      }
-    }
-  };
-  // Libera la memoria de GPU de geometrías, materiales y texturas de una entidad descartada.
-  Game.prototype._disposeEntity = function(entity){
-    Promise.resolve(entity.ready).catch(function(){}).then(function(){
-      if(entity.has('animation')) entity.getCharacteristic('animation').dispose();
-      Game._disposeObject(entity.group);
-    });
-  };
-  Game._disposeObject = function(root){
-    const skeletons = new Set();
-    root.traverse(function(object){
-      if(object.isSkinnedMesh && object.skeleton) skeletons.add(object.skeleton);
-      if(object.geometry) object.geometry.dispose();
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      for(const material of materials){
-        if(!material) continue;
-        for(const key in material){ if(material[key] && material[key].isTexture) material[key].dispose(); }
-        material.dispose();
-      }
-    });
-    for(const skeleton of skeletons) skeleton.dispose();
-  };
-  // Coloca la entidad navegable en la puerta por la que entró al nivel actual, si la hay.
-  Game.prototype._placeAtEntryPoint = function(){
-    const entry = this.entryPoint;
-    const entity = this.navigationEntity;
-    if(!entry || !entity) return;
-    entity.setPosition(entry.position.x || 0, entry.position.z || 0, entry.position.y || 0);
-    const direction = entry.direction;
-    if(!direction) return;
-    const directionX = Number(direction.x) || 0;
-    const directionZ = Number(direction.z) || 0;
-    if(directionX === 0 && directionZ === 0) return;
-    const rotation = entity.instance.rotation || {};
-    const modelRotationY = entity.has('view3d') ? THREE.MathUtils.degToRad(Number(rotation.y) || 0) : 0;
-    entity.group.rotation.y = Math.atan2(directionX, directionZ) - modelRotationY;
-  };
-  // Obtiene las vidas de la entidad controlada o indica que no tiene vidas configuradas.
-  Game.prototype._getControlledLives = function(){
-    const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
-    return life ? life.currentLives : '-';
-  };
-
   // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
   Game.prototype.onControlledEntityHit = function(){
     if(this.gameOver || this.dying) return;
@@ -223,11 +81,10 @@
     if(!life.isAlive()){
       this.gameOver = true;
       this.started = false;
-      this._unloadAllLevels();
+      this.levelManager.unloadAllLevels();
       this.cameraManager.controls.enabled = false;
       this._setNavigationEnabled(false);
       this.mainMenu.hide();
-      this.updateOverlay();
       this.gameOverMenu.show();
       return;
     }
@@ -259,36 +116,7 @@
     this._smokeCallback = null;
     if(callback) callback();
   };
-  // Descarga todas las entidades del nivel activo y de los niveles precargados, liberando su memoria.
-  Game.prototype._unloadAllLevels = function(){
-    this.staticGeometryBatch.clear();
-    for(const entity of this.entities){
-      this.scene.remove(entity.group);
-      this._disposeEntity(entity);
-    }
-    if(this._preloadedLevels){
-      for(const entities of this._preloadedLevels.values()){
-        for(const entity of entities) this._disposeEntity(entity);
-      }
-      this._preloadedLevels.clear();
-    }
-    this.debugger.clearLevel();
-    this.entities = [];
-    this.controlledEntity = null;
-    this.navigationEntity = null;
-    this.currentLevelName = null;
-    this.originLevelName = null;
-    this.entryPoint = null;
-    this._doorBounceContact = null;
-    this._consumedPowerUps = new Set();
-  };
-  // Devuelve todas las entidades, la cámara y la interfaz a su estado inicial.
-  Game.prototype.resetLevel = function(){
-    for(const entity of this.entities) entity.reset();
-    this._placeAtEntryPoint();
-    this.cameraManager.reset();
-    this.updateOverlay();
-  };
+  Game.prototype.resetLevel = function(){ this.levelManager.resetLevel(); };
   // Reinicia la partida completa después de Game Over.
   Game.prototype.restartGame = function(){
     this.gameOver = false;
@@ -299,7 +127,6 @@
     this.started = true;
     this.cameraManager.controls.enabled = true;
     this._setNavigationEnabled(true);
-    var self = this;
     // Reanuda el ciclo de actualización después del reinicio.
     this._scheduleTick();
   };
@@ -338,7 +165,7 @@
     const previousStartLevel = this.startLevelName;
     const levelToLoad = levelName || previousStartLevel;
     this.startLevelName = levelToLoad || (this.level && this.level.name);
-    const requestedLevel = levelToLoad && ((window.Levels && window.Levels[levelToLoad]) || window[levelToLoad]);
+    const requestedLevel = levelToLoad && this.levelManager.getLevel(levelToLoad);
     if(requestedLevel && (requestedLevel !== this.level || !this.entities.length)) this.loadLevel(levelToLoad);
     this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
     this._scheduleTick();
@@ -545,14 +372,6 @@
   Game.prototype._entityCollides = function(x, z, entity, excludedEntity, canPush){
     if(!entity.collision) return false;
     return entity.getCharacteristic('collision').collidesAt(this, entity, x, z, excludedEntity, canPush);
-  };
-  Game.prototype._getEntityColliders = function(excludedEntity){
-    return this.entities.filter(function(entity){
-      return entity !== excludedEntity && !entity.stored && entity.collision;
-    }).flatMap(function(entity){
-      const bounds = entity.getCollisionBoundsAt(entity.group.position.x, entity.group.position.y, entity.group.position.z);
-      return bounds.map(function(bound){ return { minX:bound.minX, maxX:bound.maxX, minY:bound.minY, maxY:bound.maxY, minZ:bound.minZ, maxZ:bound.maxZ, topY:bound.maxY }; });
-    });
   };
   // Resta una vida si la entidad navegable cae fuera del nivel.
   Game.prototype._hasNavigationEntityFallen = function(){

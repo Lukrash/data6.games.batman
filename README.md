@@ -36,29 +36,28 @@ Se muestran las llamadas principales del código del juego, incluidas las condic
     - `SmokeEffect.js` — `SmokeEffect.dispose`
     - `Game.js` — `Game._finishLifeLoss`
       - `Life.js` — `LifeCharacteristic.isAlive`
-      - `Game.js` — `Game._unloadAllLevels`
+      - `LevelManager.js` — `LevelManager.unloadAllLevels`
         - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
-        - `Game.js` — `Game._disposeEntity`
+        - `LevelManager.js` — `LevelManager.disposeEntity`
           - `Animation.js` — `AnimationCharacteristic.dispose`
-          - `Game.js` — `Game._disposeObject`
+          - `LevelManager.js` — `LevelManager.disposeObject`
         - `Debug.js` — `Debug.clearLevel`
       - `Game.js` — `Game._setNavigationEnabled`
         - `Entity.js` — `Entity.getCharacteristic`
         - `Navigation.js` — `NavigationCharacteristic.setEnabled`
           - `Navigation.js` — `NavigationCharacteristic.clear`
       - `Menu.js` — `Menu.hide`
-      - `Game.js` — `Game.updateOverlay`
       - `Menu.js` — `Menu.show`
       - `Game.js` — `Game.resetLevel`
-        - `Entity.js` — `Entity.reset`
-          - `Entity.js` — `Entity.setPosition`
-          - `Movement.js` — `MovementCharacteristic.resetState`
-          - `Jump.js` — `JumpCharacteristic.resetState`
-          - `Hurt.js` — `HurtCharacteristic.resetState`
-          - `Chase.js` — `ChaseCharacteristic.reset`
-        - `Game.js` — `Game._placeAtEntryPoint`
-        - `CameraManager.js` — `CameraManager.reset`
-        - `Game.js` — `Game.updateOverlay`
+        - `LevelManager.js` — `LevelManager.resetLevel`
+          - `Entity.js` — `Entity.reset`
+            - `Entity.js` — `Entity.setPosition`
+            - `Movement.js` — `MovementCharacteristic.resetState`
+            - `Jump.js` — `JumpCharacteristic.resetState`
+            - `Hurt.js` — `HurtCharacteristic.resetState`
+            - `Chase.js` — `ChaseCharacteristic.reset`
+          - `LevelManager.js` — `LevelManager.placeAtEntryPoint`
+          - `CameraManager.js` — `CameraManager.reset`
   - `Entity.js` — `Entity.getCharacteristic`
   - `Navigation.js` — `NavigationCharacteristic.getDirection`
   - `Game.js` — `Game._getCameraRelativeDirection`
@@ -85,31 +84,31 @@ Se muestran las llamadas principales del código del juego, incluidas las condic
         - `Entity.js` — `Entity.getCollisionBoundsAt`
         - `Collision.js` — `CollisionCharacteristic.overlapsAny`
         - `Game.js` — `Game.loadLevel`
-          - `Entity.js` — `Entity.getCharacteristic`
-          - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
-          - `Debug.js` — `Debug.clearLevel`
-          - `CameraManager.js` — `CameraManager.applyLevelDistances`
-          - `LightManager.js` — `LightManager.applyLevelConfig`
-          - `Game.js` — `Game.onResize`
-            - `CameraManager.js` — `CameraManager.onResize`
-          - `Entity.js` — `Entity.reset`
-          - `EntityFactory.js` — `EntityFactory.create`
-          - `Entity.js` — `Entity.has`
-          - `Entity.js` — `Entity.transferPowerUpsTo`
-          - `Game.js` — `Game._applyConsumedPowerUps`
-            - `Entity.js` — `Entity.has`
-            - `Game.js` — `Game._powerUpKey`
-          - `Game.js` — `Game._placeAtEntryPoint`
-          - `Debug.js` — `Debug.initializeLevel`
-          - `Game.js` — `Game._setNavigationEnabled`
-          - `Game.js` — `Game.updateOverlay`
-          - `StaticGeometryBatch.js` — `StaticGeometryBatch.build`
-          - `Game.js` — `Game._preloadLinkedLevels`
-            - `Entity.js` — `Entity.has`
+          - `LevelManager.js` — `LevelManager.loadLevel`
             - `Entity.js` — `Entity.getCharacteristic`
-            - `Portal.js` — `PortalCharacteristic.getDestination`
+            - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
+            - `Debug.js` — `Debug.clearLevel`
+            - `CameraManager.js` — `CameraManager.applyLevelDistances`
+            - `LightManager.js` — `LightManager.applyLevelConfig`
+            - `Game.js` — `Game.onResize`
+              - `CameraManager.js` — `CameraManager.onResize`
+            - `Entity.js` — `Entity.reset`
             - `EntityFactory.js` — `EntityFactory.create`
-            - `Game.js` — `Game._disposeEntity`
+            - `Entity.js` — `Entity.has`
+            - `Entity.js` — `Entity.transferPowerUpsTo`
+            - `Game.js` — `Game._applyConsumedPowerUps`
+              - `Entity.js` — `Entity.has`
+              - `Game.js` — `Game._powerUpKey`
+            - `LevelManager.js` — `LevelManager.placeAtEntryPoint`
+            - `Debug.js` — `Debug.initializeLevel`
+            - `Game.js` — `Game._setNavigationEnabled`
+            - `StaticGeometryBatch.js` — `StaticGeometryBatch.build`
+            - `LevelManager.js` — `LevelManager.preloadLinkedLevels`
+              - `Entity.js` — `Entity.has`
+              - `Entity.js` — `Entity.getCharacteristic`
+              - `Portal.js` — `PortalCharacteristic.getDestination`
+              - `EntityFactory.js` — `EntityFactory.create`
+              - `LevelManager.js` — `LevelManager.disposeEntity`
       - `Entity.js` — `Entity.has`
       - `Entity.js` — `Entity.getCollisionBoundsAt`
       - `Collision.js` — `CollisionCharacteristic.overlapsAny`
