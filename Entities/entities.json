@@ -370,5 +370,29 @@
       ]
     },
     "visual": { "shape": "model" }
+  },
+  "Dog":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/Dog/Dog.gltf", 
+        "texture" : "./Models/Dog/DogTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1.2, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
   }
 }
