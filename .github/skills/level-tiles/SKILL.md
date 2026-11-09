@@ -8,17 +8,18 @@ argument-hint: "Level file or name, tile dimensions or coordinates, and tile typ
 
 Use this workflow to add or correct floor-tile entities in the game's `Levels/*.js` files. Keep the change limited to the requested floor layout; do not generate walls, doors, portals, characters, or other level content unless asked.
 
-## 1. Inspect the level and available tile types
+## 1. Ask for the level dimensions and tile type
+
+1. As the first step, read `Entities/entities.json` and list the names of all definitions whose top-level `type` is `"tile"`. Use those names as the available tile types; do not rely on a hard-coded list.
+2. Before inspecting or editing the level, ask the user together for the level's width in X and depth in Z, in tiles, and which of the listed tile types to use. Ask even when these values were already supplied, offering them for confirmation. Use the question tool when available.
+3. Proceed only after the user confirms positive integer dimensions and a tile type present in the list. If the user declines or the answer is invalid, do not choose defaults or modify files; explain what is needed.
+
+## 2. Inspect the level and confirm the layout
 
 1. Locate and read the requested level file and inspect its `entities` array before editing. If the level does not exist, clarify whether the user wants a complete new level module or only a tile layout; do not invent the rest of a level.
-2. Read `Entities/entities.json` to confirm which entity definitions have top-level `"type": "tile"` and use their definition names as instance `type` values.
-3. If the level already has floor tiles of one consistent type, use that type unless the user requests another. If the type is not clear, ask the user to choose from the available tile definitions; do not guess.
-4. Preserve all existing entities and level settings outside the requested tile changes.
+2. Preserve all existing entities and level settings outside the requested tile changes.
 
-## 2. Confirm the layout inputs
-
-- For a rectangular floor, obtain its positive integer width in X and depth in Z. If either is missing, ask before generating tiles.
-- For an irregular floor, use the exact coordinates or shape supplied by the user. Ask for the missing footprint details rather than filling gaps by assumption.
+- Use the confirmed dimensions for a rectangular floor. For an irregular floor, use them as the overall dimensions and obtain the exact coordinates or shape from the user; do not fill gaps by assumption.
 - If the user supplies explicit coordinates, preserve them. Otherwise center each rectangular dimension independently on the origin: for `n` tiles, use integer centers from `-Math.floor((n - 1) / 2)` through that start plus `n - 1`. For example, six tiles occupy `-2` through `3`.
 - Keep any existing doorway thresholds or other specially named tiles intact unless the user asks to change them. Do not count threshold tiles as part of the requested main-floor dimensions.
 
