@@ -530,6 +530,13 @@ ejemplo:
 ```json
     "chase": { "direction": "north", "directions": 8 },
 ```
+- `patrol`: la entidad avanza en línea recta y, al colisionar, gira 45° siempre hacia el mismo lado hasta tener paso libre. Necesita `movement`. Toda la lógica está en `Patrol.js`.
+  - `direction`: dirección inicial (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`). Por defecto `north`.
+  - `turn`: `right` (sentido horario, por defecto) o `left`.
+  - Ambas opciones se pueden definir o sobrescribir en la instancia del nivel con `"patrol": { "direction": "east", "turn": "left" }`.
+```json
+    "patrol": { "direction": "north", "turn": "right" },
+```
 - `pushable`: la entidad se desplaza en la dirección en que la empuja otra entidad con movimiento (el jugador, entidades con `navigation` o enemigos con `chase`) al colisionar con ella. Si detrás hay un obstáculo, no se mueve y bloquea como cualquier otra colisión; necesita `collision`. `resistance` (`0` a `1`, por defecto `0`) frena al empujador: se mueve ese porcentaje menos que él (`0` = sin resistencia, `1` = inamovible); se aplica a la entidad empujada directamente, no a las encadenadas.
 ```json
     "pushable": { "resistance": 0.5 }

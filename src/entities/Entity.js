@@ -6,6 +6,7 @@
     collision: CollisionCharacteristic,
     jump: JumpCharacteristic,
     chase: ChaseCharacteristic,
+    patrol: PatrolCharacteristic,
     pushable: PushableCharacteristic,
     animation: AnimationCharacteristic,
     view3d: View3dCharacteristic,

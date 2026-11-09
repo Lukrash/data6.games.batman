@@ -21,7 +21,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};

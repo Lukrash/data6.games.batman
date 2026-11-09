@@ -349,6 +349,7 @@
     for(const entity of this.entities){
       if(entity === this.controlledEntity || entity.alive === false || entity.stored) continue;
       if(entity.has('chase')) entity.getCharacteristic('chase').update(this, entity, dt);
+      if(entity.has('patrol')) entity.getCharacteristic('patrol').update(this, entity, dt);
       if(entity.has('damage')) entity.getCharacteristic('damage').update(this, entity);
     }
   };

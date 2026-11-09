@@ -50,7 +50,7 @@ const P01R007 = {
     { type: 'CaveWall', name: 'CaveWall_Este_X1.5_Z3', x: 1.5, y: 0.5, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Este_X1.5_Z4', x: 1.5, y: 0.5, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //Dog
-    { type: 'Dog', name: 'Dog_X2_Y0.5_Z2', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
+    { type: 'Dog', name: 'Dog_X2_Y0.5_Z2', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1,     rotation: { x: 0, y: 0, z: 0 }, patrol: { direction: 'north', turn: 'right' } }
   ]
 };
 

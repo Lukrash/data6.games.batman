@@ -376,7 +376,7 @@
     "characteristics": {
       "damage": true,
       "movement": { "speed": 1.2 },
-      "chase": { "direction": "north", "directions": 8 },
+      "patrol": { "direction": "north", "directions": 8 },
       "animation": {
         "idle": { "clip": "Walk", "speed": 1 },
         "walk": { "clip": "Walk", "speed": 1 },
