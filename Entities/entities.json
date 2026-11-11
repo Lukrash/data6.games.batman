@@ -422,5 +422,33 @@
       ]
     },
     "visual": { "shape": "model" }
+  },
+  "FutureWall01": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Future01WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "FutureWall02": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Future02WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
   }
 }

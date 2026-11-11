@@ -82,7 +82,7 @@ const P01R004 = {
     { type: 'LabDoor', name: 'LabDoor_Oeste_X-3.75_Z0.5', x: -3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Portal', name: 'Portal_Oeste_X-4.25_Z0.5', x: -4.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R003', position: { x: 3.64, y: 0.5, z: 0.5 }, direction: { x: -1, z: 0 } } },
     { type: 'LabDoor', name: 'LabDoor_Este_X4.75_Z0.5', x: 4.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: {} },
+    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { level: 'P01R010', position: { x: -3.69, y: 1.5, z: 0.5 }, direction: { x: 1, z: 0 } } },
     { type: 'LabDoor', name: 'LabDoor_Sur_X0.5_Z4.75', x: 0.5, y: 0.5, z: 4.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Portal', name: 'Portal_Sur_X0.5_Z5.25', x: 0.5, y: 0.5, z: 5.25, width: 1, depth: 0.25, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R005', position: { x: 0.5, y: 0.5, z: -3.64 }, direction: { x: 0, z: 1 } } },
     { type: 'LabWall04', name: 'LabWall04_Oeste_X-3.5_Z-3', x: -3.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
