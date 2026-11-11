@@ -18,6 +18,7 @@
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,
+    checkpoint: CheckpointCharacteristic,
     planning: PlanningCharacteristic
   };
   function Entity(definition, instance){
@@ -99,6 +100,31 @@
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
   Entity.prototype.addPowerUp = function(powerUp){
     PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes);
+  };
+  Entity.prototype.getPowerUpSnapshot = function(){
+    return Array.from(this.powerUpEffects, function(entry){
+      return {
+        characteristic: entry[0],
+        options: Object.assign({}, entry[1].options),
+        remaining: entry[1].remaining
+      };
+    });
+  };
+  Entity.prototype.restorePowerUps = function(powerUps){
+    for(const [name, effect] of this.powerUpEffects){
+      if(this.characteristics[name] === effect.characteristic) delete this.characteristics[name];
+    }
+    this.powerUpEffects.clear();
+    for(const powerUp of powerUps){
+      if(!powerUp || !Number.isFinite(powerUp.remaining) && powerUp.remaining !== null){
+        throw new Error('Checkpoint contiene un PowerUp no valido');
+      }
+      PowerUpCharacteristic.addTo(this, {
+        characteristic: powerUp.characteristic,
+        options: powerUp.options,
+        steps: powerUp.remaining
+      }, characteristicTypes);
+    }
   };
   Entity.prototype.transferPowerUpsTo = function(target){
     for(const [name, effect] of this.powerUpEffects){

@@ -3,6 +3,12 @@
 
 Se muestran las llamadas principales del código del juego, incluidas las condicionales y los callbacks de transición. Las funciones compartidas se desarrollan una sola vez cuando aparecen en el árbol; no se desglosan las funciones de JavaScript, del navegador ni de Three.js.
 
+## Checkpoints
+
+Una entidad puede actuar como checkpoint si su definición incluye `"checkpoint": true` y tiene una colisión configurada. Al tocarla, desaparece y se guardan en una cookie el nivel, el punto de entrada por la puerta, las vidas, los PowerUps activos y las recogidas de PowerUp consumidas por el jugador. El menú principal muestra «Continuar» cuando existe un checkpoint válido; las recogidas guardadas no reaparecen al cargarlo. El `BatSignal` de P01R010 está configurado como checkpoint.
+
+La característica `CheckpointCharacteristic` gestiona la recogida, la persistencia, la restauración y la conexión con el menú; `Game` delega en ella desde el bucle y el reinicio.
+
 - `Game.js` — `Game._tick`
   - `Debug.js` — `Debug.update`
     - `Entity.js` — `Entity.getCollisionBoundsAt`

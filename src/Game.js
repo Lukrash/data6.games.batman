@@ -21,6 +21,7 @@
     this.started = false; 
     this._doorBounceContact = null;
     this._consumedPowerUps = new Set();
+    this.pickupSmokes = [];
 
     // Configuración de las cámaras y los controles delegada en CameraManager
     if(typeof CameraManager === 'undefined') throw new Error('CameraManager no encontrado');
@@ -50,6 +51,7 @@
     window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
     // Conecta el botón de inicio con el arranque de la partida.
     this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
+    CheckpointCharacteristic.initialize(this);
     // Procesa las teclas de depuración, movimiento, salto y cámara.
     window.addEventListener('keydown', function(e){ if(e.key === 'z' || e.key === 'Z'){ if(!e.repeat) self.debugger.toggle(); return; } if(!self.started || self.gameOver) return; if(e.key === 'Control'){ e.preventDefault(); if(!e.repeat && !self.dying && !self.levelLoading) self._toggleStoredEntity(); return; } if(e.key === 'p' || e.key === 'P') { self.cameraManager.toggleProjection(); return; } if(e.key === 'w' || e.key === 'W') { e.preventDefault(); self.cameraManager.zoom(-1); } if(e.key === 's' || e.key === 'S') { e.preventDefault(); self.cameraManager.zoom(1); } if(e.key === 'a' || e.key === 'A') { e.preventDefault(); self.cameraManager.rotate(1); } if(e.key === 'd' || e.key === 'D') { e.preventDefault(); self.cameraManager.rotate(-1); } if(e.key === ' ') { e.preventDefault(); if(self.controlledEntity) self._jumpControlledEntity(); } if(e.key === 'r' || e.key === 'R') self.cameraManager.reset(); });
     // Ajusta la cámara y el renderizador al cambiar el tamaño de la ventana.
@@ -116,9 +118,26 @@
     this._smokeCallback = null;
     if(callback) callback();
   };
+  Game.prototype._spawnPickupSmoke = function(position){
+    if(!this.pickupSmokes) this.pickupSmokes = [];
+    const smoke = new SmokeEffect(position, { duration: 0.65 });
+    this.scene.add(smoke.group);
+    this.pickupSmokes.push(smoke);
+  };
+  Game.prototype._updatePickupSmokes = function(dt){
+    if(!this.pickupSmokes) return;
+    for(let index = this.pickupSmokes.length - 1; index >= 0; index -= 1){
+      const smoke = this.pickupSmokes[index];
+      if(smoke.update(dt)) continue;
+      smoke.dispose();
+      this.pickupSmokes.splice(index, 1);
+    }
+  };
   Game.prototype.resetLevel = function(){ this.levelManager.resetLevel(); };
   // Reinicia la partida completa después de Game Over.
   Game.prototype.restartGame = function(){
+    const checkpoint = this.gameOver && this.checkpoint;
+    if(checkpoint) return CheckpointCharacteristic.restore(this, checkpoint);
     this.gameOver = false;
     this.gameOverMenu.hide();
     if(this.startLevelName) this.loadLevel(this.startLevelName);
@@ -162,6 +181,7 @@
   // Oculta los menús y comienza el ciclo de actualización de la partida.
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
+    CheckpointCharacteristic.startNewGame(this);
     const previousStartLevel = this.startLevelName;
     const levelToLoad = levelName || previousStartLevel;
     this.startLevelName = levelToLoad || (this.level && this.level.name);
@@ -255,8 +275,10 @@
     if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
     for(let index = 0; index < this.entities.length; index += 1){
       const entity = this.entities[index];
-      if(entity.has('powerUp') && this._consumedPowerUps.has(this._powerUpKey(levelName, index))) entity.stored = true;
+      const key = this._powerUpKey(levelName, index);
+      if(entity.has('powerUp') && this._consumedPowerUps.has(key)) entity.stored = true;
     }
+    CheckpointCharacteristic.applyConsumed(this, levelName);
   };
   Game.prototype._collectPowerUps = function(){
     const levelName = this.currentLevelName || (this.level && this.level.name);
@@ -282,6 +304,7 @@
         this._consumedPowerUps.add(this._powerUpKey(levelName, index));
         item.stored = true;
         this.scene.remove(item.group);
+        this._spawnPickupSmoke(itemPosition);
       }
     }
   };
@@ -293,6 +316,7 @@
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
     this._updateAnimations(dt);
     this._updateSmoke(dt);
+    this._updatePickupSmokes(dt);
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
@@ -325,6 +349,7 @@
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       this._collectPowerUps();
+      CheckpointCharacteristic.collect(this);
       this._updateEntities(dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }

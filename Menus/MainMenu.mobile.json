@@ -14,7 +14,15 @@
       "type": "button",
       "label": "Empezar juego",
       "action": { "name": "startGame", "level": "P01R001" },
-      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "continue-checkpoint",
+      "type": "button",
+      "label": "Continuar",
+      "action": "continueCheckpoint",
+      "hiddenInitially": true,
+      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

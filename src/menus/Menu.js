@@ -12,6 +12,7 @@ export class Menu {
     this.element.setAttribute('aria-hidden', 'true');
     this.applyPosition(this.element, config.position);
     this.entities = config.entities || [];
+    this.entityElements = new Map();
     for(const entity of this.entities) this.createEntity(entity);
     document.body.appendChild(this.element);
     if(config.visibleInitially) this.show();
@@ -19,6 +20,7 @@ export class Menu {
   createEntity(entity) {
     if(entity.hidden) return;
     const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'button' ? 'button' : entity.type === 'text' ? 'p' : 'div');
+    if(entity.hiddenInitially) element.hidden = true;
     element.id = entity.id;
     if(entity.type === 'button'){
       element.type = 'button'; element.textContent = entity.label || ''; element.addEventListener('click', () => this.runAction(entity.action));
@@ -32,6 +34,7 @@ export class Menu {
     if(entity.fontWeight !== undefined) element.style.fontWeight = entity.fontWeight;
     if(entity.color !== undefined) element.style.color = entity.color;
     this.element.appendChild(element);
+    if(entity.id) this.entityElements.set(entity.id, element);
   }
   applyPosition(element, position) {
     if(!element || !position) return;
@@ -45,6 +48,11 @@ export class Menu {
     if(position.x !== undefined || position.y !== undefined) element.style.position = 'absolute';
   }
   setAction(actionName, handler) { this.actions[actionName] = handler; }
+  setEntityVisible(entityId, visible) {
+    const element = this.entityElements.get(entityId);
+    if(!element) throw new Error('Elemento de menú no encontrado: ' + entityId);
+    element.hidden = !visible;
+  }
   runAction(action) {
     this.hide();
     const actionName = typeof action === 'string' ? action : action && action.name;

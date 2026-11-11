@@ -450,5 +450,20 @@
       ]
     },
     "visual": { "shape": "model" }
+  },
+  "BatSignal": {
+    "type" : "furniture",
+    "characteristics": {
+      "checkpoint": true,
+      "view3d": {
+        "path": "./Models/BatSignal/BatSignal.gltf",
+        "texture" : "./Models/BatSignal/BatSignalTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
   }
 }

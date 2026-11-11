@@ -27,7 +27,11 @@
     if(!Characteristic) throw new Error('Caracteristica no definida para PowerUp: ' + name);
     const characteristic = new Characteristic(powerUp.options);
     entity.characteristics[name] = characteristic;
-    entity.powerUpEffects.set(name, { characteristic: characteristic, remaining: powerUp.steps });
+    entity.powerUpEffects.set(name, {
+      characteristic: characteristic,
+      options: Object.assign({}, powerUp.options || {}),
+      remaining: powerUp.steps
+    });
   };
   PowerUpCharacteristic.advance = function(entity, distance, game){
     for(const effect of entity.powerUpEffects.values()){

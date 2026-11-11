@@ -1,0 +1,261 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const THREE = require('../thirdParty/three.js/three.cjs');
+
+const context = vm.createContext({
+  window: { addEventListener: function(){} },
+  THREE,
+  document: {
+    createElement: function(){ throw new Error('No renderer in tests'); },
+    getElementById: function(){ return { style: {} }; }
+  },
+  console: { error: function(){}, warn: function(){} }
+});
+const spawnedSmokes = [];
+const savedCookies = new Map();
+context.window.Helper = {
+  saveCookie: function(name, value){ savedCookies.set(name, value); },
+  getCookie: function(name){ return savedCookies.get(name) || null; },
+  deleteCookie: function(name){ savedCookies.delete(name); }
+};
+context.SmokeEffect = function(position){
+  this.group = new THREE.Group();
+  this.group.position.copy(position);
+  this.update = function(){ return false; };
+  this.dispose = function(){ if(this.group.parent) this.group.parent.remove(this.group); };
+  spawnedSmokes.push(this);
+};
+function load(file){
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
+  Object.assign(context, context.window);
+}
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+  load('src/entities/characteristics/' + name + '.js');
+}
+context.View3dCharacteristic = function(){};
+load('src/entities/Entity.js');
+load('src/entities/EntityFactory.js');
+load('src/Game.js');
+
+const box = [{ boundingBox: { width: 1, height: 1, depth: 1 } }];
+function player(){
+  return new context.Entity({
+    characteristics: {
+      navigation: true,
+      movement: { speed: 1 },
+      life: { lives: 3 },
+      collision: box
+    },
+    visual: {}
+  }, {});
+}
+function checkpoint(){
+  return new context.Entity({ characteristics: { checkpoint: true, collision: box }, visual: {} }, {});
+}
+
+test('checkpoint requiere colision y no bloquea la navegacion', function(){
+  assert.throws(function(){
+    return new context.Entity({ characteristics: { checkpoint: true }, visual: {} }, {});
+  }, /Checkpoint requiere una colision configurada/);
+
+  const carrier = player();
+  const savePoint = checkpoint();
+  const game = { entities: [carrier, savePoint] };
+  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 0, 0), false);
+});
+
+test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', function(){
+  const carrier = player();
+  carrier.setPosition(2, 4, 3);
+  carrier.group.rotation.set(0.1, 0.2, 0.3);
+  carrier.getCharacteristic('life').currentLives = 2;
+  carrier.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'jump',
+    options: { force: 10 },
+    steps: 6
+  }));
+  const savePoint = checkpoint();
+  savePoint.setPosition(2, 4, 3);
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities: [carrier, savePoint],
+    currentLevelName: 'P01R010',
+    controlledEntity: carrier,
+    levelManager: {
+      entryPoint: {
+        position: { x: -1, y: 0.5, z: 2 },
+        direction: { x: 0, z: -1 }
+      }
+    },
+    scene: new THREE.Scene(),
+    _consumedCheckpoints: new Set()
+  });
+  game.scene.add(carrier.group, savePoint.group);
+
+  context.CheckpointCharacteristic.collect(game);
+  carrier.advancePowerUps(3, game);
+  assert.equal(spawnedSmokes.length, 1);
+  assert.deepEqual(Array.from(spawnedSmokes[0].group.position.toArray()), [2, 3, 4]);
+  assert.equal(game.pickupSmokes.length, 1);
+  game._updatePickupSmokes(0.65);
+  assert.equal(game.pickupSmokes.length, 0);
+  assert.equal(spawnedSmokes[0].group.parent, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(game.checkpoint)), {
+    level: 'P01R010',
+    position: { x: -1, y: 0.5, z: 2 },
+    entryPoint: { direction: { x: 0, z: -1 } },
+    rotation: { x: 0.1, y: 0.2, z: 0.3 },
+    lives: 2,
+    powerUps: [{ characteristic: 'jump', options: { force: 10 }, remaining: 6 }],
+    consumedPowerUps: []
+  });
+  assert.equal(savePoint.stored, true);
+  assert.equal(savePoint.group.parent, null);
+  assert.equal(game._consumedCheckpoints.has(JSON.stringify(['P01R010', 1])), true);
+  assert.equal(savedCookies.get('batman-checkpoint').level, 'P01R010');
+  const savedCheckpoint = context.CheckpointCharacteristic.readSaved();
+  assert.equal(savedCheckpoint.level, 'P01R010');
+});
+
+test('al recoger un PowerUp aparece humo en su ubicacion', function(){
+  const carrier = player();
+  const powerUp = new context.Entity({
+    characteristics: { powerUp: true, collision: box },
+    visual: {}
+  }, {
+    powerUp: { characteristic: 'jump', steps: null, options: { force: 8 } }
+  });
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities: [carrier, powerUp],
+    currentLevelName: 'A',
+    scene: new THREE.Scene(),
+    _consumedPowerUps: new Set()
+  });
+  game.scene.add(carrier.group, powerUp.group);
+
+  game._collectPowerUps();
+  assert.equal(spawnedSmokes.length, 2);
+  assert.deepEqual(Array.from(spawnedSmokes[1].group.position.toArray()), [0, 0, 0]);
+  assert.equal(game.pickupSmokes.length, 1);
+  assert.equal(powerUp.stored, true);
+});
+
+test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
+  const savePoint = {
+    level: 'P01R010',
+    position: { x: -1, y: 0.5, z: 2 },
+    entryPoint: { direction: { x: 0, z: -1 } },
+    rotation: { x: 0.1, y: 0.2, z: 0.3 },
+    lives: 2,
+    powerUps: [{ characteristic: 'jump', options: { force: 10 }, remaining: 6 }],
+    consumedPowerUps: [JSON.stringify(['P01R010', 1])]
+  };
+  const resumedPlayer = player();
+  const resumedPowerUp = new context.Entity({
+    characteristics: { powerUp: true, collision: box },
+    visual: {}
+  }, {
+    powerUp: { characteristic: 'jump', steps: null, options: { force: 8 } }
+  });
+  const game = Object.create(context.Game.prototype);
+  let loadedLevel;
+  let tickScheduled = false;
+  Object.assign(game, {
+    checkpoint: savePoint,
+    gameOver: true,
+    started: false,
+    gameOverMenu: { hide: function(){} },
+    mainMenu: { hide: function(){} },
+    cameraManager: { controls: { enabled: false }, reset: function(){} },
+    _setNavigationEnabled: function(enabled){ this.navigationEnabled = enabled; },
+    _scheduleTick: function(){ tickScheduled = true; },
+    loadLevel: function(level, position, direction){
+      loadedLevel = level;
+      this.controlledEntity = resumedPlayer;
+      this.entities = [resumedPlayer, resumedPowerUp];
+      if(position) resumedPlayer.setPosition(position.x, position.z, position.y);
+      if(direction) resumedPlayer.group.rotation.y = Math.atan2(direction.x, direction.z);
+    }
+  });
+
+  game.restartGame();
+  assert.equal(loadedLevel, 'P01R010');
+  assert.deepEqual(Array.from(resumedPlayer.getPosition().toArray()), [-1, 0.5, 2]);
+  assert.equal(resumedPlayer.group.rotation.y, Math.PI);
+  assert.equal(resumedPlayer.getCharacteristic('life').currentLives, 2);
+  assert.equal(resumedPlayer.getCharacteristic('jump').force, 10);
+  assert.equal(resumedPlayer.powerUpEffects.get('jump').remaining, 6);
+  assert.equal(game._consumedPowerUps.has(JSON.stringify(['P01R010', 1])), true);
+  game._applyConsumedPowerUps('P01R010');
+  assert.equal(resumedPowerUp.stored, true);
+  assert.equal(game.gameOver, false);
+  assert.equal(game.started, true);
+  assert.equal(game.navigationEnabled, true);
+  assert.equal(tickScheduled, true);
+});
+
+test('el menu ofrece continuar solo si existe un checkpoint y ejecuta su restauracion', function(){
+  const saved = {
+    level: 'P01R010',
+    position: { x: 1, y: 0.5, z: 2 },
+    entryPoint: null,
+    rotation: { x: 0, y: 0.4, z: 0 },
+    lives: 2,
+    powerUps: [{ characteristic: 'jump', options: { force: 9 }, remaining: null }],
+    consumedPowerUps: [JSON.stringify(['P01R010', 2])]
+  };
+  savedCookies.set('batman-checkpoint', saved);
+  const actions = {};
+  const visibility = {};
+  const resumedPlayer = player();
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    started: false,
+    gameOver: false,
+    mainMenu: {
+      setAction: function(name, handler){ actions[name] = handler; },
+      setEntityVisible: function(name, visible){ visibility[name] = visible; },
+      hide: function(){}
+    },
+    gameOverMenu: { hide: function(){} },
+    cameraManager: { controls: {}, reset: function(){} },
+    _setNavigationEnabled: function(){},
+    _scheduleTick: function(){},
+    loadLevel: function(level){
+      this.loadedLevel = level;
+      this.controlledEntity = resumedPlayer;
+    }
+  });
+  context.CheckpointCharacteristic.initialize(game);
+  assert.equal(visibility['continue-checkpoint'], true);
+  actions.continueCheckpoint();
+  assert.equal(game.loadedLevel, 'P01R010');
+  assert.equal(game.started, true);
+  assert.equal(resumedPlayer.getCharacteristic('life').currentLives, 2);
+  assert.equal(resumedPlayer.getCharacteristic('jump').force, 9);
+  assert.equal(resumedPlayer.powerUpEffects.get('jump').remaining, null);
+  assert.deepEqual(Array.from(resumedPlayer.getPosition().toArray()), [1, 0.5, 2]);
+  assert.equal(resumedPlayer.group.rotation.y, 0.4);
+  assert.equal(game._consumedPowerUps.has(JSON.stringify(['P01R010', 2])), true);
+
+  context.CheckpointCharacteristic.startNewGame(game);
+  assert.equal(game.checkpoint, null);
+  assert.equal(savedCookies.has('batman-checkpoint'), false);
+  assert.equal(visibility['continue-checkpoint'], false);
+  game.started = false;
+  context.CheckpointCharacteristic.initialize(game);
+  assert.equal(visibility['continue-checkpoint'], false);
+});
+
+test('los checkpoints recogidos permanecen ocultos al cargar de nuevo el nivel', function(){
+  const savePoint = checkpoint();
+  const game = Object.create(context.Game.prototype);
+  game.entities = [player(), savePoint];
+  game._consumedCheckpoints = new Set([JSON.stringify(['A', 1])]);
+  game._applyConsumedPowerUps('A');
+  assert.equal(savePoint.stored, true);
+});

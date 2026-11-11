@@ -94,7 +94,9 @@ const P01R010 = {
     //Cyclops
     { type: 'Cyclop', name: 'Cyclop_X2_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Cyclop', name: 'Cyclop_X0_Z-2', x: 0, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
-    { type: 'Cyclop', name: 'Cyclop_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } }
+    { type: 'Cyclop', name: 'Cyclop_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    //BatSignal
+    { type: 'BatSignal', name: 'BatSignal_X0_Z0', x: 0, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]
 };
 

@@ -20,6 +20,8 @@ function load(file){
 }
 load('src/entities/characteristics/Collision.js');
 context.CollisionCharacteristic = context.window.CollisionCharacteristic;
+load('src/entities/characteristics/Checkpoint.js');
+context.CheckpointCharacteristic = context.window.CheckpointCharacteristic;
 load('src/entities/characteristics/Jump.js');
 load('src/entities/characteristics/Carry.js');
 load('src/LevelManager.js');
@@ -76,6 +78,7 @@ test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', fu
     window,
     THREE: { WebGLRenderer: Renderer, Scene: function(){ this.add = function(){}; } },
     EntityFactory: function(){ this.create = function(){}; },
+    CheckpointCharacteristic: { initialize: function(){} },
     CameraManager: function(){},
     LightManager: function(){},
     StaticGeometryBatch: function(){ this.clear = function(){}; this.build = function(){}; },
