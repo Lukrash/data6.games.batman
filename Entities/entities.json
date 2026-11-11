@@ -394,5 +394,33 @@
       ]
     },
     "visual": {  "shape": "model" }
+  },
+  "CylinderBricks": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CylinderBricks/CylinderBricks.gltf", 
+        "texture" : "./Models/CylinderBricks/CylinderBricksTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "EyeWall": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/EyeWall/EyeWall.gltf", 
+        "texture" : "./Models/EyeWall/EyeWallTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.11, "height": 1, "depth": 1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
   }
 }
