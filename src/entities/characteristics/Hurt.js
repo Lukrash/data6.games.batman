@@ -8,6 +8,7 @@
   }
   HurtCharacteristic.isEnabled = function(value){ return value !== false; };
   HurtCharacteristic.prototype.takeDamage = function(entity, amount){
+    if(ShieldCharacteristic.isProtecting(entity)) return this.currentStamina;
     this.currentStamina = Math.max(0, this.currentStamina - (Number(amount) > 0 ? Number(amount) : 1));
     if(this.currentStamina === 0) entity.alive = false;
     return this.currentStamina;

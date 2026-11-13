@@ -78,7 +78,7 @@ const P01R006 = {
     { type: 'CaveDoor', name: 'CaveDoor_Oeste_X-2.75_Z0.5', x: -2.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Portal', name: 'Portal_Oeste_X-3.25_Z0.5', x: -3.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R001', position: { x: 3.25, y: 0.5, z: 0.5 }, direction: { x: -1, z: 0 } } },
     { type: 'CaveDoor', name: 'CaveDoor_Este_X3.75_Z0.5', x: 3.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'Portal', name: 'Portal_Este_X4.25_Z0.5', x: 4.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { } },
+    { type: 'Portal', name: 'Portal_Este_X4.25_Z0.5', x: 4.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { level: 'P01R011', position: { x: -3.69, y: 2.5, z: 0.5 }, direction: { x: 1, z: 0 } } },
     { type: 'CaveDoor', name: 'CaveDoor_Norte_X0.5_Z-2.75', x: 0.5, y: 0.5, z: -2.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'Portal', name: 'Portal_Norte_X0.5_Z-3.25', x: 0.5, y: 0.5, z: -3.25, width: 1, depth: 0.25, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R005', position: { x: 0.5, y: 0.5, z: 4.64 }, direction: { x: 0, z: -1 } } },
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z3.75', x: 0.5, y: 1.5, z: 3.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },

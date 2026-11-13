@@ -21,7 +21,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -177,4 +177,92 @@ test('hurt usa un aguante por defecto de uno', function(){
   const target = entity({ hurt: true });
   assert.equal(target.getCharacteristic('hurt').maxStamina, 1);
   assert.equal(target.getCharacteristic('hurt').currentStamina, 1);
+});
+
+test('shield protege al jugador hasta que agota su duracion, incluso durante un contacto continuo', function(){
+  const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 }, hurt: { stamina: 2 }, shield: { seconds: 1 } });
+  const attacker = entity({ damage: true });
+  const game = gameWith(player, attacker);
+
+  game._updateEntities(0.5);
+  assert.equal(player.getCharacteristic('shield').remaining, 0.5);
+  assert.equal(player.getCharacteristic('hurt').currentStamina, 2);
+  assert.equal(player.getCharacteristic('life').currentLives, 3);
+  game._updateEntities(0.5);
+  assert.equal(player.getCharacteristic('shield').remaining, 0);
+  assert.equal(player.getCharacteristic('hurt').currentStamina, 1);
+  game._updateEntities(0.5);
+  assert.equal(player.getCharacteristic('hurt').currentStamina, 1);
+});
+
+test('shield indefinido protege al jugador sin hurt y a otras entidades con hurt', function(){
+  const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 }, shield: { seconds: -1 } });
+  const attacker = entity({ damage: true });
+  const game = gameWith(player, attacker);
+  game._updateEntities(1000);
+  assert.equal(player.getCharacteristic('life').currentLives, 3);
+  assert.equal(player.getCharacteristic('shield').remaining, -1);
+  assert.equal(game.dying, false);
+
+  player.setPosition(10, 10, 0);
+  const target = entity({ hurt: { stamina: 2 }, shield: { seconds: -1 } });
+  game.entities.push(target);
+  game._updateEntities(1000);
+  assert.equal(target.getCharacteristic('hurt').currentStamina, 2);
+  assert.equal(target.getCharacteristic('hurt').takeDamage(target, 2), 2);
+  assert.notEqual(target.alive, false);
+});
+
+test('shield de entidades normales caduca independientemente del orden de las entidades', function(){
+  const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 } });
+  player.setPosition(10, 10, 0);
+  const attacker = entity({ damage: true });
+  const target = entity({ hurt: { stamina: 2 }, shield: { seconds: 1 } });
+  const game = gameWith(player, attacker);
+  game.entities.push(target);
+  game._updateEntities(0.25);
+  assert.equal(target.getCharacteristic('hurt').currentStamina, 2);
+  game._updateEntities(0.75);
+  assert.equal(target.getCharacteristic('hurt').currentStamina, 1);
+  target.reset();
+  assert.equal(target.getCharacteristic('shield').remaining, 1);
+  assert.equal(target.getCharacteristic('hurt').currentStamina, 2);
+});
+
+test('shield valida la duracion, permite cero y puede desactivarse', function(){
+  for(const seconds of [-2, NaN, Infinity, '1', null]){
+    assert.throws(function(){ entity({ shield: { seconds } }); }, /Shield requiere seconds/);
+  }
+  const zero = entity({ hurt: true, shield: { seconds: 0 } });
+  assert.equal(zero.getCharacteristic('hurt').takeDamage(zero, 1), 0);
+  assert.equal(entity({ shield: false }).has('shield'), false);
+});
+
+test('shield dura 99 segundos por defecto y restablece esa duracion', function(){
+  for(const options of [true, {}]){
+    const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 }, shield: options });
+    const attacker = entity({ damage: true });
+    const game = gameWith(player, attacker);
+    game._updateEntities(98);
+    assert.equal(player.getCharacteristic('shield').remaining, 1);
+    assert.equal(player.getCharacteristic('life').currentLives, 3);
+    game._updateEntities(1);
+    assert.equal(player.getCharacteristic('life').currentLives, 2);
+    player.reset();
+    assert.equal(player.getCharacteristic('shield').remaining, 99);
+  }
+});
+
+test('shield no consume tiempo mientras la entidad esta almacenada o inactiva', function(){
+  const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 }, shield: { seconds: 3 } });
+  const other = entity({ shield: { seconds: 3 } });
+  const game = gameWith(player, other);
+  other.stored = true;
+  game._updateEntities(1);
+  assert.equal(player.getCharacteristic('shield').remaining, 2);
+  assert.equal(other.getCharacteristic('shield').remaining, 3);
+  other.stored = false;
+  other.alive = false;
+  game._updateEntities(1);
+  assert.equal(other.getCharacteristic('shield').remaining, 3);
 });

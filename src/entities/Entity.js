@@ -15,6 +15,7 @@
     life: LifeCharacteristic,
     damage: DamageCharacteristic,
     hurt: HurtCharacteristic,
+    shield: ShieldCharacteristic,
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,
@@ -98,14 +99,16 @@
   Entity.prototype.setPosition = function(x, z, y){ this.group.position.set(x, y || 0, z); };
   Entity.prototype.getPosition = function(){ return this.group.position; };
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
-  Entity.prototype.addPowerUp = function(powerUp){
-    PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes);
+  Entity.prototype.addPowerUp = function(powerUp, game){
+    PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes, game);
   };
   Entity.prototype.getPowerUpSnapshot = function(){
     return Array.from(this.powerUpEffects, function(entry){
       return {
         characteristic: entry[0],
-        options: Object.assign({}, entry[1].options),
+        options: entry[1].characteristic.getPowerUpOptions
+          ? entry[1].characteristic.getPowerUpOptions()
+          : Object.assign({}, entry[1].options),
         remaining: entry[1].remaining
       };
     });
@@ -138,6 +141,9 @@
   Entity.prototype.advancePowerUps = function(distance, game){
     PowerUpCharacteristic.advance(this, distance, game);
   };
+  Entity.prototype.expireTimedPowerUps = function(game){
+    PowerUpCharacteristic.expireTimed(this, game);
+  };
   Entity.prototype.getCollisionBoundsAt = function(x, y, z){
     if(!this.collision) return null;
     return this.characteristics.collision.getBoundsAt(this, x, y, z);
@@ -146,7 +152,8 @@
     this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
     this.velocityY = 0;
     this.isGrounded = true;
-    for(const characteristic of Object.values(this.characteristics)){
+    for(const [name, characteristic] of Object.entries(this.characteristics)){
+      if(characteristic.preservePowerUpStateOnReset && this.powerUpEffects.has(name)) continue;
       if(characteristic.resetState) characteristic.resetState();
     }
     this.alive = true;

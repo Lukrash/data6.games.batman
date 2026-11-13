@@ -328,7 +328,7 @@
     "visual": { "shape": "model" }
   },
   "BatBag": {
-    "type" : "furniture",
+    "type" : "equipment",
     "characteristics": {
       "powerUp": true,
       "view3d": { 
@@ -459,6 +459,45 @@
         "path": "./Models/BatSignal/BatSignal.gltf",
         "texture" : "./Models/BatSignal/BatSignalTexture.webp",
         "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "HockeyPuck":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 0.25 },
+        "jump": { "clip": "Walk", "speed": 1 },
+        "fall": { "clip": "Walk", "speed": 1 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/HockeyPuck/HockeyPuck.gltf", 
+        "texture" : "./Models/HockeyPuck/HockeyPuckTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.95, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "BatPowerUp": {
+    "type" : "powerUp",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatPowerUp/BatPowerUp.gltf", 
+        "texture" : "./Models/BatPowerUp/BatPowerUpTexture.webp",
+        "scale": 0.75
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }

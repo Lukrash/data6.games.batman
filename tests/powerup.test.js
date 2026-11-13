@@ -23,7 +23,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -88,6 +88,181 @@ test('colisionar concede la habilidad configurada y consume el PowerUp', functio
   assert.equal(item.group.parent, null);
   game._collectPowerUps();
   assert.equal(carrier.powerUpEffects.size, 1);
+});
+
+test('una recogida remove elimina solo habilidades adquiridas, desaparece y genera humo', function(){
+  const carrier = player(0, { planning: true });
+  const add = pickup('jump', null);
+  const remove = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'jump' } });
+  const original = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'planning' } });
+  const game = gameFor([carrier, add, remove, original]);
+  game._collectPowerUps();
+  assert.equal(carrier.has('jump'), false);
+  assert.equal(carrier.powerUpEffects.size, 0);
+  assert.equal(carrier.has('planning'), true);
+  for(const item of [add, remove, original]){
+    assert.equal(item.stored, true);
+    assert.equal(item.group.parent, null);
+  }
+  assert.equal(game.pickupSmokes.length, 3);
+  assert.equal(game._consumedPowerUps.size, 3);
+  const next = pickup('jump', null);
+  game.entities.push(next);
+  game.scene.add(next.group);
+  game._collectPowerUps();
+  assert.equal(carrier.has('jump'), true);
+});
+
+test('quitar carry adquirido devuelve los objetos almacenados', function(){
+  const carrier = player(0);
+  const stored = entity({ storable: true }, { x: 4, y: 1, z: 2 });
+  const remove = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'carry' } });
+  const game = gameFor([carrier, stored, remove]);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'carry', steps: null }));
+  carrier.getCharacteristic('carry').store(game, stored);
+  game._collectPowerUps();
+  assert.equal(carrier.has('carry'), false);
+  assert.equal(stored.stored, false);
+  assert.equal(stored.group.parent, game.scene);
+  assert.deepEqual(stored.getPosition().toArray(), [4, 1, 2]);
+});
+
+test('BatPowerUp de P01R011 concede shield durante 99 segundos y se puede volver a recoger', function(){
+  load('Levels/P01R011.js');
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const instance = context.window.P01R011.entities.find(function(e){ return e.type === 'BatPowerUp'; });
+  const item = factory.create(instance);
+  const carrier = player(instance.x, { life: { lives: 3 } });
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  const game = gameFor([carrier, item], 'P01R011');
+  game._collectPowerUps();
+  assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+  assert.equal(item.stored, true);
+  assert.equal(item.group.parent, null);
+  assert.equal(game.pickupSmokes.length, 1);
+  const attacker = entity({ collision: box, damage: true }, { x: instance.x, y: instance.y, z: instance.z });
+  game.entities.push(attacker);
+  game._updateEntities(98);
+  assert.equal(carrier.getCharacteristic('shield').remaining, 1);
+  assert.equal(carrier.getCharacteristic('life').currentLives, 3);
+  game._updateEntities(1);
+  assert.equal(carrier.has('shield'), false);
+  assert.equal(carrier.powerUpEffects.size, 0);
+  assert.equal(carrier.getCharacteristic('life').currentLives, 2);
+  const next = pickup('shield', null, { seconds: 99 });
+  game.entities.push(next);
+  next.setPosition(instance.x, instance.z, instance.y);
+  game.scene.add(next.group);
+  game._collectPowerUps();
+  assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+});
+
+test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenador y movil', function(){
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Hud', 'class Hud');
+  const Hud = vm.runInNewContext(source + '\nHud');
+  for(const filename of ['hud.json', 'hud.mobile.json']){
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
+    const shieldText = config.elements.find(function(element){ return element.id === 'hud-shield-count'; });
+    const shieldImage = config.elements.find(function(element){ return element.id === 'hud-shield'; });
+    assert.equal(shieldText.text, '{shield}');
+    assert.equal(shieldImage.src, '../Assets/Hud/shield.webp');
+    const hud = new Hud('');
+    const text = { textContent: '' };
+    hud.elements = [{ element: text, template: shieldText.text, last: null }];
+    hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
+    context.window.Hud = hud;
+    const carrier = player(0);
+    const item = pickup('shield', null, { seconds: 99 });
+    const game = gameFor([carrier, item]);
+    Object.assign(game, {
+      started: true, gameOver: false, dying: false, levelLoading: false, levelTransitioned: false,
+      _last: 0,
+      debugger: { update: function(){} },
+      _updateAnimations: function(){},
+      _updateSmoke: function(){},
+      _getCameraRelativeDirection: function(move){ return move; },
+      _respondToDoorEntry: function(){ return null; },
+      _hasNavigationEntityFallen: function(){ return false; },
+      _scheduleTick: function(){},
+      cameraManager: { controls: null, camera: {} },
+      renderer: { render: function(){} }
+    });
+    try {
+      game._updateHud();
+      assert.equal(text.textContent, '0');
+      game._tick(50);
+      assert.equal(text.textContent, '99');
+      assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+      for(let i = 1; i <= 20; i += 1) game._tick(50 + i * 50);
+      assert.equal(text.textContent, '98');
+      game.started = false;
+      game._tick(1100);
+      assert.ok(Math.abs(carrier.getCharacteristic('shield').remaining - 98) < 1e-8);
+      game.started = true;
+      for(let i = 1; i <= 1960; i += 1) game._tick(1100 + i * 50);
+      assert.equal(carrier.has('shield'), false);
+      assert.equal(text.textContent, '0');
+      carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: -1 } }));
+      game._updateHud();
+      assert.equal(text.textContent, '∞');
+      const remove = new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'shield' });
+      carrier.addPowerUp(remove, game);
+      game._updateHud();
+      assert.equal(text.textContent, '0');
+    } finally {
+      delete context.window.Hud;
+    }
+  }
+});
+
+test('shield adquirido conserva los segundos restantes al reiniciar, transferir y restaurar', function(){
+  const carrier = player(0);
+  const game = gameFor([carrier]);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: 99 } }));
+  game._updateEntities(25);
+  assert.equal(carrier.getCharacteristic('shield').remaining, 74);
+  const snapshot = carrier.getPowerUpSnapshot();
+  assert.equal(snapshot[0].options.seconds, 74);
+  carrier.reset();
+  assert.equal(carrier.getCharacteristic('shield').remaining, 74);
+  const next = player(0);
+  carrier.transferPowerUpsTo(next);
+  assert.equal(next.getCharacteristic('shield').remaining, 74);
+  const restored = player(0);
+  restored.restorePowerUps(snapshot);
+  assert.equal(restored.getCharacteristic('shield').remaining, 74);
+  const infinite = player(0);
+  infinite.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: -1 } }));
+  const saved = infinite.getPowerUpSnapshot();
+  restored.restorePowerUps(saved);
+  assert.equal(restored.getCharacteristic('shield').remaining, -1);
+});
+
+test('shield adquirido conserva su duracion durante un cambio real de nivel', async function(){
+  const carrier = player(0);
+  const next = player(0);
+  const game = gameFor([carrier], 'A');
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: 99 } }));
+  game._updateEntities(25);
+  Object.assign(game, {
+    debugger: { clearLevel: function(){}, initializeLevel: function(){} },
+    cameraManager: { applyLevelDistances: function(){}, reset: function(){} },
+    lightManager: { applyLevelConfig: function(){} },
+    onResize: function(){},
+    _setNavigationEnabled: function(){}
+  });
+  game.levelManager = new context.LevelManager(game);
+  game.levelManager.preloadedLevels.set('B', [next]);
+  game.levelManager.preloadLinkedLevels = function(){};
+  context.window.Levels = { B: { name: 'B', entities: [] } };
+  game.loadLevel('B', null, null, { keepLives: true });
+  await new Promise(setImmediate);
+  assert.equal(next.getCharacteristic('shield').remaining, 74);
+  game._updateEntities(74);
+  assert.equal(next.has('shield'), false);
 });
 
 test('planning permite corregir el rumbo en el aire y, sin ella, conserva el rumbo de despegue', function(){
@@ -319,6 +494,9 @@ test('la configuración inválida falla explícitamente', function(){
   assert.throws(function(){ pickup('jump', undefined); }, /entero positivo/);
   assert.throws(function(){ pickup('jump', 1, 'bad'); }, /opciones/);
   assert.throws(function(){ entity({ powerUp: true }, { powerUp: { characteristic: 'jump', steps: null } }); }, /colision/);
+  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'other', steps: null } }); }, /action/);
+  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', steps: 1 } }); }, /remove/);
+  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', options: {} } }); }, /remove/);
 });
 
 test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y descarte de precarga', async function(){

@@ -1,16 +1,24 @@
 (function(){
-  const allowed = ['jump', 'carry', 'pushable', 'planning'];
+  const allowed = ['jump', 'carry', 'pushable', 'planning', 'shield'];
   function PowerUpCharacteristic(options){
     if(!options || allowed.indexOf(options.characteristic) === -1){
       throw new Error('PowerUp requiere una caracteristica valida: ' + allowed.join(', '));
     }
-    if(options.steps !== null && (!Number.isInteger(options.steps) || options.steps <= 0)){
+    const action = options.action === undefined ? 'add' : options.action;
+    if(action !== 'add' && action !== 'remove'){
+      throw new Error('PowerUp requiere action: add o remove');
+    }
+    if(action === 'add' && options.steps !== null && (!Number.isInteger(options.steps) || options.steps <= 0)){
       throw new Error('PowerUp requiere steps: null o un numero entero positivo');
     }
     if(options.options !== undefined && (!options.options || typeof options.options !== 'object' || Array.isArray(options.options))){
       throw new Error('Las opciones de PowerUp deben ser un objeto');
     }
+    if(action === 'remove' && (options.steps !== undefined || options.options !== undefined)){
+      throw new Error('PowerUp remove no admite steps ni options');
+    }
     this.characteristic = options.characteristic;
+    this.action = action;
     this.options = options.options || {};
     this.steps = options.steps;
   }
@@ -20,8 +28,16 @@
   PowerUpCharacteristic.prototype.validateEntity = function(entity){
     if(!entity.collision) throw new Error('PowerUp requiere una colision configurada');
   };
-  PowerUpCharacteristic.addTo = function(entity, powerUp, characteristicTypes){
+  PowerUpCharacteristic.addTo = function(entity, powerUp, characteristicTypes, game){
     const name = powerUp.characteristic;
+    if(powerUp.action === 'remove'){
+      const effect = entity.powerUpEffects.get(name);
+      if(!effect) return;
+      if(effect.characteristic.onExpire) effect.characteristic.onExpire(game);
+      if(entity.characteristics[name] === effect.characteristic) delete entity.characteristics[name];
+      entity.powerUpEffects.delete(name);
+      return;
+    }
     if(entity.has(name) || entity.powerUpEffects.has(name)) return;
     const Characteristic = characteristicTypes[name];
     if(!Characteristic) throw new Error('Caracteristica no definida para PowerUp: ' + name);
@@ -41,6 +57,14 @@
     for(const [name, effect] of entity.powerUpEffects){
       if(effect.remaining === null || effect.remaining > 1e-9) continue;
       if(effect.characteristic.canExpire && !effect.characteristic.canExpire(entity)) continue;
+      if(effect.characteristic.onExpire) effect.characteristic.onExpire(game);
+      if(entity.characteristics[name] === effect.characteristic) delete entity.characteristics[name];
+      entity.powerUpEffects.delete(name);
+    }
+  };
+  PowerUpCharacteristic.expireTimed = function(entity, game){
+    for(const [name, effect] of entity.powerUpEffects){
+      if(!effect.characteristic.isExpired || !effect.characteristic.isExpired()) continue;
       if(effect.characteristic.onExpire) effect.characteristic.onExpire(game);
       if(entity.characteristics[name] === effect.characteristic) delete entity.characteristics[name];
       entity.powerUpEffects.delete(name);

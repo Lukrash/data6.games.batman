@@ -32,7 +32,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -142,6 +142,29 @@ test('al recoger un PowerUp aparece humo en su ubicacion', function(){
   assert.deepEqual(Array.from(spawnedSmokes[1].group.position.toArray()), [0, 0, 0]);
   assert.equal(game.pickupSmokes.length, 1);
   assert.equal(powerUp.stored, true);
+});
+
+test('checkpoint guarda y restaura el tiempo restante del shield adquirido', function(){
+  const carrier = player();
+  carrier.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'shield', options: { seconds: 99 }, steps: null
+  }));
+  carrier.getCharacteristic('shield').update(25);
+  const savePoint = checkpoint();
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities: [carrier, savePoint],
+    currentLevelName: 'A',
+    controlledEntity: carrier,
+    scene: new THREE.Scene(),
+    _consumedPowerUps: new Set()
+  });
+  game.scene.add(carrier.group, savePoint.group);
+  context.CheckpointCharacteristic.collect(game);
+  assert.equal(game.checkpoint.powerUps[0].options.seconds, 74);
+  const restored = player();
+  restored.restorePowerUps(game.checkpoint.powerUps);
+  assert.equal(restored.getCharacteristic('shield').remaining, 74);
 });
 
 test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){

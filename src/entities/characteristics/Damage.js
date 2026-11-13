@@ -34,6 +34,7 @@
     if(player && player.collision){
       if(overlaps(entityBounds, player)){
         if(!this.contacts.has(player)){
+          if(ShieldCharacteristic.isProtecting(player)) return;
           registerContact(this, player);
           if(player.has('hurt')){
             const stamina = player.getCharacteristic('hurt').takeDamage(player, this.staminaDamage);
@@ -49,6 +50,7 @@
       if(target === entity || target === player || target.alive === false || target.stored || !target.has('hurt') || !target.collision) continue;
       if(!overlaps(entityBounds, target)) continue;
       if(this.contacts.has(target)) return;
+      if(ShieldCharacteristic.isProtecting(target)) continue;
       registerContact(this, target);
       target.getCharacteristic('hurt').takeDamage(target, this.staminaDamage);
       return;

@@ -264,9 +264,18 @@ Una entidad con `powerUp` y `collision` concede una característica al entrar en
   powerUp: { characteristic: 'jump', options: { force: 8 }, steps: 10 } }
 ```
 
-`characteristic` admite `jump`, `carry`, `pushable` y `planning`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original.
+`characteristic` admite `jump`, `carry`, `pushable`, `planning` y `shield`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original. En el caso de `shield`, su duración en segundos también limita el efecto: usa `steps: null` para que solo dependa del tiempo.
 
-El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales. La BatBag de P01R004 concede `carry` indefinidamente; Batman ya posee esa característica, por lo que su configuración no cambia.
+Para quitar una característica adquirida mediante PowerUp, configura `action: 'remove'` sin `steps` ni `options`:
+
+```js
+{ type: 'BatPowerUp', x: 0, y: 0.5, z: -2,
+  powerUp: { action: 'remove', characteristic: 'shield' } }
+```
+
+La pérdida dura hasta adquirirla de nuevo; no elimina características originales. Si se elimina `carry`, los objetos almacenados vuelven a su posición inicial. Tanto al conceder como al quitar la característica, la recogida desaparece y aparece humo, incluso si la entidad ya tenía o no tenía la característica.
+
+El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
 
 ### Damage
 
@@ -287,6 +296,18 @@ Una entidad con `hurt` puede recibir daño de entidades con `damage`. Configura 
 ```
 
 Si no se indica `stamina` (o se configura `hurt: true`), el aguante inicial es 1.
+
+### Shield
+
+Una entidad con `shield` no recibe daño por contacto mientras dure la protección. Se configura dentro de `characteristics` con su duración en segundos:
+
+```json
+"shield": { "seconds": 5 }
+```
+
+`seconds` debe ser un número no negativo; si se omite (o se configura `"shield": true`), la duración predeterminada es de 99 segundos. `-1` mantiene la protección indefinidamente, por ejemplo para pruebas. El tiempo solo avanza durante la simulación activa. Al agotarse, la entidad puede recibir daño incluso si sigue en contacto con el atacante. El Shield original de una entidad se restablece al reiniciarla; el adquirido mediante PowerUp conserva el tiempo restante. La protección no evita la pérdida de vida por caer fuera del nivel.
+
+Al recoger un PowerUp de Shield, el HUD muestra los segundos restantes redondeados hacia arriba. Muestra `0` sin protección y `∞` si es indefinida. La cuenta empieza al recogerlo y se detiene durante las cargas y mientras la partida no está activa.
 
 Cómo ejecutar
 

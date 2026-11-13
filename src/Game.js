@@ -100,10 +100,12 @@
     hud.setVisible(visible);
     if(!visible) return;
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    const shield = this.controlledEntity && this.controlledEntity.getCharacteristic('shield');
     hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',
+      shield: shield ? (shield.remaining === -1 ? '∞' : Math.max(0, Math.ceil(shield.remaining - 1e-9))) : 0,
       level: this.currentLevelName || (this.level && this.level.name) || '-'
     });
   };
@@ -299,7 +301,7 @@
         });
         if(!touches) continue;
         if(!levelName) throw new Error('No se puede guardar el PowerUp sin nombre de nivel');
-        entity.addPowerUp(item.getCharacteristic('powerUp'));
+        entity.addPowerUp(item.getCharacteristic('powerUp'), this);
         if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
         this._consumedPowerUps.add(this._powerUpKey(levelName, index));
         item.stored = true;
@@ -348,11 +350,13 @@
     if(this.started && !this.gameOver && !this.dying){
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
+      this._updateShields(dt);
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
-      this._updateEntities(dt);
+      this._updateEntities(dt, true);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
+    this._updateHud();
     if(this.cameraManager.controls && this.cameraManager.controls.update) this.cameraManager.controls.update(); this.renderer.render(this.scene, this.cameraManager.camera);
     this._scheduleTick();
   };
@@ -368,9 +372,17 @@
     this.renderer.render(this.scene, this.cameraManager.camera);
     this._scheduleTick();
   };
+  Game.prototype._updateShields = function(dt){
+    for(const entity of this.entities){
+      if(entity.alive === false || entity.stored || !entity.has('shield')) continue;
+      entity.getCharacteristic('shield').update(dt);
+      entity.expireTimedPowerUps(this);
+    }
+  };
   // Actualiza el movimiento de persecución y el contacto con los enemigos.
-  Game.prototype._updateEntities = function(dt){
+  Game.prototype._updateEntities = function(dt, shieldsUpdated){
     if(!this.controlledEntity) return;
+    if(!shieldsUpdated) this._updateShields(dt);
     for(const entity of this.entities){
       if(entity === this.controlledEntity || entity.alive === false || entity.stored) continue;
       if(entity.has('chase')) entity.getCharacteristic('chase').update(this, entity, dt);
