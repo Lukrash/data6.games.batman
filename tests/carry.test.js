@@ -26,6 +26,9 @@ load('src/entities/characteristics/Jump.js');
 load('src/entities/characteristics/Carry.js');
 load('src/LevelManager.js');
 load('src/Game.js');
+for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 'GamePhysics', 'GameLoop']){
+  load('src/' + name + '.js');
+}
 
 function makeEntity(x, y, z, width, height, bottom, characteristics){
   const entity = {
@@ -121,6 +124,10 @@ test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', fu
   };
   const sandbox = vm.createContext(globals);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'Game.js'), 'utf8'), sandbox);
+  for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 'GamePhysics', 'GameLoop']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', name + '.js'), 'utf8'), sandbox);
+  }
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameBootstrap.js'), 'utf8'), sandbox);
   const game = window.GameInstance;
   game.started = true;
   let calls = 0;

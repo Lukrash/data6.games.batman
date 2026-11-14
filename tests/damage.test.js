@@ -29,6 +29,9 @@ context.View3dCharacteristic.prototype.load = function(){ return Promise.resolve
 load('src/entities/Entity.js');
 load('src/entities/EntityFactory.js');
 load('src/Game.js');
+for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 'GamePhysics', 'GameLoop']){
+  load('src/' + name + '.js');
+}
 
 const box = [{ boundingBox: { width: 1, height: 1, depth: 1 } }];
 function entity(characteristics, type){

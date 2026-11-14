@@ -1,0 +1,78 @@
+// Daño, HUD y efectos visuales temporales.
+(function(){
+  const Game = window.Game;
+  if(!Game) throw new Error('Game no encontrado para GameEffects');
+  // Gestiona el daño recibido por la entidad controlada y muestra Game Over cuando corresponde.
+  Game.prototype.onControlledEntityHit = function(){
+    if(this.gameOver || this.dying) return;
+    const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    if(!life) return;
+    life.lose();
+    const player = this.controlledEntity;
+    this.dying = true;
+    player.group.visible = false;
+    this.smoke = new SmokeEffect(player.group.position, { duration: 1 });
+    this.scene.add(this.smoke.group);
+    this._smokeCallback = function(){
+      player.group.visible = true;
+      this._finishLifeLoss(life);
+    }.bind(this);
+  };
+  // Aplica la consecuencia de perder una vida una vez terminado el humo.
+  Game.prototype._finishLifeLoss = function(life){
+    if(!life.isAlive()){
+      this.gameOver = true;
+      this.started = false;
+      this.levelManager.unloadAllLevels();
+      this.cameraManager.controls.enabled = false;
+      this._setNavigationEnabled(false);
+      this.mainMenu.hide();
+      this.gameOverMenu.show();
+      return;
+    }
+    this.resetLevel();
+  };
+  // Muestra el HUD solo con un nivel en pantalla y actualiza sus valores.
+  Game.prototype._updateHud = function(){
+    const hud = window.Hud;
+    if(!hud) return;
+    const visible = !!(this.started && !this.gameOver && this.entities.length);
+    hud.setVisible(visible);
+    if(!visible) return;
+    const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
+    const shield = this.controlledEntity && this.controlledEntity.getCharacteristic('shield');
+    hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
+    hud.update({
+      lives: life ? life.currentLives : '-',
+      maxLives: life ? life.maxLives : '-',
+      shield: shield ? (shield.remaining === -1 ? '∞' : Math.max(0, Math.ceil(shield.remaining - 1e-9))) : 0,
+      level: this.currentLevelName || (this.level && this.level.name) || '-'
+    });
+  };
+  // Avanza el humo de muerte y, al terminar, ejecuta la acción pendiente.
+  Game.prototype._updateSmoke = function(dt){
+    if(!this.smoke) return;
+    if(this.smoke.update(dt)) return;
+    this.smoke.dispose();
+    this.smoke = null;
+    this.dying = false;
+    const callback = this._smokeCallback;
+    this._smokeCallback = null;
+    if(callback) callback();
+  };
+  Game.prototype._spawnPickupSmoke = function(position){
+    if(!this.pickupSmokes) this.pickupSmokes = [];
+    const smoke = new SmokeEffect(position, { duration: 0.65 });
+    this.scene.add(smoke.group);
+    this.pickupSmokes.push(smoke);
+  };
+  Game.prototype._updatePickupSmokes = function(dt){
+    if(!this.pickupSmokes) return;
+    for(let index = this.pickupSmokes.length - 1; index >= 0; index -= 1){
+      const smoke = this.pickupSmokes[index];
+      if(smoke.update(dt)) continue;
+      smoke.dispose();
+      this.pickupSmokes.splice(index, 1);
+    }
+  };
+})();

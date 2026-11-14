@@ -9,7 +9,7 @@ Una entidad puede actuar como checkpoint si su definición incluye `"checkpoint"
 
 La característica `CheckpointCharacteristic` gestiona la recogida, la persistencia, la restauración y la conexión con el menú; `Game` delega en ella desde el bucle y el reinicio.
 
-- `Game.js` — `Game._tick`
+- `GameLoop.js` — `Game._tick`
   - `Debug.js` — `Debug.update`
     - `Entity.js` — `Entity.getCollisionBoundsAt`
       - `Collision.js` — `CollisionCharacteristic.getBoundsAt`
@@ -24,23 +24,23 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
       - `PointLightController.js` — `PointLightController.getDebugText`
       - `SpotLightController.js` — `SpotLightController.getDebugText`
     - `CameraManager.js` — `CameraManager.getDebugDistance`
-  - `Game.js` — `Game._updateHud`
+  - `GameEffects.js` — `Game._updateHud`
     - `Hud.js` — `Hud.setVisible`
     - `Entity.js` — `Entity.getCharacteristic`
     - `Entity.js` — `Entity.has`
     - `Hud.js` — `Hud.setImageState`
     - `Hud.js` — `Hud.update`
-  - `Game.js` — `Game._continueAfterLevelTransition`
-    - `Game.js` — `Game._scheduleTick`
-      - `Game.js` — `Game._tick`
-  - `Game.js` — `Game._updateAnimations`
+  - `GameLoop.js` — `Game._continueAfterLevelTransition`
+    - `GameLoop.js` — `Game._scheduleTick`
+      - `GameLoop.js` — `Game._tick`
+  - `GameLoop.js` — `Game._updateAnimations`
     - `Entity.js` — `Entity.has`
     - `Entity.js` — `Entity.getCharacteristic`
     - `Animation.js` — `AnimationCharacteristic.update`
-  - `Game.js` — `Game._updateSmoke`
+  - `GameEffects.js` — `Game._updateSmoke`
     - `SmokeEffect.js` — `SmokeEffect.update`
     - `SmokeEffect.js` — `SmokeEffect.dispose`
-    - `Game.js` — `Game._finishLifeLoss`
+    - `GameEffects.js` — `Game._finishLifeLoss`
       - `Life.js` — `LifeCharacteristic.isAlive`
       - `LevelManager.js` — `LevelManager.unloadAllLevels`
         - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
@@ -48,13 +48,13 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
           - `Animation.js` — `AnimationCharacteristic.dispose`
           - `LevelManager.js` — `LevelManager.disposeObject`
         - `Debug.js` — `Debug.clearLevel`
-      - `Game.js` — `Game._setNavigationEnabled`
+      - `GamePhysics.js` — `Game._setNavigationEnabled`
         - `Entity.js` — `Entity.getCharacteristic`
         - `Navigation.js` — `NavigationCharacteristic.setEnabled`
           - `Navigation.js` — `NavigationCharacteristic.clear`
       - `Menu.js` — `Menu.hide`
       - `Menu.js` — `Menu.show`
-      - `Game.js` — `Game.resetLevel`
+      - `GameLifecycle.js` — `Game.resetLevel`
         - `LevelManager.js` — `LevelManager.resetLevel`
           - `Entity.js` — `Entity.reset`
             - `Entity.js` — `Entity.setPosition`
@@ -66,7 +66,7 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
           - `CameraManager.js` — `CameraManager.reset`
   - `Entity.js` — `Entity.getCharacteristic`
   - `Navigation.js` — `NavigationCharacteristic.getDirection`
-  - `Game.js` — `Game._getCameraRelativeDirection`
+  - `GameInput.js` — `Game._getCameraRelativeDirection`
   - `Entity.js` — `Entity.resolveMovementDirection`
     - `Planning.js` — `PlanningCharacteristic.resolveMovementDirection`
       - `Entity.js` — `Entity.getCharacteristic`
@@ -74,12 +74,12 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
       - `Entity.js` — `Entity.has`
       - `Movement.js` — `MovementCharacteristic.getAirDirection`
   - `Entity.js` — `Entity.getPosition`
-  - `Game.js` — `Game._respondToDoorEntry`
+  - `GamePhysics.js` — `Game._respondToDoorEntry`
     - `Entity.js` — `Entity.getCollisionBoundsAt`
     - `Collision.js` — `CollisionCharacteristic.overlapsAny`
       - `Collision.js` — `CollisionCharacteristic.overlaps2d`
       - `Collision.js` — `CollisionCharacteristic.overlapsY`
-  - `Game.js` — `Game._entityCollides`
+  - `GamePhysics.js` — `Game._entityCollides`
     - `Entity.js` — `Entity.getCharacteristic`
     - `Collision.js` — `CollisionCharacteristic.collidesAt`
       - `Collision.js` — `CollisionCharacteristic.getBoundsAt`
@@ -89,25 +89,25 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
         - `Portal.js` — `PortalCharacteristic.getDestination`
         - `Entity.js` — `Entity.getCollisionBoundsAt`
         - `Collision.js` — `CollisionCharacteristic.overlapsAny`
-        - `Game.js` — `Game.loadLevel`
+        - `GameLifecycle.js` — `Game.loadLevel`
           - `LevelManager.js` — `LevelManager.loadLevel`
             - `Entity.js` — `Entity.getCharacteristic`
             - `StaticGeometryBatch.js` — `StaticGeometryBatch.clear`
             - `Debug.js` — `Debug.clearLevel`
             - `CameraManager.js` — `CameraManager.applyLevelDistances`
             - `LightManager.js` — `LightManager.applyLevelConfig`
-            - `Game.js` — `Game.onResize`
+            - `GameLifecycle.js` — `Game.onResize`
               - `CameraManager.js` — `CameraManager.onResize`
             - `Entity.js` — `Entity.reset`
             - `EntityFactory.js` — `EntityFactory.create`
             - `Entity.js` — `Entity.has`
             - `Entity.js` — `Entity.transferPowerUpsTo`
-            - `Game.js` — `Game._applyConsumedPowerUps`
+            - `GamePowerUps.js` — `Game._applyConsumedPowerUps`
               - `Entity.js` — `Entity.has`
-              - `Game.js` — `Game._powerUpKey`
+              - `GamePowerUps.js` — `Game._powerUpKey`
             - `LevelManager.js` — `LevelManager.placeAtEntryPoint`
             - `Debug.js` — `Debug.initializeLevel`
-            - `Game.js` — `Game._setNavigationEnabled`
+            - `GamePhysics.js` — `Game._setNavigationEnabled`
             - `StaticGeometryBatch.js` — `StaticGeometryBatch.build`
             - `LevelManager.js` — `LevelManager.preloadLinkedLevels`
               - `Entity.js` — `Entity.has`
@@ -120,11 +120,11 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
       - `Collision.js` — `CollisionCharacteristic.overlapsAny`
       - `Pushable.js` — `PushableCharacteristic.allowsPass`
         - `Pushable.js` — `PushableCharacteristic.push`
-          - `Game.js` — `Game._entityCollides`
+          - `GamePhysics.js` — `Game._entityCollides`
           - `Entity.js` — `Entity.getCharacteristic`
           - `Movement.js` — `MovementCharacteristic.turn`
             - `Entity.js` — `Entity.has`
-  - `Game.js` — `Game._continueAfterLevelTransition`
+  - `GameLoop.js` — `Game._continueAfterLevelTransition`
   - `Gravity.js` — `GravityCharacteristic.applyCeiling`
     - `Entity.js` — `Entity.getCharacteristic`
     - `Entity.js` — `Entity.getCollisionBoundsAt`
@@ -160,7 +160,7 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
         - `Jump.js` — `JumpCharacteristic.getPhase`
       - `Carry.js` — `CarryCharacteristic.onExpire`
         - `Entity.js` — `Entity.reset`
-  - `Game.js` — `Game._updateNavigatedEntities`
+  - `GameLoop.js` — `Game._updateNavigatedEntities`
     - `Entity.js` — `Entity.has`
     - `Entity.js` — `Entity.getPosition`
     - `Entity.js` — `Entity.getCharacteristic`
@@ -168,11 +168,11 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
       - `Navigation.js` — `NavigationCharacteristic.getDirection`
       - `Entity.js` — `Entity.resolveMovementDirection`
       - `Entity.js` — `Entity.getPosition`
-      - `Game.js` — `Game._entityCollides`
+      - `GamePhysics.js` — `Game._entityCollides`
       - `Gravity.js` — `GravityCharacteristic.getGroundY`
       - `Entity.js` — `Entity.update`
     - `Entity.js` — `Entity.advancePowerUps`
-  - `Game.js` — `Game._collectPowerUps`
+  - `GamePowerUps.js` — `Game._collectPowerUps`
     - `Entity.js` — `Entity.has`
     - `Entity.js` — `Entity.getPosition`
     - `Entity.js` — `Entity.getCollisionBoundsAt`
@@ -181,8 +181,8 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
     - `Entity.js` — `Entity.addPowerUp`
       - `PowerUp.js` — `PowerUpCharacteristic.addTo`
         - `Entity.js` — `Entity.has`
-    - `Game.js` — `Game._powerUpKey`
-  - `Game.js` — `Game._updateEntities`
+    - `GamePowerUps.js` — `Game._powerUpKey`
+  - `GameLoop.js` — `Game._updateEntities`
     - `Entity.js` — `Entity.has`
     - `Entity.js` — `Entity.getCharacteristic`
     - `Chase.js` — `ChaseCharacteristic.update`
@@ -192,11 +192,11 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
         - `Planning.js` — `PlanningCharacteristic.canChangeDirection`
         - `Chase.js` — `isFree`
           - `Chase.js` — `nextOf`
-          - `Game.js` — `Game._entityCollides`
+          - `GamePhysics.js` — `Game._entityCollides`
         - `Chase.js` — `ChaseCharacteristic.changeDirection`
           - `Chase.js` — `isFree`
         - `Chase.js` — `nextOf`
-        - `Game.js` — `Game._entityCollides`
+        - `GamePhysics.js` — `Game._entityCollides`
       - `Gravity.js` — `GravityCharacteristic.getGroundY`
       - `Entity.js` — `Entity.update`
     - `Damage.js` — `DamageCharacteristic.update`
@@ -211,13 +211,13 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
       - `Entity.js` — `Entity.has`
       - `Entity.js` — `Entity.getCharacteristic`
       - `Hurt.js` — `HurtCharacteristic.takeDamage`
-      - `Game.js` — `Game.onControlledEntityHit`
+      - `GameEffects.js` — `Game.onControlledEntityHit`
         - `Entity.js` — `Entity.getCharacteristic`
         - `Life.js` — `LifeCharacteristic.lose`
-  - `Game.js` — `Game._hasNavigationEntityFallen`
+  - `GamePhysics.js` — `Game._hasNavigationEntityFallen`
     - `Entity.js` — `Entity.getPosition`
-  - `Game.js` — `Game.onControlledEntityHit`
-  - `Game.js` — `Game._scheduleTick`
+  - `GameEffects.js` — `Game.onControlledEntityHit`
+  - `GameLoop.js` — `Game._scheduleTick`
 Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 ## Estado del desarrollo
@@ -330,13 +330,17 @@ python -m http.server 8000
 
 ## Estructura funcional
 
-- `src/Game.js`: inicialización, entrada de teclado, cámara, iluminación, colisiones y ciclo principal.
+- `src/Game.js` y `src/GameBootstrap.js`: definición, configuración e inicio de la instancia.
+- `src/GameLifecycle.js`: inicio, reinicio y navegación entre menús y niveles.
+- `src/GameInput.js`: entrada de teclado y acciones directas del jugador.
+- `src/GameEffects.js`: daño, HUD y efectos visuales temporales.
+- `src/GamePowerUps.js`: recogida y persistencia de PowerUps.
+- `src/GamePhysics.js`: colisiones, soportes y movimiento inducido por el mundo.
+- `src/GameLoop.js`: ciclo principal y actualización de sistemas por frame.
 - `Entities/entities.json`: catálogo de entidades disponibles y sus características.
 - `src/entities/Entity.js`: entidad genérica que interpreta las características y acciones.
 - `src/entities/EntityFactory.js`: crea entidades a partir del catálogo JSON.
 - `src/entities/characteristics/`: implementación independiente de cada característica (`Movement.js`, `Gravity.js`, `Collision.js`, `Jump.js`, `Chase.js`, `Navigation.js`, `Life.js`, `Hurt.js` y `View3d.js`).
-- `src/Game.js`: escena, límites y cajas de colisión de las entidades.
-- `src/Game.js`: actualización de entidades, colisiones y reglas del juego.
 - `Levels/Level1.js`: definición de la pantalla inicial, sus modelos y las posiciones de inicio.
 - `Levels/Level2.js`: nivel básico de prueba conectado mediante portales.
 - `Menus/GameOver.json`: configuración del título, botones y acciones del menú Game Over.
@@ -605,7 +609,7 @@ Ejemplo de una entidad con modelo, navegación y colisión:
 }
 ```
 
-La implementación de cada característica está en su propio fichero dentro de `src/entities/characteristics/`. `Entity.js` instancia las características declaradas y `Game.js` ejecuta las acciones que proporcionan.
+La implementación de cada característica está en su propio fichero dentro de `src/entities/characteristics/`. `Entity.js` instancia las características declaradas y los módulos `Game*.js` coordinan sus acciones durante el juego.
 
 `collision` también puede ser un array para definir varios volúmenes de colisión. Cada elemento puede contener un `boundingBox` o un `radius`; la entidad colisiona si cualquiera de ellos se solapa:
 

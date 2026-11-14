@@ -33,6 +33,9 @@ load('src/entities/EntityFactory.js');
 load('src/StaticGeometryBatch.js');
 load('src/LevelManager.js');
 load('src/Game.js');
+for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 'GamePhysics', 'GameLoop']){
+  load('src/' + name + '.js');
+}
 
 function entity(characteristics, instance){
   return new context.Entity({ characteristics, visual: {} }, instance || {});
