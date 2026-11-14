@@ -1,18 +1,18 @@
 ---
 name: level-doors
 description: "Create or update doors in this game's JavaScript level files. Use when placing, moving, rotating, linking, or correcting level doors, doorways, thresholds, or their portals."
-argument-hint: "Level file, door type, wall side and position, and destination if applicable"
+argument-hint: "Level file, door and threshold tile types, wall side and position, and destination if applicable"
 ---
 
 # Creating and Updating Level Doors
 
 Use this workflow for doors in `Levels/*.js`. Preserve unrelated entities, level settings, and existing user changes. Do not create a complete level or change another level unless the request requires it.
 
-## 1. Ask for the level, sides and door type
+## 1. Ask for the level, sides and types
 
-1. As the first step, read `Entities/entities.json` and list the names of all definitions whose top-level `type` is `"door"`. Use those names as the available door types; do not rely on a hard-coded list.
-2. Before inspecting or editing the level, ask the user together which level to modify, on which sides (`oeste`, `este`, `norte`, or `sur`) doors are needed, and which of the listed door types to use. Ask even when these values were already supplied, offering them for confirmation. Use the question tool when available.
-3. Proceed only after the user confirms a level, valid sides and an available door type. If the user declines or the answer is invalid, do not choose defaults or modify files; explain what is needed.
+1. As the first step, read `Entities/entities.json` and list the names of all definitions whose top-level `type` is `"door"` and those whose top-level `type` is `"tile"`. Use those names as the available door and threshold tile types; do not rely on hard-coded lists.
+2. Before inspecting or editing the level, ask the user together which level to modify, on which sides (`oeste`, `este`, `norte`, or `sur`) doors are needed, which listed door type to use, and which listed tile type to use for the thresholds. Allow a common tile type or a selection for each door. Ask even when these values were already supplied, offering them for confirmation. Use the question tool when available.
+3. Proceed only after the user confirms a level, valid sides, an available door type, and an available threshold tile type for every requested door. If the user declines or the answer is invalid, do not choose defaults or modify files; explain what is needed.
 
 ## 2. Inspect and confirm the request
 
@@ -25,7 +25,9 @@ Use this workflow for doors in `Levels/*.js`. Preserve unrelated entities, level
 - Follow the existing level's elevation, floor and wall layout; levels can use different heights and door dimensions. Do not blindly replace existing instance dimensions or collision definitions.
 - For a new standard ground-level doorway, place the door center `0.25` units outside the floor boundary. Use door `rotation.y`: west `0`, east `180`, north `-90`, south `90`. Use the project's neighboring entries for the other dimensions and position values.
 - A standard doorway spans two perimeter wall segments. Remove only walls that obstruct the requested opening and avoid duplicate or floating wall segments. Preserve other walls and doors.
-- Where needed for a new doorway, add two threshold tiles of the existing floor type, immediately outside the boundary under the door, at transverse coordinates `center - 0.5` and `center + 0.5`. Follow the existing floor height, tile format and `_Door` naming convention. Do not duplicate existing threshold tiles or change the main floor layout.
+- Where needed for a new doorway, add two threshold tiles of the confirmed type for that door, immediately outside the boundary under the door, at transverse coordinates `center - 0.5` and `center + 0.5`. Follow the existing tile format and `_Door` naming convention; position the tile surfaces at the doorway's lower edge using their actual collision geometry. Do not duplicate existing threshold tiles or change the main floor layout. Preserve existing thresholds when updating a door unless the user explicitly requests their replacement; ask how to resolve a conflict with the confirmed type rather than adding overlapping tiles.
+- Whenever creating a door elevated above the main floor, fill the entire gap under it across the doorway width with `EyeWall` segments, from the floor's upper surface to the door's lower edge. Follow the elevated-door placement conventions in [level-walls](../level-walls/SKILL.md), including the outward offset, without creating unrelated perimeter walls. Reuse existing correctly placed segments and preserve the doorway and portal clearance.
+- Calculate the fill using the actual collision geometry of the floor, door, and `EyeWall`; changing an instance's `height` does not necessarily change its collision box. If the gap cannot be filled exactly with the available geometry without overlap or obstruction, ask the user how to resolve it instead of leaving a gap or silently changing the door elevation.
 - Name instances consistently with the level, such as `CaveDoor_Oeste_X-2.75_Z0.5`. When moving or replacing an existing door, update its related doorway elements as needed without leaving duplicates.
 
 ## 4. Configure the portal
@@ -38,6 +40,8 @@ Use this workflow for doors in `Levels/*.js`. Preserve unrelated entities, level
 ## 5. Validate
 
 - Check the door side, position, rotation, elevation, opening, thresholds and portal against the requested layout. Verify that every created instance has a valid type and that no doorway elements overlap or are duplicated.
+- Verify new threshold tiles use the confirmed type for each door and their collision surfaces meet the doorway's lower edge.
+- For each newly created elevated door, verify using collision bounds that `EyeWall` covers the full width and height from the floor surface to the door's lower edge, with the required outward offset and no gaps, duplicates, or overlap with the doorway or portal.
 - Verify that each added door's portal has one white point light in the correct outward position and at the appropriate elevation, without duplicate lights.
 - For each functional link, verify that the destination exists, the arrival is clear of the destination portal, the facing points inward, and any requested return link leads back correctly.
 - Run `node --check` on every modified level file. Run relevant existing tests when the change affects gameplay or transitions.
