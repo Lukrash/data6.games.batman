@@ -6,9 +6,8 @@ const P01R007 = {
   ],
   lights: [
     { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: -1.5, y: 3, z: 3.5 }, color: { r: 255, g: 255, b: 255 } }, //Oeste
-    { type: 'point', position: { x: -1.5, y: 3, z: 0 }, color: { r: 255, g: 255, b: 255 } }, //NorOeste
-    { type: 'point', position: { x: -1.5, y: 3, z: -3.5 }, color: { r: 255, g: 255, b: 255 } }, //SurEste
+    { type: 'point', position: { x: 0.5, y: 3, z: -4.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: 0.5, y: 3, z: 5.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 1, z: 0.5 },

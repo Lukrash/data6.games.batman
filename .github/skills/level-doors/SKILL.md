@@ -33,10 +33,12 @@ Use this workflow for doors in `Levels/*.js`. Preserve unrelated entities, level
 - Preserve the existing portal when it is already correct. When a portal is needed, place it `0.5` units outward from the door center. Standard portal dimensions are `width: 0.25, depth: 1` for west/east and `width: 1, depth: 0.25` for north/south; use the existing level's height and elevation. Portal `rotation.y` is west `0`, east `180`, north/south `0`. Follow the level's instance format and `Portal_<Borde>_X..._Z...` naming.
 - A configured destination uses `portal: { level: '...', position: { x, y, z }, direction: { x, z } }`. Position the arrival inside the destination room at floor level, clear of the destination portal, and face toward the interior. Confirm values against the actual destination layout.
 - `portal: {}` is an unlinked portal, not a working transition. Preserve intentionally unlinked portals unless linking is requested. For a requested two-way connection, configure and verify the reciprocal destination in the other level; do not silently alter unrelated links.
+- For each door added, add a white point light behind its portal, whether linked or unlinked, to the level's `lights` array. Use `{ type: 'point', position: { x, y, z }, color: { r: 255, g: 255, b: 255 } }`. Align it with the portal's transverse coordinate and place it `0.25` units farther outward: west `x - 0.25`, east `x + 0.25`, north `z - 0.25`, south `z + 0.25`. Use `y: 3` as in `P01R008`, adjusting for the doorway's elevation where necessary. Reuse an existing matching light instead of duplicating it, and preserve unrelated lights.
 
 ## 5. Validate
 
 - Check the door side, position, rotation, elevation, opening, thresholds and portal against the requested layout. Verify that every created instance has a valid type and that no doorway elements overlap or are duplicated.
+- Verify that each added door's portal has one white point light in the correct outward position and at the appropriate elevation, without duplicate lights.
 - For each functional link, verify that the destination exists, the arrival is clear of the destination portal, the facing points inward, and any requested return link leads back correctly.
 - Run `node --check` on every modified level file. Run relevant existing tests when the change affects gameplay or transitions.
 - Report the modified levels, door placement, link status and validation results. Explicitly identify any remaining unlinked portal or limitation.

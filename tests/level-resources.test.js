@@ -13,6 +13,38 @@ for(const name of ['Ambient', 'Hemisphere', 'Point', 'Spot', 'Directional']) loa
 load('src/lights/LightManager.js');
 load('src/Debug.js');
 
+test('cada portal de los niveles tiene una luz point blanca detras y no hay otras', function(){
+  const directions = {
+    Oeste: { axis:'x', other:'z', offset:-0.25 },
+    Este: { axis:'x', other:'z', offset:0.25 },
+    Norte: { axis:'z', other:'x', offset:-0.25 },
+    Sur: { axis:'z', other:'x', offset:0.25 }
+  };
+  const levelsDir = path.join(__dirname, '..', 'Levels');
+  for(const file of fs.readdirSync(levelsDir).filter(function(name){ return name.endsWith('.js'); })){
+    const levelContext = vm.createContext({ window:{} });
+    vm.runInContext(fs.readFileSync(path.join(levelsDir, file), 'utf8'), levelContext, { filename:file });
+    const level = levelContext.window.Levels[path.basename(file, '.js')];
+    const portals = level.entities.filter(function(entity){ return entity.type === 'Portal'; });
+    const points = level.lights.filter(function(light){ return light.type === 'point'; });
+    assert.equal(points.length, portals.length, file);
+    for(const portal of portals){
+      const direction = directions[portal.name.split('_')[1]];
+      assert.ok(direction, file + ': ' + portal.name);
+      const matches = points.filter(function(light){
+        return Math.abs(light.position[direction.axis] - portal[direction.axis] - direction.offset) < 1e-9 &&
+          light.position[direction.other] === portal[direction.other];
+      });
+      assert.equal(matches.length, 1, file + ': ' + portal.name);
+      const light = matches[0];
+      assert.ok(light.position.y > portal.y + portal.height / 2, file + ': ' + portal.name);
+      assert.equal(light.color.r, 255);
+      assert.equal(light.color.g, 255);
+      assert.equal(light.color.b, 255);
+    }
+  }
+});
+
 test('al cambiar de nivel se liberan sombras y ayudas de las luces anteriores', function(){
   const scene = new THREE.Scene();
   const manager = new context.window.LightManager(scene, {

@@ -15,6 +15,25 @@ function bounds(definition, instance, position){
   return new Collision(definition.characteristics.collision).getBoundsAt({ instance }, position.x, position.y, position.z);
 }
 
+test('cada portal de P01R008 tiene una luz justo detras a altura 3', function(){
+  const level = levels.P01R008;
+  const lights = level.lights.filter(function(light){ return light.type === 'point'; });
+  assert.equal(lights.length, 3);
+  for(const [side, axis, otherAxis, direction, size] of [
+    ['Norte', 'z', 'x', -1, 'depth'],
+    ['Sur', 'z', 'x', 1, 'depth'],
+    ['Este', 'x', 'z', 1, 'width']
+  ]){
+    const portal = level.entities.find(function(e){ return e.name.startsWith('Portal_' + side + '_'); });
+    const matches = lights.filter(function(light){
+      const offset = (light.position[axis] - portal[axis]) * direction;
+      return light.position.y === 3 && light.position[otherAxis] === portal[otherAxis] &&
+        offset > portal[size] / 2 && offset <= 0.25;
+    });
+    assert.equal(matches.length, 1, side);
+  }
+});
+
 test('P01R008 tiene suelo 6 por 6, paredes y tres puertas centradas', function(){
   const entities = levels.P01R008.entities;
   const floor = entities.filter(function(e){ return e.type === 'CaveTile' && !e.name.endsWith('_Door'); });

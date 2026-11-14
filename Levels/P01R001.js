@@ -13,8 +13,8 @@ const P01R001 = {
       angle: 10 ,
       penumbra: 0.3,
     },
-    { type: 'point', position: { x: -3, y: 3, z: -1.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 2, y: 3, z: -1.5 }, color: { r: 255, g: 255, b: 255 } }
+    { type: 'point', position: { x: 4.25, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: -0.45, y: 3, z: -1.45 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: -3.75, y: 5, z: 0.5, width: 1, depth: 1, height: 2 ,rotation: { x: 0, y: -90, z: 0 } },

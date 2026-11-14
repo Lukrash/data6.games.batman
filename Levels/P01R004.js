@@ -6,6 +6,9 @@ const P01R004 = {
   ],
   lights: [
     { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.6 },
+    { type: 'point', position: { x: -4.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: 5.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
+    { type: 'point', position: { x: 0.5, y: 3, z: 5.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
     { type: 'Batman', name: 'Batman_Level5_X0.5_Z0.5', x: 0.5, y: 1, z: 0.5 },
