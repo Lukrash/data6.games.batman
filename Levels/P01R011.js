@@ -74,7 +74,8 @@ const P01R011 = {
     { type: 'CaveWall', name: 'CaveWall_Sur_X3_Z2.5', x: 3, y: 0.5, z: 2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWallWindow', name: 'CaveWall_Sur_X4_Z2.5', x: 4, y: 0.5, z: 2.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //HockeyPuck
-    { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1 },
+    { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 1, y: 0.5, z: 0, width: 1, depth: 1, height: 1 },
+    { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 0, y: 0.5, z: 1, width: 1, depth: 1, height: 1 },
     //BatPowerUp
     { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 3, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'shield', options: { seconds: 10 }, steps: null } }
   ]

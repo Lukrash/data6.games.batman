@@ -319,7 +319,9 @@
     this._updateAnimations(dt);
     this._updateSmoke(dt);
     this._updatePickupSmokes(dt);
+    let supportSnapshot = null;
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
+      supportSnapshot = this._snapshotEntitySupports();
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
       const facing = move.clone();
@@ -354,6 +356,7 @@
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);
+      if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
     this._updateHud();
@@ -389,6 +392,94 @@
       if(entity.has('patrol')) entity.getCharacteristic('patrol').update(this, entity, dt);
       if(entity.has('damage')) entity.getCharacteristic('damage').update(this, entity);
     }
+  };
+  // Recuerda la superficie bajo cada entidad antes de mover las plataformas.
+  Game.prototype._snapshotEntitySupports = function(){
+    const snapshot = new Map();
+    const tolerance = 1e-6;
+    for(const entity of this.entities){
+      const position = entity.getPosition();
+      const record = {
+        position: { x:position.x, y:position.y, z:position.z },
+        support: null
+      };
+      snapshot.set(entity, record);
+      if(entity.stored || !entity.collision || !entity.isGrounded) continue;
+      const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
+      if(!bounds) continue;
+      for(const support of this.entities){
+        if(support === entity || support.stored || !support.collision || support.has('portal')) continue;
+        const supportPosition = support.getPosition();
+        const supportBounds = support.getCollisionBoundsAt(supportPosition.x, supportPosition.y, supportPosition.z);
+        if(!supportBounds) continue;
+        const touching = bounds.some(function(bound){
+          return supportBounds.some(function(supportBound){
+            return CollisionCharacteristic.overlaps2d(bound, supportBound)
+              && Math.abs(bound.minY - supportBound.maxY) <= tolerance;
+          });
+        });
+        if(touching){
+          record.support = support;
+          break;
+        }
+      }
+    }
+    return snapshot;
+  };
+  // Traslada a las entidades apoyadas sobre plataformas que se movieron durante este frame.
+  Game.prototype._syncEntitySupports = function(snapshot){
+    const processed = new Set();
+    const processing = new Set();
+    const sync = function(entity){
+      if(processed.has(entity) || processing.has(entity)) return;
+      const record = snapshot.get(entity);
+      if(!record || !record.support || entity.stored || record.support.stored) return;
+      processing.add(entity);
+      sync(record.support);
+      const supportRecord = snapshot.get(record.support);
+      const supportPosition = record.support.getPosition();
+      const supportStart = supportRecord ? supportRecord.position : supportPosition;
+      const supportDelta = {
+        x:supportPosition.x - supportStart.x,
+        y:supportPosition.y - supportStart.y,
+        z:supportPosition.z - supportStart.z
+      };
+      const position = entity.getPosition();
+      const movedBySelf = Math.abs(position.x - record.position.x) > 1e-6
+        || Math.abs(position.z - record.position.z) > 1e-6;
+      if((supportDelta.x || supportDelta.y || supportDelta.z) && !movedBySelf && !(entity.velocityY > 0)){
+        const target = {
+          x:record.position.x + supportDelta.x,
+          y:record.position.y + supportDelta.y,
+          z:record.position.z + supportDelta.z
+        };
+        const bounds = entity.getCollisionBoundsAt(target.x, target.y, target.z);
+        let blocked = false;
+        if(bounds){
+          for(const other of this.entities){
+            if(other === entity || other === record.support || other.stored || !other.collision) continue;
+            if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+            const otherPosition = other.getPosition();
+            const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
+            if(otherBounds && CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+              blocked = true;
+              break;
+            }
+          }
+        }
+        if(blocked){
+          entity.isGrounded = false;
+          if(entity.velocityY > 0) entity.velocityY = 0;
+        } else {
+          entity.setPosition(target.x, target.z, target.y);
+          entity.velocityY = 0;
+          entity.isGrounded = true;
+        }
+      }
+      processing.delete(entity);
+      processed.add(entity);
+    }.bind(this);
+    for(const entity of snapshot.keys()) sync(entity);
   };
   Game.prototype._setNavigationEnabled = function(enabled){
     for(const entity of this.entities){

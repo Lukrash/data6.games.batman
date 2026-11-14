@@ -59,6 +59,37 @@ function fixture(){
   return { carry, carrier, item, present, game };
 }
 const toggle = context.window.Game.prototype._toggleStoredEntity;
+const snapshotSupports = context.window.Game.prototype._snapshotEntitySupports;
+const syncSupports = context.window.Game.prototype._syncEntitySupports;
+
+test('una entidad apoyada se desplaza junto con la plataforma que la sostiene', function(){
+  const { carrier, item, game } = fixture();
+  const snapshot = snapshotSupports.call(game);
+  item.setPosition(2, 0, 0);
+  syncSupports.call(game, snapshot);
+  assert.deepEqual(carrier.getPosition(), { x: 2, y: 1, z: 0 });
+  assert.equal(carrier.isGrounded, true);
+});
+
+test('la entidad deja de ser transportada si se mueve por sí misma', function(){
+  const { carrier, item, game } = fixture();
+  const snapshot = snapshotSupports.call(game);
+  carrier.setPosition(0.25, 0, 1);
+  item.setPosition(2, 0, 0);
+  syncSupports.call(game, snapshot);
+  assert.deepEqual(carrier.getPosition(), { x: 0.25, y: 1, z: 0 });
+});
+
+test('una colisión durante el transporte hace que la entidad pierda el apoyo', function(){
+  const { carrier, item, game } = fixture();
+  const wall = makeEntity(2, 1, 0, 1, 2, 0);
+  game.entities.push(wall);
+  const snapshot = snapshotSupports.call(game);
+  item.setPosition(2, 0, 0);
+  syncSupports.call(game, snapshot);
+  assert.deepEqual(carrier.getPosition(), { x: 0, y: 1, z: 0 });
+  assert.equal(carrier.isGrounded, false);
+});
 
 test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', function(){
   const handlers = {};
