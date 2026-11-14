@@ -64,7 +64,7 @@ test('P01R012 tiene puertas elevadas y enlace recíproco con P01R010', function(
   }
   for(const [side, x, y, z, rotation, portalX, portalZ, tileX, tileZ] of [
     ['Oeste', -2.75, 3, 0.5, 0, -3.25, 0.5, -3, null],
-    ['Sur', 0.5, 2, 4.75, 90, 0.5, 5.25, null, 5]
+    ['Sur', 0.5, 2.5, 4.75, 90, 0.5, 5.25, null, 5]
   ]){
     const door = next.entities.find(function(e){ return e.type === 'LabDoor' && e.name.startsWith('LabDoor_' + side + '_'); });
     const portal = next.entities.find(function(e){ return e.name.startsWith('Portal_' + side + '_'); });
@@ -129,7 +129,7 @@ test('P01R012 tiene perímetro LabWall01 con huecos para las puertas', function(
   }
 });
 
-test('P01R012 cubre con EyeWall desde el suelo hasta los umbrales elevados', function(){
+test('P01R012 coloca EyeWall al exterior de los umbrales', function(){
   const entities = context.window.Levels.P01R012.entities;
   const collision = context.window.CollisionCharacteristic;
   function bounds(e){
@@ -139,7 +139,7 @@ test('P01R012 cubre con EyeWall desde el suelo hasta los umbrales elevados', fun
   assert.equal(walls.length, 6);
   const floor = entities.find(function(e){ return e.type === 'SkewerTile'; });
   const floorTop = bounds(floor)[0].maxY;
-  for(const [side, fixed, axis, levels] of [['Oeste', -2.51, 'z', 2], ['Sur', 4.51, 'x', 1]]){
+  for(const [side, fixed, axis, levels] of [['Oeste', -3.565, 'z', 2], ['Sur', 5.565, 'x', 1]]){
     const door = entities.find(function(e){ return e.type === 'LabDoor' && e.name.startsWith('LabDoor_' + side + '_'); });
     const portal = entities.find(function(e){ return e.name.startsWith('Portal_' + side + '_'); });
     for(const coordinate of [0, 1]){
@@ -151,10 +151,14 @@ test('P01R012 cubre con EyeWall desde el suelo hasta los umbrales elevados', fun
         const wall = column[i];
         assert.equal(side === 'Oeste' ? wall.x : wall.z, fixed);
         assert.equal(wall.rotation.y, side === 'Oeste' ? 0 : 90);
+        const wallBox = bounds(wall)[0];
+        const tileBox = bounds(tile)[0];
+        const gap = side === 'Oeste' ? tileBox.minX - wallBox.maxX : wallBox.minZ - tileBox.maxZ;
+        assert.ok(Math.abs(gap - 0.01) < 1e-9);
         if(i) assert.equal(bounds(column[i - 1])[0].maxY, bounds(wall)[0].minY);
         for(const other of [door, portal, tile]) assert.equal(collision.overlapsAny(bounds(wall), bounds(other)), false);
       }
-      assert.equal(bounds(column[column.length - 1])[0].maxY, bounds(tile)[0].minY);
+      assert.equal(bounds(tile)[0].minY - bounds(column[column.length - 1])[0].maxY, side === 'Oeste' ? 0 : 0.5);
       assert.equal(bounds(tile)[0].maxY, Math.min(...bounds(door).map(function(box){ return box.minY; })));
     }
   }
