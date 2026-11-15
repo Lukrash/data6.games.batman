@@ -9,6 +9,14 @@ Una entidad puede actuar como checkpoint si su definición incluye `"checkpoint"
 
 La característica `CheckpointCharacteristic` gestiona la recogida, la persistencia, la restauración y la conexión con el menú; `Game` delega en ella desde el bucle y el reinicio.
 
+## Conveyors
+
+Una entidad puede transportar a las entidades apoyadas sobre ella si su definición incluye `"conveyor": true` y tiene colisión. La dirección se configura en la instancia del nivel, por ejemplo `conveyor: { direction: 'east', speed: 1.2 }`. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; la velocidad es opcional y por defecto es `1.2`.
+
+## DisappearTrap
+
+Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando el jugador la toca, la entidad desaparece y genera humo. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
+
 - `GameLoop.js` — `Game._tick`
   - `Debug.js` — `Debug.update`
     - `Entity.js` — `Entity.getCollisionBoundsAt`

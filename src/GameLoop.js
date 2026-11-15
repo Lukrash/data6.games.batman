@@ -52,7 +52,9 @@
     if(this.started && !this.gameOver && !this.dying){
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
+      if(typeof ConveyorCharacteristic !== 'undefined') ConveyorCharacteristic.updateAll(this, dt);
       this._updateShields(dt);
+      this._collectDisappearTraps();
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);

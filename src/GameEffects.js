@@ -67,6 +67,35 @@
     this.scene.add(smoke.group);
     this.pickupSmokes.push(smoke);
   };
+  Game.prototype._triggerDisappearTrap = function(entity){
+    if(!entity || entity.stored || !entity.instance || entity.instance.disappearTrap !== true) return false;
+    const position = entity.getPosition().clone();
+    entity.stored = true;
+    this.scene.remove(entity.group);
+    this._spawnPickupSmoke(position);
+    return true;
+  };
+  Game.prototype._collectDisappearTraps = function(){
+    const player = this.controlledEntity;
+    if(!player || player.stored || !player.collision) return;
+    const position = player.getPosition();
+    const playerBounds = player.getCollisionBoundsAt(position.x, position.y, position.z);
+    for(const entity of this.entities){
+      if(entity === player || entity.stored || !entity.collision
+        || !entity.instance || entity.instance.disappearTrap !== true) continue;
+      const trapPosition = entity.getPosition();
+      const trapBounds = entity.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
+      const landedOnTrap = player.isGrounded && playerBounds.some(function(playerBound){
+        return trapBounds.some(function(trapBound){
+          return CollisionCharacteristic.overlaps2d(playerBound, trapBound)
+            && Math.abs(playerBound.minY - trapBound.maxY) <= 1e-6;
+        });
+      });
+      if(landedOnTrap || CollisionCharacteristic.overlapsAny(playerBounds, trapBounds)){
+        this._triggerDisappearTrap(entity);
+      }
+    }
+  };
   Game.prototype._updatePickupSmokes = function(dt){
     if(!this.pickupSmokes) return;
     for(let index = this.pickupSmokes.length - 1; index >= 0; index -= 1){

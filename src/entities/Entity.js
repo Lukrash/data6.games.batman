@@ -20,6 +20,7 @@
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,
     checkpoint: CheckpointCharacteristic,
+    conveyor: window.ConveyorCharacteristic,
     planning: PlanningCharacteristic
   };
   function Entity(definition, instance){
@@ -55,6 +56,11 @@
       let options = definitions[name] === true ? {} : definitions[name];
       if(Characteristic.getOptions) options = Characteristic.getOptions(options, this.instance);
       this.characteristics[name] = new Characteristic(options || {});
+    }
+    const Conveyor = characteristicTypes.conveyor;
+    if(Conveyor && !this.characteristics.conveyor && Conveyor.isEnabled(this.instance.conveyor)){
+      const options = Conveyor.getOptions({}, this.instance);
+      this.characteristics.conveyor = new Conveyor(options);
     }
   };
   

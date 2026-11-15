@@ -67,6 +67,19 @@ test('precarga niveles enlazados, coloca al jugador y reinicia en el punto de en
   assert.throws(function(){ manager.loadLevel('missing'); }, /Nivel no encontrado: missing/);
 });
 
+test('el reinicio del nivel vuelve a mostrar las trampas desaparecidas', function(){
+  const { game, manager } = fixture();
+  const trap = game.entities[0];
+  trap.instance.disappearTrap = true;
+  trap.stored = true;
+  game.scene.remove(trap.group);
+
+  manager.resetLevel();
+
+  assert.equal(trap.stored, false);
+  assert.equal(trap.group.parent, game.scene);
+});
+
 test('descarta precargas no enlazadas y descarga las entidades de todos los niveles', async function(){
   const { game, manager } = fixture();
   manager.preloadLinkedLevels();

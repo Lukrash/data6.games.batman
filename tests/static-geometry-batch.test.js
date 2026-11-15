@@ -70,6 +70,23 @@ test('excluye entidades dinámicas y geometrías incompatibles sin ocultarlas', 
   for(const entity of [first, moving, different]) assert.equal(entity.group.children[0].children[0].visible, true);
 });
 
+test('mantiene las entidades DisappearTrap fuera de las mallas estáticas agrupadas', function(){
+  const definition = { type:'tile', visual:{ shape:'model' } };
+  const scene = new THREE.Scene();
+  const first = makeEntity(definition, 0, 0);
+  const trap = makeEntity(definition, 1, 0);
+  const third = makeEntity(definition, 2, 0);
+  trap.instance = { disappearTrap:true };
+  scene.add(first.group, trap.group, third.group);
+
+  const batcher = new StaticGeometryBatch(scene);
+  batcher.build([first, trap, third]);
+
+  assert.equal(batcher.batches.length, 2);
+  assert.equal(batcher.batches[0].count, 2);
+  assert.equal(trap.group.children[0].children[0].visible, true);
+});
+
 test('no mezcla materiales con texturas distintas ni entidades fuera de la escena', function(){
   const definition = { type:'tile', visual:{ shape:'model' } };
   const scene = new THREE.Scene();

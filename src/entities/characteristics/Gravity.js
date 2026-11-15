@@ -70,6 +70,8 @@
         for(const otherBound of otherBounds){
           if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
           if(oldBound.maxY <= otherBound.minY + epsilon && nextBound.maxY > otherBound.minY){
+          if(entity === game.controlledEntity && other.instance
+            && other.instance.disappearTrap === true && game._triggerDisappearTrap(other)) continue;
             const candidate = nextY - (nextBound.maxY - otherBound.minY);
             limitY = limitY === null ? candidate : Math.min(limitY, candidate);
           }

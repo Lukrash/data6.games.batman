@@ -121,10 +121,13 @@
     if(PortalCharacteristic.checkEntry(game, entity, bounds)) return false;
     for(const otherEntity of game.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || otherEntity.stored || !otherEntity.collision) continue;
-      if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint'))) continue;
+      const isPlayerTrap = entity === game.controlledEntity
+        && otherEntity.instance && otherEntity.instance.disappearTrap === true;
+      if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+        if(isPlayerTrap && game._triggerDisappearTrap(otherEntity)) continue;
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
         return true;
       }
