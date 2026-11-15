@@ -241,7 +241,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
-- Barra espaciadora: saltar.
+- Barra espaciadora: saltar cuando se ha obtenido la característica `jump`.
 - `Ctrl`: guardar una entidad `Storable` al estar encima de ella, o volver a colocar la entidad guardada debajo del personaje.
 - `W`: acercar la cámara.
 - `S`: alejar la cámara.
@@ -253,7 +253,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 Al pulsar `Z`, el panel muestra FPS y `Polys`: el total de triángulos de las geometrías de las entidades del nivel cargado, incluidas las ocultas o almacenadas. No incluye contornos ni pasadas de sombras; se actualiza cada 250 ms.
 
-Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman tiene `carry` y BatBag tiene `storable`.
+Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman comienza sin `carry` ni `jump`; sus iconos en el HUD permanecen grises hasta adquirirlas.
 
 ### PowerUp
 
@@ -275,7 +275,7 @@ Para quitar una característica adquirida mediante PowerUp, configura `action: '
 
 La pérdida dura hasta adquirirla de nuevo; no elimina características originales. Si se elimina `carry`, los objetos almacenados vuelven a su posición inicial. Tanto al conceder como al quitar la característica, la recogida desaparece y aparece humo, incluso si la entidad ya tenía o no tenía la característica.
 
-El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
+El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente, las BatBoots de P01R012 conceden `jump` indefinidamente y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
 
 ### Damage
 

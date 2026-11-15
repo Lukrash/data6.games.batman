@@ -73,6 +73,14 @@
       "alt": "BatBag",
       "width": "50px",
       "position": { "x": "70%", "y": "90%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-batboots",
+      "type": "image",
+      "src": "../Assets/Hud/BatBoots.jpg",
+      "alt": "BatBoots",
+      "width": "50px",
+      "position": { "x": "80%", "y": "90%", "anchorX": 50, "anchorY": 100 }
     }
   ]
 }

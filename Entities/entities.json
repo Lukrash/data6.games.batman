@@ -10,7 +10,7 @@
       "collision": [
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
-      "jump": { "force": 6.5 },
+      "jump": false,
       "planning": false,
       "carry": false,
       "animation": {
@@ -530,6 +530,21 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBoots": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatBoots/BatBoots.gltf", 
+        "texture" : "./Models/BatBoots/BatBootsTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
       ]
     },
     "visual": { "shape": "model" }

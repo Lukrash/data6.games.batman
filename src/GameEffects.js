@@ -42,6 +42,7 @@
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     const shield = this.controlledEntity && this.controlledEntity.getCharacteristic('shield');
     hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
+    hud.setImageState('hud-batboots', !!(this.controlledEntity && this.controlledEntity.has('jump')));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',

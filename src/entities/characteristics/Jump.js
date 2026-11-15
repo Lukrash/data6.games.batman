@@ -1,9 +1,10 @@
 (function(){
   function JumpCharacteristic(options){
-    this.force = options.force || 6;
+    this.force = options.force || 6.2;
     this.phase = null;
     this.direction = null;
   }
+  JumpCharacteristic.isEnabled = function(value){ return value !== false; };
   JumpCharacteristic.prototype.jump = function(entity, direction){
     if(!entity.isGrounded) return;
     entity.velocityY = this.force;
