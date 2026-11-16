@@ -21,6 +21,7 @@
     this.started = false; 
     this._doorBounceContact = null;
     this._consumedPowerUps = new Set();
+    this._pendingEquipmentPowerUps = new Map();
     this.pickupSmokes = [];
 
     // Configuración de las cámaras y los controles delegada en CameraManager

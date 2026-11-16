@@ -74,6 +74,34 @@ test('al cambiar de nivel se liberan sombras y ayudas de las luces anteriores', 
   assert.equal(scene.children.length, 1);
 });
 
+test('el interruptor de luces point no altera otros tipos y conserva el estado entre niveles', function(){
+  const scene = new THREE.Scene();
+  const manager = new context.window.LightManager(scene, {
+    lights: [{ type:'point' }, { type:'ambient', intensity:0.4 }, { type:'directional', intensity:0.6 }]
+  });
+  const point = manager.lights.find(function(entry){ return entry.config.type === 'point'; }).controller.light;
+  const ambient = manager.lights.find(function(entry){ return entry.config.type === 'ambient'; }).controller.light;
+  const directional = manager.lights.find(function(entry){ return entry.config.type === 'directional'; }).controller.light;
+
+  assert.equal(point.visible, true);
+  assert.equal(ambient.intensity, 0.4);
+  assert.equal(manager.togglePointLights(), false);
+  assert.equal(point.visible, false);
+  assert.equal(ambient.intensity, 1);
+  assert.equal(directional.intensity, 0.6);
+
+  manager.applyLevelConfig({ lights:[{ type:'point' }, { type:'ambient', intensity:0.35 }, { type:'directional', intensity:0.8 }] });
+  assert.equal(manager.lights.find(function(entry){ return entry.config.type === 'point'; }).controller.light.visible, false);
+  const nextAmbient = manager.lights.find(function(entry){ return entry.config.type === 'ambient'; }).controller.light;
+  const nextDirectional = manager.lights.find(function(entry){ return entry.config.type === 'directional'; }).controller.light;
+  assert.equal(nextAmbient.intensity, 1);
+  assert.equal(nextDirectional.intensity, 0.8);
+  assert.equal(manager.togglePointLights(), true);
+  assert.equal(manager.lights.find(function(entry){ return entry.config.type === 'point'; }).controller.light.visible, true);
+  assert.equal(nextAmbient.intensity, 0.35);
+  assert.equal(nextDirectional.intensity, 0.8);
+});
+
 test('al salir del nivel se liberan las ayudas de colisión, también las cilíndricas', function(){
   const scene = new THREE.Scene();
   const debug = Object.create(context.window.Debug.prototype);

@@ -9,6 +9,10 @@
         if(!e.repeat) self.debugger.toggle();
         return;
       }
+      if(e.key === 'l' || e.key === 'L'){
+        if(!e.repeat) self.lightManager.togglePointLights();
+        return;
+      }
       if(!self.started || self.gameOver) return;
       if(e.key === 'Control'){
         e.preventDefault();

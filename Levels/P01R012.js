@@ -98,7 +98,6 @@ const P01R012 = {
     { type: 'LabWall01', name: 'LabWall01_Sur_X2_Z4.5', x: 2, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabWall01', name: 'LabWall01_Sur_X3_Z4.5', x: 3, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //ConveyorTile
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 0, y: 2, z: 0, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
     { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 0, y: 1.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, conveyor: { direction: 'west' } },
     { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: -1, y: 1.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, conveyor: { direction: 'west' } },
     { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: -2, y: 1.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
@@ -132,7 +131,7 @@ const P01R012 = {
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //Lion
-    //{ type: 'Lion', name: 'Lion_X2_Z2', x: 3, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Lion', name: 'Lion_X2_Z2', x: 3, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //BatBoots
     { type: 'BatBoots', name: 'BatBoots_X3_Z-3', x: 2, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'jump', steps: null }  }
 

@@ -4,6 +4,7 @@
     this.scene = scene;
     this.lights = [];
     this.debugVisible = false;
+    this.pointLightsEnabled = true;
     this.applyLevelConfig(level);
   }
   // Lee la lista de luces del nivel, con un set por defecto si no declara ninguna.
@@ -28,7 +29,12 @@
     this.lights = this._getLevelLightConfigs(level).map(function(config){
       const ControllerClass = window.LightControllers && window.LightControllers[config.type];
       if(!ControllerClass){ console.error('Tipo de luz no soportado: ' + config.type); return null; }
-      return { config: config, controller: new ControllerClass(config) };
+      const controller = new ControllerClass(config);
+      return {
+        config: config,
+        controller: controller,
+        configuredIntensity: config.type === 'ambient' ? controller.light.intensity : undefined
+      };
     }).filter(Boolean);
     for(const entry of this.lights){
       this.scene.add(entry.controller.light);
@@ -36,8 +42,20 @@
       if(entry.controller.debugSphere) this.scene.add(entry.controller.debugSphere);
       if(entry.controller.debugPyramid) this.scene.add(entry.controller.debugPyramid);
       if(entry.controller.target) this.scene.add(entry.controller.target);
+      if(entry.config.type === 'point') entry.controller.light.visible = this.pointLightsEnabled;
+      if(entry.config.type === 'ambient' && !this.pointLightsEnabled) entry.controller.light.intensity = 1;
       if(entry.controller.setDebugVisible) entry.controller.setDebugVisible(this.debugVisible);
     }
+  };
+  LightManager.prototype.togglePointLights = function(){
+    this.pointLightsEnabled = !this.pointLightsEnabled;
+    for(const entry of this.lights){
+      if(entry.config.type === 'point') entry.controller.light.visible = this.pointLightsEnabled;
+      if(entry.config.type === 'ambient'){
+        entry.controller.light.intensity = this.pointLightsEnabled ? entry.configuredIntensity : 1;
+      }
+    }
+    return this.pointLightsEnabled;
   };
   // Muestra u oculta los elementos visuales de depuración de las luces.
   LightManager.prototype.setDebugVisible = function(visible){

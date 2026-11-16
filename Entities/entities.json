@@ -106,7 +106,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 1, "height": 2, "depth": 1 } }
+        { "boundingBox": { "width": 0.9, "height": 2, "depth": 0.9 } }
       ]
     },
     "visual": {  "shape": "model" }

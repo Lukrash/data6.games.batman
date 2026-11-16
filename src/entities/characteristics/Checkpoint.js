@@ -127,7 +127,9 @@
         } : null,
         rotation: { x: rotation.x, y: rotation.y, z: rotation.z },
         lives: life.currentLives,
-        powerUps: player.getPowerUpSnapshot(),
+        powerUps: game._getCheckpointPowerUpSnapshot
+          ? game._getCheckpointPowerUpSnapshot(player)
+          : player.getPowerUpSnapshot(),
         consumedPowerUps: Array.from(game._consumedPowerUps || [])
       };
       window.Helper.saveCookie(CHECKPOINT_COOKIE, game.checkpoint);

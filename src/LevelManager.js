@@ -26,6 +26,7 @@
     const nextLevel = manager.getLevel(levelName);
     if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
     if(game.levelLoading) return;
+    if(options && options.keepLives && game._commitPendingEquipment) game._commitPendingEquipment();
     const previousLife = game.controlledEntity && game.controlledEntity.getCharacteristic('life');
     const previousLives = previousLife ? previousLife.currentLives : null;
     const previousControlled = game.controlledEntity;
@@ -169,10 +170,12 @@
     this.entryPoint = null;
     game._doorBounceContact = null;
     game._consumedPowerUps = new Set();
+    if(game._pendingEquipmentPowerUps) game._pendingEquipmentPowerUps.clear();
   };
   // Devuelve todas las entidades y la cámara a su estado inicial.
   LevelManager.prototype.resetLevel = function(){
     const game = this.game;
+    if(game._rollbackPendingEquipment) game._rollbackPendingEquipment();
     for(const entity of game.entities){
       entity.reset();
       if(entity.has('disappearTraps')){

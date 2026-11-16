@@ -5,7 +5,7 @@ const P01R010 = {
     { type: 'perspective', distance: 11, target: { x: 0.5, y: 1, z: 0.5 } }
   ],
   lights: [
-    { type: 'hemisphere' },
+    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
     { type: 'point', position: { x: -4.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
     { type: 'point', position: { x: 5.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } }
   ],

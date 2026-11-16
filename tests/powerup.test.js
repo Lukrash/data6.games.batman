@@ -47,6 +47,13 @@ function player(x, extra){
 function pickup(characteristic, steps, options){
   return entity({ collision: box, powerUp: true }, { powerUp: { characteristic, steps, options } });
 }
+function equipmentPickup(characteristic, steps, options){
+  return new context.Entity({
+    type: 'equipment',
+    characteristics: { collision: box, powerUp: true },
+    visual: {}
+  }, { powerUp: { characteristic, steps, options } });
+}
 function gameFor(entities, name){
   const game = Object.create(context.Game.prototype);
   Object.assign(game, {
@@ -91,6 +98,62 @@ test('colisionar concede la habilidad configurada y consume el PowerUp', functio
   assert.equal(item.group.parent, null);
   game._collectPowerUps();
   assert.equal(carrier.powerUpEffects.size, 1);
+});
+
+test('el equipo recogido reaparece y se retira del jugador al morir antes de salir del nivel', function(){
+  const carrier = player(0);
+  const item = equipmentPickup('jump', null, { force: 9 });
+  const game = gameFor([carrier, item]);
+  game.cameraManager = { reset: function(){} };
+  game.levelManager = new context.LevelManager(game);
+
+  game._collectPowerUps();
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(item.stored, true);
+  assert.equal(game._consumedPowerUps.size, 0);
+
+  game.resetLevel();
+
+  assert.equal(carrier.has('jump'), false);
+  assert.equal(item.stored, false);
+  assert.equal(item.group.parent, game.scene);
+  assert.equal(game._pendingEquipmentPowerUps.size, 0);
+  game._collectPowerUps();
+  assert.equal(carrier.has('jump'), true);
+});
+
+test('el equipo solo se fija al salir del nivel y sobrevive a reinicios y reentradas', async function(){
+  const carrier = player(0);
+  const item = equipmentPickup('jump', null, { force: 9 });
+  const nextCarrier = player(5);
+  const game = gameFor([carrier, item], 'A');
+  Object.assign(game, {
+    debugger: { clearLevel: function(){}, initializeLevel: function(){} },
+    cameraManager: { applyLevelDistances: function(){}, reset: function(){} },
+    lightManager: { applyLevelConfig: function(){} },
+    onResize: function(){},
+    _setNavigationEnabled: function(){},
+    entityFactory: { create: function(){ return player(0); } }
+  });
+  game.levelManager = new context.LevelManager(game);
+  game.levelManager.preloadedLevels.set('B', [nextCarrier]);
+  game.levelManager.preloadLinkedLevels = function(){};
+  context.window.Levels = { A: { name: 'A', entities: [] }, B: { name: 'B', entities: [] } };
+
+  game._collectPowerUps();
+  game.loadLevel('B', null, null, { keepLives: true });
+  await new Promise(setImmediate);
+  assert.equal(nextCarrier.getCharacteristic('jump').force, 9);
+  assert.equal(game._consumedPowerUps.has(JSON.stringify(['A', 1])), true);
+  assert.equal(game._pendingEquipmentPowerUps.size, 0);
+
+  game.resetLevel();
+  assert.equal(nextCarrier.has('jump'), true);
+  game.loadLevel('A', null, null, { keepLives: true });
+  await new Promise(setImmediate);
+  assert.equal(game.controlledEntity.getCharacteristic('jump').force, 9);
+  assert.equal(item.stored, true);
+  assert.equal(item.group.parent, null);
 });
 
 test('una recogida remove elimina solo habilidades adquiridas, desaparece y genera humo', function(){

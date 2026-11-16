@@ -123,6 +123,37 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
   assert.equal(savedCheckpoint.level, 'P01R010');
 });
 
+test('checkpoint no guarda equipo provisional recogido en el nivel actual', function(){
+  const smokeCount = spawnedSmokes.length;
+  const carrier = player();
+  const item = new context.Entity({
+    type: 'equipment',
+    characteristics: { powerUp: true, collision: box },
+    visual: {}
+  }, { powerUp: { characteristic: 'jump', steps: null } });
+  const savePoint = checkpoint();
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities: [carrier, item, savePoint],
+    currentLevelName: 'A',
+    controlledEntity: carrier,
+    levelManager: { entryPoint: null },
+    scene: new THREE.Scene(),
+    _consumedPowerUps: new Set()
+  });
+  game.entities.forEach(function(entity){ game.scene.add(entity.group); });
+
+  game._collectPowerUps();
+  context.CheckpointCharacteristic.collect(game);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(game.checkpoint.powerUps)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(game.checkpoint.consumedPowerUps)), []);
+  assert.equal(game._consumedPowerUps.size, 0);
+  game._updatePickupSmokes(0.65);
+  spawnedSmokes.splice(smokeCount);
+  savedCookies.delete('batman-checkpoint');
+});
+
 test('al recoger un PowerUp aparece humo en su ubicacion', function(){
   const carrier = player();
   const powerUp = new context.Entity({
