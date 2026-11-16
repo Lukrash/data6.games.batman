@@ -601,12 +601,12 @@ ejemplo:
 ```json
     "pushable": { "resistance": 0.5 }
 ```
-- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura el nivel y la posición de aparición; `direction` es opcional y orienta al personaje al llegar mediante un vector horizontal `{ x, z }`.
+- `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura `level` y el nombre de la instancia `Portal_*` de destino en `door`; el jugador aparece delante de ese portal, hacia el interior del nivel y mirando en esa dirección.
 
 ejemplo:
 ```js
 { type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2,
-    portal: { level: 'Level2', position: { x: -3, y: 0, z: 0 }, direction: { x: 0, z: -1 } } }
+    portal: { level: 'Level2', door: 'Portal_Oeste_X-3.25_Z0.5' } }
 ```
 - `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
 ejemplo:

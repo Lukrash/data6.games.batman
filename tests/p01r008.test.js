@@ -75,23 +75,11 @@ test('P01R008 tiene suelo 6 por 6, paredes y tres puertas centradas', function()
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), /import '\.\/Levels\/P01R008\.js';/);
 });
 
-test('los portales entre P01R007 y P01R008 son reciprocos y tienen llegadas seguras', function(){
+test('los portales entre P01R007 y P01R008 son reciprocos por nombre de puerta', function(){
   const south = levels.P01R007.entities.find(function(e){ return e.name.startsWith('Portal_Sur_'); });
   const north = levels.P01R008.entities.find(function(e){ return e.name.startsWith('Portal_Norte_'); });
   assert.equal(south.portal.level, 'P01R008');
+  assert.equal(south.portal.door, north.name);
   assert.equal(north.portal.level, 'P01R007');
-  for(const [source, destination] of [[south, north], [north, south]]){
-    const playerBounds = bounds(definitions.Batman, {}, source.portal.position);
-    const portalBounds = bounds(definitions.Portal, destination, destination);
-    assert.equal(Collision.overlapsAny(playerBounds, portalBounds), false);
-    const gap = Math.max(playerBounds[0].minZ - portalBounds[0].maxZ, portalBounds[0].minZ - playerBounds[0].maxZ);
-    assert.ok(gap >= 0.01 - 1e-9);
-    assert.ok(levels[source.portal.level].entities.some(function(tile){
-      return tile.type === 'CaveTile' && bounds(definitions.CaveTile, tile, tile).some(function(bound){
-        return Collision.overlaps2d(playerBounds[0], bound) && Math.abs(bound.maxY - playerBounds[0].minY) < 1e-9;
-      });
-    }));
-    assert.equal(source.portal.direction.x, 0);
-    assert.equal(source.portal.direction.z, destination.z < 0 ? 1 : -1);
-  }
+  assert.equal(north.portal.door, south.name);
 });

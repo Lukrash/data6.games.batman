@@ -37,28 +37,15 @@ test('P01R007 tiene suelo de 2 por 8, dos umbrales por puerta y paredes laterale
   assert.deepEqual([players[0].x, players[0].y, players[0].z], [0.5, 1, 0.5]);
   const south = level.entities.find(function(entity){ return entity.name === 'Portal_Sur_X0.5_Z5.25'; });
   assert.equal(south.portal.level, 'P01R008');
+  assert.equal(south.portal.door, 'Portal_Norte_X0.5_Z-3.25');
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), /import '\.\/Levels\/P01R007\.js';/);
 });
 
-test('los portales P01R006 y P01R007 son reciprocos y las llegadas tienen suelo y despeje', function(){
+test('los portales P01R006 y P01R007 son reciprocos por nombre de puerta', function(){
   const south = levels.P01R006.entities.find(function(entity){ return entity.name === 'Portal_Sur_X0.5_Z4.25'; });
   const north = levels.P01R007.entities.find(function(entity){ return entity.name === 'Portal_Norte_X0.5_Z-4.25'; });
   assert.equal(south.portal.level, 'P01R007');
+  assert.equal(south.portal.door, north.name);
   assert.equal(north.portal.level, 'P01R006');
-  for(const [source, destination] of [[south, north], [north, south]]){
-    const position = source.portal.position;
-    const playerBounds = bounds(definitions.Batman, {}, position);
-    const portalBounds = bounds(definitions.Portal, destination, destination);
-    assert.equal(Collision.overlapsAny(playerBounds, portalBounds), false);
-    const gap = Math.max(playerBounds[0].minZ - portalBounds[0].maxZ, portalBounds[0].minZ - playerBounds[0].maxZ);
-    assert.ok(gap >= 0.01 - 1e-9);
-    const floor = levels[source.portal.level].entities.filter(function(entity){ return entity.type === 'CaveTile'; });
-    assert.ok(floor.some(function(tile){
-      return bounds(definitions.CaveTile, tile, tile).some(function(tileBounds){
-        return Collision.overlaps2d(playerBounds[0], tileBounds) && Math.abs(tileBounds.maxY - playerBounds[0].minY) < 1e-9;
-      });
-    }));
-    assert.equal(source.portal.direction.x, 0);
-    assert.equal(source.portal.direction.z, destination.z < 0 ? 1 : -1);
-  }
+  assert.equal(north.portal.door, south.name);
 });

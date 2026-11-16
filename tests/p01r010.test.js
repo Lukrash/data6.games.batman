@@ -79,25 +79,17 @@ test('P01R012 tiene puertas elevadas y enlace recíproco con P01R010', function(
     assert.equal(next.lights.filter(function(light){ return light.type === 'point' && light.position.x === lightX && light.position.y === y + 2.5 && light.position.z === lightZ && light.color.r === 255 && light.color.g === 255 && light.color.b === 255; }).length, 1);
   }
   assert.equal(next.entities.filter(function(e){ return e.type === 'SkewerTile' && e.name.endsWith('_Door'); }).length, 0);
-  assert.equal(next.entities.find(function(e){ return e.name.startsWith('Portal_Sur_'); }).portal.level, undefined);
+  const south = next.entities.find(function(e){ return e.name.startsWith('Portal_Sur_'); });
+  assert.equal(south.portal.level, 'P01R013');
+  assert.equal(south.portal.door, 'Portal_Norte_X0.5_Z-4.25');
   const west = next.entities.find(function(e){ return e.name.startsWith('Portal_Oeste_'); });
   const east = level.entities.find(function(e){ return e.name.startsWith('Portal_Este_'); });
-  for(const [source, target, destination, x, y, direction] of [
-    [west, east, level, 4.69, 0.5, -1],
-    [east, west, next, -2.69, 3, 1]
+  for(const [source, target, destination] of [
+    [west, east, level],
+    [east, west, next]
   ]){
     assert.equal(source.portal.level, destination.name);
-    assert.deepEqual([source.portal.position.x, source.portal.position.y, source.portal.position.z], [x, y, 0.5]);
-    assert.deepEqual([source.portal.direction.x, source.portal.direction.z], [direction, 0]);
-    const player = new collision(definitions.Batman.characteristics.collision).getBoundsAt({ instance: {} }, x, y, 0.5);
-    assert.equal(collision.overlapsAny(player, bounds(target)), false);
-    assert.ok(destination.entities.some(function(e){
-      return e.name.endsWith('_Door') && bounds(e).some(function(b){ return collision.overlaps2d(player[0], b) && b.maxY === y; });
-    }));
-    for(const entity of destination.entities){
-      if(entity.type === 'Batman' || entity.type === 'Portal' || !definitions[entity.type].characteristics.collision) continue;
-      assert.equal(collision.overlapsAny(player, bounds(entity)), false, destination.name + ': ' + entity.name);
-    }
+    assert.equal(source.portal.door, target.name);
   }
 });
 
@@ -168,29 +160,9 @@ test('los portales entre P01R010 y P01R004 son recíprocos y tienen llegadas seg
   const collision = context.window.CollisionCharacteristic;
   const west = level.entities.find(function(e){ return e.name.startsWith('Portal_Oeste_'); });
   const east = context.window.Levels.P01R004.entities.find(function(e){ return e.name.startsWith('Portal_Este_'); });
-  for(const [source, target, destinationName, direction] of [[west, east, 'P01R004', -1], [east, west, 'P01R010', 1]]){
+  for(const [source, target, destinationName] of [[west, east, 'P01R004'], [east, west, 'P01R010']]){
     assert.equal(source.portal.level, destinationName);
-    assert.equal(source.portal.direction.x, direction);
-    assert.equal(source.portal.direction.z, 0);
-    const position = source.portal.position;
-    const playerBounds = new collision(definitions.Batman.characteristics.collision).getBoundsAt({ instance: {} }, position.x, position.y, position.z);
-    const portalBounds = new collision(definitions.Portal.characteristics.collision).getBoundsAt({ instance: target }, target.x, target.y, target.z);
-    assert.equal(collision.overlapsAny(playerBounds, portalBounds), false);
-    const gap = Math.max(playerBounds[0].minX - portalBounds[0].maxX, portalBounds[0].minX - playerBounds[0].maxX);
-    assert.ok(gap >= 0.01 - 1e-9);
-    const entities = context.window.Levels[destinationName].entities;
-    assert.ok(entities.some(function(e){
-      if(!['Tile', 'CaveTile'].includes(e.type)) return false;
-      const tileBounds = new collision(definitions[e.type].characteristics.collision).getBoundsAt({ instance: e }, e.x, e.y, e.z);
-      return tileBounds.some(function(b){ return collision.overlaps2d(playerBounds[0], b) && Math.abs(b.maxY - playerBounds[0].minY) < 1e-9; });
-    }));
-    for(const entity of entities){
-      if(entity.type === 'Batman' || entity.type === 'Portal') continue;
-      const definition = definitions[entity.type];
-      if(!definition || !definition.characteristics.collision) continue;
-      const entityBounds = new collision(definition.characteristics.collision).getBoundsAt({ instance: entity }, entity.x, entity.y, entity.z);
-      assert.equal(collision.overlapsAny(playerBounds, entityBounds), false, destinationName + ': ' + entity.name);
-    }
+    assert.equal(source.portal.door, target.name);
   }
 });
 

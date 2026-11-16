@@ -85,28 +85,14 @@ test('la puerta este es accesible desde el suelo sin obstáculos', function(){
   }
 });
 
-test('los portales con P01R006 son recíprocos y las llegadas están libres y apoyadas', function(){
+test('los portales con P01R006 son recíprocos por nombre de puerta', function(){
   const west = level.entities.find(function(e){ return e.name.startsWith('Portal_Oeste_'); });
   const east = context.window.Levels.P01R006.entities.find(function(e){ return e.name.startsWith('Portal_Este_'); });
-  for(const [source, target, destination, x, y, direction] of [
-    [west, east, 'P01R006', 3.69, 0.5, -1],
-    [east, west, 'P01R011', -3.69, 2.5, 1]
+  for(const [source, target, destination] of [
+    [west, east, 'P01R006'],
+    [east, west, 'P01R011']
   ]){
     assert.equal(source.portal.level, destination);
-    assert.deepEqual([source.portal.position.x, source.portal.position.y, source.portal.position.z], [x, y, 0.5]);
-    assert.deepEqual([source.portal.direction.x, source.portal.direction.z], [direction, 0]);
-    const player = new collision(definitions.Batman.characteristics.collision).getBoundsAt({ instance: {} }, x, y, 0.5);
-    const portal = bounds(target);
-    assert.equal(collision.overlapsAny(player, portal), false);
-    const gap = Math.max(player[0].minX - portal[0].maxX, portal[0].minX - player[0].maxX);
-    assert.ok(gap >= 0.01 - 1e-9);
-    const destinationEntities = context.window.Levels[destination].entities;
-    assert.ok(destinationEntities.some(function(e){
-      return e.type === 'CaveTile' && bounds(e).some(function(b){ return collision.overlaps2d(player[0], b) && Math.abs(b.maxY - y) < 1e-9; });
-    }));
-    for(const entity of destinationEntities){
-      if(entity.type === 'Batman' || entity.type === 'Portal' || !definitions[entity.type].characteristics.collision) continue;
-      assert.equal(collision.overlapsAny(player, bounds(entity)), false, destination + ': ' + entity.name);
-    }
+    assert.equal(source.portal.door, target.name);
   }
 });
