@@ -83,6 +83,7 @@ test('al salir del nivel se liberan las ayudas de colisión, también las cilín
   const door = new THREE.Group();
   door.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()));
   debug.bounds = [{ helper:box }, { helper:cylinder }];
+  debug.trapTriggerBounds = [];
   debug.doorHelpers = [door];
   scene.add(box, cylinder, door);
   let disposed = 0;
@@ -94,7 +95,62 @@ test('al salir del nivel se liberan las ayudas de colisión, también las cilín
   assert.equal(disposed, 6);
   assert.equal(scene.children.length, 0);
   assert.equal(debug.bounds.length, 0);
+  assert.equal(debug.trapTriggerBounds.length, 0);
   assert.equal(debug.doorHelpers.length, 0);
+});
+
+test('el modo debug dibuja y actualiza cajas de activación rojas de ambas trampas', function(){
+  const scene = new THREE.Scene();
+  const triggerBound = function(x){
+    return { minX:x - 1, maxX:x + 1, minY:0, maxY:1, minZ:-1, maxZ:1 };
+  };
+  const traps = ['disappearTraps', 'repulsionTrap'].map(function(name){
+    return {
+      collision:true,
+      stored:false,
+      group:new THREE.Group(),
+      has:function(characteristic){ return characteristic === name; },
+      getCharacteristic:function(){
+        return {
+          triggerCollision:{},
+          getTriggerBoundsAt:function(entity, x){ return [triggerBound(x)]; }
+        };
+      },
+      getCollisionBoundsAt:function(x){ return [triggerBound(x)]; }
+    };
+  });
+  const debug = Object.create(context.window.Debug.prototype);
+  debug.game = { scene:scene, entities:traps };
+  debug.axisSize = 16;
+  debug.enabled = true;
+  debug.bounds = [];
+  debug.trapTriggerBounds = [];
+  debug.axes = { position:{ set:function(){} } };
+  debug.axisLabels = [0, 1, 2].map(function(){ return { position:{ set:function(){} } }; });
+  debug.initializeLevel();
+
+  assert.equal(debug.trapTriggerBounds.length, 2);
+  for(const entry of debug.trapTriggerBounds){
+    const fill = entry.helper.children.find(function(child){ return child.isMesh; });
+    const edges = entry.helper.children.find(function(child){ return child.isLineSegments; });
+    assert.equal(entry.helper.visible, true);
+    assert.equal(fill.material.color.getHex(), 0xff0000);
+    assert.equal(fill.material.transparent, true);
+    assert.ok(edges);
+    assert.equal(edges.material.color.getHex(), 0x990000);
+  }
+
+  traps[1].group.position.x = 2;
+  debug.mode = 1;
+  debug.overlay = {};
+  debug.frameCount = 0;
+  debug.lastUpdate = 0;
+  debug.update(100);
+  assert.equal(debug.trapTriggerBounds[1].helper.position.x, 2);
+
+  debug.doorHelpers = [];
+  debug.clearLevel();
+  assert.equal(scene.children.length, 0);
 });
 
 test('el contador Polys muestra los triángulos del nivel sin duplicar contornos ni instancias agrupadas', function(){

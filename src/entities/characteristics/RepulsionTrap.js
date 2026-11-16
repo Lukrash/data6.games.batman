@@ -9,8 +9,6 @@
     west: [-1, 0],
     northwest: [-1, -1]
   };
-  const SUPPORT_TOLERANCE = 1e-6;
-
   function RepulsionTrapCharacteristic(options){
     options = options || {};
     const direction = String(options.direction || 'north').toLowerCase();
@@ -20,6 +18,9 @@
     this.direction = direction;
     this.speed = speed;
     this.activeEntities = new Set();
+    this.triggerCollision = options.boundingBox
+      ? new CollisionCharacteristic({ boundingBox: options.boundingBox })
+      : null;
   }
   RepulsionTrapCharacteristic.isEnabled = function(value){ return !!value && typeof value === 'object'; };
   RepulsionTrapCharacteristic.getOptions = function(options, instance){
@@ -31,6 +32,18 @@
     const heading = HEADINGS[this.direction];
     const length = Math.hypot(heading[0], heading[1]);
     return { x:heading[0] / length, z:heading[1] / length };
+  };
+  RepulsionTrapCharacteristic.prototype.getTriggerBoundsAt = function(entity, x, y, z){
+    if(this.triggerCollision) return this.triggerCollision.getBoundsAt(entity, x, y, z);
+    return entity.getCollisionBoundsAt(x, y, z);
+  };
+  RepulsionTrapCharacteristic.prototype.supportsAtAll = function(entityBounds, trapBounds){
+    return entityBounds.some(function(bound){
+      return trapBounds.some(function(trapBound){
+        return Math.abs(bound.minY - trapBound.maxY) <= 1e-6
+          && CollisionCharacteristic.overlaps2d(bound, trapBound);
+      });
+    });
   };
   RepulsionTrapCharacteristic.prototype.repulseEntity = function(game, entity, dt){
     const direction = this.getDirection();
@@ -45,32 +58,6 @@
       position.z += moveZ;
     }
   };
-  RepulsionTrapCharacteristic.prototype.supportsAtAll = function(entityBounds, trapBounds){
-    return entityBounds.some(function(bound){
-      return trapBounds.some(function(trapBound){
-        return Math.abs(bound.minY - trapBound.maxY) <= SUPPORT_TOLERANCE
-          && CollisionCharacteristic.overlaps2d(bound, trapBound);
-      });
-    });
-  };
-  RepulsionTrapCharacteristic.prototype.isPastActivationMidpoint = function(entityBounds, trapBounds){
-    const entityCenter = getCenter(entityBounds);
-    const trapCenter = getCenter(trapBounds);
-    const direction = this.getDirection();
-    return (entityCenter.x - trapCenter.x) * direction.x
-      + (entityCenter.z - trapCenter.z) * direction.z < -SUPPORT_TOLERANCE;
-  };
-  function getCenter(bounds){
-    let minX = Infinity; let maxX = -Infinity;
-    let minZ = Infinity; let maxZ = -Infinity;
-    for(const bound of bounds){
-      minX = Math.min(minX, bound.minX);
-      maxX = Math.max(maxX, bound.maxX);
-      minZ = Math.min(minZ, bound.minZ);
-      maxZ = Math.max(maxZ, bound.maxZ);
-    }
-    return { x:(minX + maxX) / 2, z:(minZ + maxZ) / 2 };
-  }
   RepulsionTrapCharacteristic.updateAll = function(game, dt){
     if(dt <= 0) return;
     const entities = game.entities;
@@ -78,11 +65,12 @@
       if(trap.stored || !trap.collision || !trap.has('repulsionTrap')) continue;
       const characteristic = trap.getCharacteristic('repulsionTrap');
       const trapPosition = trap.getPosition();
-      const trapBounds = trap.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
-      if(!trapBounds) continue;
+      const trapBounds = characteristic.getTriggerBoundsAt(trap, trapPosition.x, trapPosition.y, trapPosition.z);
+      if(!trapBounds || !trapBounds.length) continue;
+      const supportBounds = trap.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
       for(const entity of entities){
         if(entity === trap) continue;
-        if(entity.stored || entity.alive === false || entity.isGrounded === false || entity.velocityY > 0 || !entity.collision){
+        if(entity.stored || entity.alive === false || !entity.collision){
           characteristic.activeEntities.delete(entity);
           continue;
         }
@@ -92,12 +80,14 @@
           characteristic.activeEntities.delete(entity);
           continue;
         }
-        const pastActivationMidpoint = characteristic.isPastActivationMidpoint(bounds, trapBounds);
-        const isSupported = characteristic.supportsAtAll(bounds, trapBounds);
+        const isSupported = characteristic.supportsAtAll(bounds, supportBounds);
         if(characteristic.activeEntities.has(entity)){
-          if(isSupported) characteristic.repulseEntity(game, entity, dt);
-          else characteristic.activeEntities.delete(entity);
-        } else if(isSupported && pastActivationMidpoint){
+          if(isSupported && entity.isGrounded !== false && !(entity.velocityY > 0)){
+            characteristic.repulseEntity(game, entity, dt);
+          } else {
+            characteristic.activeEntities.delete(entity);
+          }
+        } else if(CollisionCharacteristic.overlapsAny(bounds, trapBounds)){
           characteristic.activeEntities.add(entity);
           characteristic.repulseEntity(game, entity, dt);
         }

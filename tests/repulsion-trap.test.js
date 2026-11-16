@@ -45,9 +45,13 @@ function entity(x, y, z, width, height, depth, characteristics){
     getCollisionBoundsAt:function(x, y, z){ return collision.getBoundsAt(this, x, y, z); }
   };
 }
-function fixture(direction, speed){
+function fixture(direction, speed, boundingBox){
   const trap = entity(0, 0, 0, 1, 1, 1);
-  trap.instance.repulsionTrap = { direction:direction, speed:speed };
+  trap.instance.repulsionTrap = {
+    direction:direction,
+    speed:speed,
+    boundingBox:boundingBox || { width:1, height:1, depth:1, offset:{ y:1 } }
+  };
   context.window.Entity.prototype._addCharacteristics.call(trap);
   const rider = entity(-0.1, 1, 0, 0.8, 1, 0.8);
   const game = {
@@ -57,8 +61,9 @@ function fixture(direction, speed){
   return { trap:trap, rider:rider, game:game };
 }
 
-test('la instancia del nivel configura RepulsionTrap y empuja desde la cara superior', function(){
+test('la instancia del nivel configura RepulsionTrap y empuja al colisionar con su caja', function(){
   const { trap, rider, game } = fixture('east', 2);
+  rider.isGrounded = false;
 
   assert.equal(trap.has('repulsionTrap'), true);
   RepulsionTrapCharacteristic.updateAll(game, 0.5);
@@ -85,24 +90,20 @@ test('normaliza direcciones diagonales y valida la configuración', function(){
   assert.throws(function(){ new RepulsionTrapCharacteristic({ speed:0 }); }, /Velocidad invalida/);
 });
 
-test('repele desde cualquier apoyo parcial superior, pero no desde debajo ni en el aire', function(){
-  const { rider, game } = fixture('east');
-  const partial = entity(-0.7, 1, 0, 0.8, 1, 0.8);
-  const below = entity(0, -1, 0, 0.8, 1, 0.8);
-  const airborne = entity(0, 1, 0, 0.8, 1, 0.8);
-  airborne.isGrounded = false;
-  game.entities.push(partial, below, airborne);
+test('la boundingBox configurada determina la zona de activacion', function(){
+  const { rider, game } = fixture('east', 1, {
+    width:0.5, height:0.5, depth:0.5, offset:{ x:2, y:1 }
+  });
 
   RepulsionTrapCharacteristic.updateAll(game, 0.5);
 
-  assert.ok(Math.abs(rider.getPosition().x - 0.5) < 1e-12);
-  assert.ok(Math.abs(partial.getPosition().x + 0.1) < 1e-12);
-  assert.equal(below.getPosition().x, 0);
-  assert.equal(airborne.getPosition().x, 0);
+  assert.equal(rider.getPosition().x, -0.1);
 });
 
-test('mantiene la expulsión por el borde hasta que la entidad deja la trampa', function(){
-  const { rider, game } = fixture('east', 2);
+test('expulsa hasta dejar el apoyo aunque la entidad salga de la boundingBox', function(){
+  const { rider, game } = fixture('east', 2, {
+    width:0.1, height:1, depth:1, offset:{ y:1 }
+  });
 
   RepulsionTrapCharacteristic.updateAll(game, 0.2);
   assert.ok(Math.abs(rider.getPosition().x - 0.3) < 1e-12);
@@ -114,27 +115,15 @@ test('mantiene la expulsión por el borde hasta que la entidad deja la trampa', 
   assert.ok(Math.abs(rider.getPosition().x - 1.1) < 1e-12);
 });
 
-test('activa al sobrepasar el centro y espera a que vuelva al lado contrario para rearmarse', function(){
-  const { rider, game } = fixture('east', 1);
-  rider.getPosition().x = 0;
-  RepulsionTrapCharacteristic.updateAll(game, 0.1);
-  assert.equal(rider.getPosition().x, 0);
-
-  rider.getPosition().x = -0.1;
-  RepulsionTrapCharacteristic.updateAll(game, 0.1);
-  assert.equal(rider.getPosition().x, 0);
+test('puede activar la repulsion al colisionar desde un lateral y en el aire', function(){
+  const { rider, game } = fixture('east', 1, {
+    width:1, height:1, depth:1, offset:{ y:0 }
+  });
+  rider.getPosition().y = 0.2;
+  rider.isGrounded = false;
 
   RepulsionTrapCharacteristic.updateAll(game, 0.1);
-  assert.ok(Math.abs(rider.getPosition().x - 0.1) < 1e-12);
 
-  rider.getPosition().x = 0.9;
-  RepulsionTrapCharacteristic.updateAll(game, 0.1);
-  rider.getPosition().x = 0.1;
-  RepulsionTrapCharacteristic.updateAll(game, 0.1);
-  assert.equal(rider.getPosition().x, 0.1);
-
-  rider.getPosition().x = -0.1;
-  RepulsionTrapCharacteristic.updateAll(game, 0.1);
   assert.equal(rider.getPosition().x, 0);
 });
 

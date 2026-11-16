@@ -62,6 +62,12 @@
       if(other === entity || other.stored || !other.collision) continue;
       if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherPosition = other.group.position;
+      if(other.has('disappearTraps')){
+        const trap = other.getCharacteristic('disappearTraps');
+        const triggerBounds = trap.getTriggerBoundsAt(other, otherPosition.x, otherPosition.y, otherPosition.z);
+        if(CollisionCharacteristic.overlapsAny(nextBounds, triggerBounds)
+          && game._triggerDisappearTrap(other)) continue;
+      }
       const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
@@ -70,8 +76,6 @@
         for(const otherBound of otherBounds){
           if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
           if(oldBound.maxY <= otherBound.minY + epsilon && nextBound.maxY > otherBound.minY){
-          if(entity === game.controlledEntity && other.has('disappearTraps')
-            && game._triggerDisappearTrap(other)) continue;
             const candidate = nextY - (nextBound.maxY - otherBound.minY);
             limitY = limitY === null ? candidate : Math.min(limitY, candidate);
           }

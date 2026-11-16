@@ -70,7 +70,8 @@
     }
     const DisappearTraps = characteristicTypes.disappearTraps;
     if(DisappearTraps && !this.characteristics.disappearTraps && DisappearTraps.isEnabled(this.instance.disappearTrap)){
-      this.characteristics.disappearTraps = new DisappearTraps({});
+      const options = this.instance.disappearTrap === true ? {} : this.instance.disappearTrap;
+      this.characteristics.disappearTraps = new DisappearTraps(options);
     }
   };
   

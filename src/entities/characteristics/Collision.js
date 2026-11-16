@@ -123,11 +123,17 @@
       if(otherEntity === entity || otherEntity === excludedEntity || otherEntity.stored || !otherEntity.collision) continue;
       const isPlayerTrap = entity === game.controlledEntity
         && otherEntity.has('disappearTraps');
+      const isDisappearTrap = otherEntity.has('disappearTraps');
       if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
+      if(isDisappearTrap){
+        const trap = otherEntity.getCharacteristic('disappearTraps');
+        const triggerBounds = trap.getTriggerBoundsAt(otherEntity, otherPosition.x, otherPosition.y, otherPosition.z);
+        if(CollisionCharacteristic.overlapsAny(bounds, triggerBounds)
+          && game._triggerDisappearTrap(otherEntity)) continue;
+      }
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
-        if(isPlayerTrap && game._triggerDisappearTrap(otherEntity)) continue;
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
         return true;
       }

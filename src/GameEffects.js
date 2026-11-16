@@ -72,23 +72,25 @@
     return entity.getCharacteristic('disappearTraps').trigger(this, entity);
   };
   Game.prototype._collectDisappearTraps = function(){
-    const player = this.controlledEntity;
-    if(!player || player.stored || !player.collision) return;
-    const position = player.getPosition();
-    const playerBounds = player.getCollisionBoundsAt(position.x, position.y, position.z);
-    for(const entity of this.entities){
-      if(entity === player || entity.stored || !entity.collision
-        || !entity.has('disappearTraps')) continue;
-      const trapPosition = entity.getPosition();
-      const trapBounds = entity.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
-      const landedOnTrap = player.isGrounded && playerBounds.some(function(playerBound){
-        return trapBounds.some(function(trapBound){
-          return CollisionCharacteristic.overlaps2d(playerBound, trapBound)
-            && Math.abs(playerBound.minY - trapBound.maxY) <= 1e-6;
+    for(const trapEntity of this.entities){
+      if(trapEntity.stored || !trapEntity.collision || !trapEntity.has('disappearTraps')) continue;
+      const trapPosition = trapEntity.getPosition();
+      const trap = trapEntity.getCharacteristic('disappearTraps');
+      const trapBounds = trap.getTriggerBoundsAt(trapEntity, trapPosition.x, trapPosition.y, trapPosition.z);
+      for(const entity of this.entities){
+        if(entity === trapEntity || entity.stored || !entity.collision) continue;
+        const position = entity.getPosition();
+        const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
+        const landedOnTrap = entity.isGrounded && bounds.some(function(entityBound){
+          return trapBounds.some(function(trapBound){
+            return CollisionCharacteristic.overlaps2d(entityBound, trapBound)
+              && Math.abs(entityBound.minY - trapBound.maxY) <= 1e-6;
+          });
         });
-      });
-      if(landedOnTrap || CollisionCharacteristic.overlapsAny(playerBounds, trapBounds)){
-        this._triggerDisappearTrap(entity);
+        if(landedOnTrap || CollisionCharacteristic.overlapsAny(bounds, trapBounds)){
+          this._triggerDisappearTrap(trapEntity);
+          break;
+        }
       }
     }
   };

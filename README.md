@@ -15,11 +15,28 @@ Una entidad puede transportar a las entidades apoyadas sobre ella si su definici
 
 ## DisappearTrap
 
-Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando el jugador la toca, la entidad desaparece y genera humo. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
+Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando otra entidad la toca, la entidad desaparece y genera humo. También se puede definir una caja de activación independiente de la colisión física:
+
+```js
+disappearTrap: {
+  boundingBox: { width: 2, height: 1, depth: 2, offset: { x: 0, y: 0, z: 0 } }
+}
+```
+
+La caja usa las mismas dimensiones y `offset` que los volúmenes `boundingBox` de `collision`. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
 
 ## RepulsionTrap
 
-Cualquier entidad con colisión puede convertirse en una trampa de repulsión al añadir `repulsionTrap: { direction: 'east' }` a su instancia en un fichero de nivel. Al apoyar completamente otra entidad sobre su cara superior, la empuja continuamente en la dirección configurada. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; `speed` es opcional y por defecto es `1.2`. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
+Cualquier entidad con colisión puede convertirse en una trampa de repulsión al añadir `repulsionTrap` a su instancia en un fichero de nivel. La `boundingBox` define la zona de activación: al colisionar con ella, la entidad empieza a ser empujada en la dirección configurada y el empuje continúa hasta que deja de estar apoyada sobre la trampa:
+
+```js
+repulsionTrap: {
+  direction: 'east',
+  boundingBox: { width: 1, height: 1, depth: 1, offset: { x: 0, y: 1, z: 0 } }
+}
+```
+
+La caja es opcional; si se omite, se usa la colisión física de la entidad. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; `speed` también es opcional y por defecto es `1.2`. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
 
 - `GameLoop.js` — `Game._tick`
   - `Debug.js` — `Debug.update`

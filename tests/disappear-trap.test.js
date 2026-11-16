@@ -32,8 +32,9 @@ function entity(x, instance){
   const group = new THREE.Group();
   group.position.x = x || 0;
   const characteristics = { collision:collision };
-  if(instance && instance.disappearTrap === true){
-    characteristics.disappearTraps = new context.DisappearTrapsCharacteristic();
+  if(instance && context.DisappearTrapsCharacteristic.isEnabled(instance.disappearTrap)){
+    const options = instance.disappearTrap === true ? {} : instance.disappearTrap;
+    characteristics.disappearTraps = new context.DisappearTrapsCharacteristic(options);
   }
   return {
     instance: instance || {},
@@ -62,13 +63,17 @@ test('la instancia de nivel añade DisappearTraps aunque no exista en la definic
   load('src/entities/Entity.js');
   const entity = {
     definition: { characteristics:{} },
-    instance: { disappearTrap:true },
+    instance: { disappearTrap:{ boundingBox:{ width:2, height:1, depth:2 } } },
     characteristics: {}
   };
 
   context.window.Entity.prototype._addCharacteristics.call(entity);
 
-  assert.equal(!!entity.characteristics.disappearTraps, true);
+  const bounds = entity.characteristics.disappearTraps.getTriggerBoundsAt(entity, 0, 0, 0);
+  assert.deepEqual(
+    { minX:bounds[0].minX, maxX:bounds[0].maxX, minY:bounds[0].minY, maxY:bounds[0].maxY },
+    { minX:-1, maxX:1, minY:0, maxY:1 }
+  );
 });
 function gameWith(player, trap){
   const game = Object.create(context.window.Game.prototype);
@@ -141,14 +146,28 @@ test('golpear la cara inferior de una trampa al saltar la hace desaparecer', fun
   assert.equal(player.velocityY, 10);
 });
 
-test('una entidad que no es el jugador no activa la trampa', function(){
-  const player = entity();
+test('una entidad distinta al jugador activa la trampa al entrar en su boundingBox', function(){
+  const player = entity(8);
   const other = entity();
-  const trap = entity(0.25, { disappearTrap:true });
+  const trap = entity(0, { disappearTrap:{ boundingBox:{ width:3, height:1, depth:1 } } });
   const game = gameWith(player, trap);
   game.entities.push(other);
 
-  const blocked = other.getCharacteristic('collision').collidesAt(game, other, 0.25, 0);
+  const blocked = other.getCharacteristic('collision').collidesAt(game, other, 1.25, 0);
+
+  assert.equal(blocked, false);
+  assert.equal(trap.stored, true);
+  assert.equal(game.pickupSmokes.length, 1);
+});
+
+test('la caja configurada define el área de activación en vez de la colisión física', function(){
+  const player = entity(8);
+  const other = entity();
+  const trap = entity(0, { disappearTrap:{ boundingBox:{ width:0.5, height:1, depth:1 } } });
+  const game = gameWith(player, trap);
+  game.entities.push(other);
+
+  const blocked = other.getCharacteristic('collision').collidesAt(game, other, 0.75, 0);
 
   assert.equal(blocked, true);
   assert.equal(trap.stored, false);
