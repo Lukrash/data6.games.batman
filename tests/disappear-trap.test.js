@@ -21,6 +21,8 @@ load('src/entities/characteristics/Collision.js');
 context.CollisionCharacteristic = context.window.CollisionCharacteristic;
 load('src/entities/characteristics/Gravity.js');
 context.GravityCharacteristic = context.window.GravityCharacteristic;
+load('src/entities/characteristics/DisappearTraps.js');
+context.DisappearTrapsCharacteristic = context.window.DisappearTrapsCharacteristic;
 load('src/GameEffects.js');
 
 function entity(x, instance){
@@ -29,10 +31,14 @@ function entity(x, instance){
   ]);
   const group = new THREE.Group();
   group.position.x = x || 0;
+  const characteristics = { collision:collision };
+  if(instance && instance.disappearTrap === true){
+    characteristics.disappearTraps = new context.DisappearTrapsCharacteristic();
+  }
   return {
     instance: instance || {},
     group: group,
-    characteristics: { collision:collision },
+    characteristics: characteristics,
     collision:true,
     stored:false,
     velocityY:0,
@@ -43,6 +49,27 @@ function entity(x, instance){
     getCollisionBoundsAt:function(x, y, z){ return collision.getBoundsAt(this, x, y, z); }
   };
 }
+
+test('la instancia de nivel añade DisappearTraps aunque no exista en la definición de entidades', function(){
+  const characteristicNames = [
+    'MovementCharacteristic', 'JumpCharacteristic',
+    'ChaseCharacteristic', 'PatrolCharacteristic', 'PushableCharacteristic', 'AnimationCharacteristic',
+    'View3dCharacteristic', 'NavigationCharacteristic', 'LifeCharacteristic',
+    'DamageCharacteristic', 'HurtCharacteristic', 'ShieldCharacteristic', 'CarryCharacteristic',
+    'StorableCharacteristic', 'PowerUpCharacteristic', 'CheckpointCharacteristic', 'PlanningCharacteristic'
+  ];
+  for(const name of characteristicNames) context[name] = function(){};
+  load('src/entities/Entity.js');
+  const entity = {
+    definition: { characteristics:{} },
+    instance: { disappearTrap:true },
+    characteristics: {}
+  };
+
+  context.window.Entity.prototype._addCharacteristics.call(entity);
+
+  assert.equal(!!entity.characteristics.disappearTraps, true);
+});
 function gameWith(player, trap){
   const game = Object.create(context.window.Game.prototype);
   game.controlledEntity = player;

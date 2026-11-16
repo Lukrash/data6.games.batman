@@ -68,12 +68,8 @@
     this.pickupSmokes.push(smoke);
   };
   Game.prototype._triggerDisappearTrap = function(entity){
-    if(!entity || entity.stored || !entity.instance || entity.instance.disappearTrap !== true) return false;
-    const position = entity.getPosition().clone();
-    entity.stored = true;
-    this.scene.remove(entity.group);
-    this._spawnPickupSmoke(position);
-    return true;
+    if(!entity || !entity.has('disappearTraps')) return false;
+    return entity.getCharacteristic('disappearTraps').trigger(this, entity);
   };
   Game.prototype._collectDisappearTraps = function(){
     const player = this.controlledEntity;
@@ -82,7 +78,7 @@
     const playerBounds = player.getCollisionBoundsAt(position.x, position.y, position.z);
     for(const entity of this.entities){
       if(entity === player || entity.stored || !entity.collision
-        || !entity.instance || entity.instance.disappearTrap !== true) continue;
+        || !entity.has('disappearTraps')) continue;
       const trapPosition = entity.getPosition();
       const trapBounds = entity.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
       const landedOnTrap = player.isGrounded && playerBounds.some(function(playerBound){

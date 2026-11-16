@@ -10,7 +10,7 @@ const P01R012 = {
     { type: 'point', position: { x: 0.5, y: 5, z: 5.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Batman', name: 'Batman', x: 3, y: 3, z: 3.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabDoor', name: 'LabDoor_Oeste_X-2.75_Z0.5', x: -2.75, y: 3, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Portal', name: 'Portal_Oeste_X-3.25_Z0.5', x: -3.25, y: 3, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R010', position: { x: 4.69, y: 0.5, z: 0.5 }, direction: { x: -1, z: 0 } } },
     { type: 'LabDoor', name: 'LabDoor_Sur_X0.5_Z4.75', x: 0.5, y: 2.5, z: 4.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -127,12 +127,12 @@ const P01R012 = {
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } , disappearTrap: true },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'east', speed: 1.2 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //Lion
-    { type: 'Lion', name: 'Lion_X2_Z2', x: 3, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //{ type: 'Lion', name: 'Lion_X2_Z2', x: 3, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //BatBoots
     { type: 'BatBoots', name: 'BatBoots_X3_Z-3', x: 2, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'jump', steps: null }  }
 

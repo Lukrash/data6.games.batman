@@ -122,7 +122,7 @@
     for(const otherEntity of game.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || otherEntity.stored || !otherEntity.collision) continue;
       const isPlayerTrap = entity === game.controlledEntity
-        && otherEntity.instance && otherEntity.instance.disappearTrap === true;
+        && otherEntity.has('disappearTraps');
       if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);

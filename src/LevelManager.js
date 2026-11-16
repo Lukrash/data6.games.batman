@@ -175,7 +175,7 @@
     const game = this.game;
     for(const entity of game.entities){
       entity.reset();
-      if(entity.instance && entity.instance.disappearTrap === true){
+      if(entity.has('disappearTraps')){
         entity.stored = false;
         if(entity.group.parent !== game.scene) game.scene.add(entity.group);
       }

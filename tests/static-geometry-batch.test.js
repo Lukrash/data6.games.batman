@@ -76,7 +76,7 @@ test('mantiene las entidades DisappearTrap fuera de las mallas estáticas agrupa
   const first = makeEntity(definition, 0, 0);
   const trap = makeEntity(definition, 1, 0);
   const third = makeEntity(definition, 2, 0);
-  trap.instance = { disappearTrap:true };
+  trap.characteristics.disappearTraps = {};
   scene.add(first.group, trap.group, third.group);
 
   const batcher = new StaticGeometryBatch(scene);

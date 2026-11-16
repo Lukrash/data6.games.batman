@@ -17,6 +17,10 @@ Una entidad puede transportar a las entidades apoyadas sobre ella si su definici
 
 Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando el jugador la toca, la entidad desaparece y genera humo. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
 
+## RepulsionTrap
+
+Cualquier entidad con colisión puede convertirse en una trampa de repulsión al añadir `repulsionTrap: { direction: 'east' }` a su instancia en un fichero de nivel. Al apoyar completamente otra entidad sobre su cara superior, la empuja continuamente en la dirección configurada. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; `speed` es opcional y por defecto es `1.2`. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
+
 - `GameLoop.js` — `Game._tick`
   - `Debug.js` — `Debug.update`
     - `Entity.js` — `Entity.getCollisionBoundsAt`

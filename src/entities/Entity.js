@@ -21,6 +21,7 @@
     powerUp: PowerUpCharacteristic,
     checkpoint: CheckpointCharacteristic,
     conveyor: window.ConveyorCharacteristic,
+    disappearTraps: window.DisappearTrapsCharacteristic,
     planning: PlanningCharacteristic
   };
   function Entity(definition, instance){
@@ -61,6 +62,15 @@
     if(Conveyor && !this.characteristics.conveyor && Conveyor.isEnabled(this.instance.conveyor)){
       const options = Conveyor.getOptions({}, this.instance);
       this.characteristics.conveyor = new Conveyor(options);
+    }
+    const RepulsionTrap = window.RepulsionTrapCharacteristic;
+    if(RepulsionTrap && !this.characteristics.repulsionTrap && RepulsionTrap.isEnabled(this.instance.repulsionTrap)){
+      const options = RepulsionTrap.getOptions({}, this.instance);
+      this.characteristics.repulsionTrap = new RepulsionTrap(options);
+    }
+    const DisappearTraps = characteristicTypes.disappearTraps;
+    if(DisappearTraps && !this.characteristics.disappearTraps && DisappearTraps.isEnabled(this.instance.disappearTrap)){
+      this.characteristics.disappearTraps = new DisappearTraps({});
     }
   };
   

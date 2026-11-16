@@ -13,8 +13,8 @@ function makeEntity(definition){
   const group = new THREE.Group();
   const life = { currentLives: definition.lives || 3 };
   return {
-    group, life, instance: { rotation: { y: 90 } }, ready: Promise.resolve(), stored: false,
-    has: function(name){ return name === 'navigation' || name === 'movement' || name === 'view3d' || (name === 'portal' && !!definition.destination); },
+    group, life, instance: { rotation: { y: 90 } }, characteristics: {}, ready: Promise.resolve(), stored: false,
+    has: function(name){ return !!this.characteristics[name] || name === 'navigation' || name === 'movement' || name === 'view3d' || (name === 'portal' && !!definition.destination); },
     getCharacteristic: function(name){
       if(name === 'portal' && definition.destination) return { getDestination: function(){ return { level: definition.destination }; } };
       if(name === 'life') return life;
@@ -70,7 +70,7 @@ test('precarga niveles enlazados, coloca al jugador y reinicia en el punto de en
 test('el reinicio del nivel vuelve a mostrar las trampas desaparecidas', function(){
   const { game, manager } = fixture();
   const trap = game.entities[0];
-  trap.instance.disappearTrap = true;
+  trap.characteristics.disappearTraps = {};
   trap.stored = true;
   game.scene.remove(trap.group);
 
