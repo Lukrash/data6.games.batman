@@ -5,12 +5,15 @@
     this.airDirection = new THREE.Vector3();
   }
   MovementCharacteristic.prototype.getAirDirection = function(){ return this.airDirection; };
+  MovementCharacteristic.prototype.getSpeed = function(entity){
+    return this.speed * (window.SpeedCharacteristic ? window.SpeedCharacteristic.getMultiplier(entity) : 1);
+  };
   MovementCharacteristic.prototype.resetState = function(){ this.airDirection.set(0, 0, 0); };
   MovementCharacteristic.prototype.move = function(entity, direction, dt, facing){
     if(entity.isGrounded) this.airDirection.copy(direction);
     const turnDirection = facing && facing.lengthSq() > 0 ? facing : direction;
     if(direction.lengthSq() > 0){
-      const movement = direction.clone().normalize().multiplyScalar(this.speed * dt);
+      const movement = direction.clone().normalize().multiplyScalar(this.getSpeed(entity) * dt);
       entity.group.position.x += movement.x;
       entity.group.position.z += movement.z;
     }

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const THREE = require('../thirdParty/three.js/three.cjs');
 const definitions = require('../Entities/entities.json');
 const context = vm.createContext({ window: {}, THREE });
-for(const file of ['Levels/P01R007.js', 'Levels/P01R008.js', 'src/entities/characteristics/Collision.js']){
+for(const file of ['Levels/P01R007.js', 'Levels/P01R008.js', 'Levels/P01R016.js', 'Levels/P01R017.js', 'src/entities/characteristics/Collision.js']){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
 }
 const levels = context.window.Levels;
@@ -62,12 +62,13 @@ test('P01R008 tiene suelo 6 por 6, paredes y tres puertas centradas', function()
   assert.ok(doors.some(function(e){ return e.x === 0.5 && e.z === -2.75 && e.y === 0.5; }));
   assert.ok(doors.some(function(e){ return e.x === 0.5 && e.z === 3.75 && e.y === 1.5; }));
   assert.ok(doors.some(function(e){ return e.x === 3.75 && e.z === 0.5 && e.y === 0.5 && e.rotation.y === 180; }));
-  for(const side of ['Sur', 'Este']){
-    const portal = entities.find(function(e){ return e.name.startsWith('Portal_' + side + '_'); });
-    assert.equal(portal.portal.level, undefined);
-    assert.equal(portal.y, side === 'Sur' ? 1.5 : 0.5);
-  }
+  const southPortal = entities.find(function(e){ return e.name.startsWith('Portal_Sur_'); });
+  assert.equal(southPortal.portal.level, undefined);
+  assert.equal(southPortal.y, 1.5);
   const eastPortal = entities.find(function(e){ return e.name.startsWith('Portal_Este_'); });
+  assert.equal(eastPortal.portal.level, 'P01R016');
+  assert.equal(eastPortal.portal.door, 'Portal_Oeste_X-4.25_Z0.5');
+  assert.equal(eastPortal.y, 0.5);
   assert.deepEqual([eastPortal.x, eastPortal.z, eastPortal.rotation.y, eastPortal.width, eastPortal.depth], [4.25, 0.5, 180, 0.25, 1]);
   const players = entities.filter(function(e){ return e.type === 'Batman'; });
   assert.equal(players.length, 1);

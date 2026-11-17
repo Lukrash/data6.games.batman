@@ -16,6 +16,7 @@
     damage: DamageCharacteristic,
     hurt: HurtCharacteristic,
     shield: ShieldCharacteristic,
+    speed: window.SpeedCharacteristic,
     carry: CarryCharacteristic,
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,

@@ -25,7 +25,7 @@
       }
       const axis = facesAlongZ ? 'x' : 'z';
       const offset = doorPosition[axis] - this.controlledEntity.group.position[axis];
-      const speed = player.characteristics.movement.speed || 3;
+      const speed = player.characteristics.movement.getSpeed(player) || 3;
       const shift = Math.sign(offset) * Math.min(Math.abs(offset), speed * 0.5 * dt);
       if(shift !== 0) this.controlledEntity.group.position[axis] += shift;
       return door;

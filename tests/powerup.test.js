@@ -23,7 +23,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Speed', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -222,6 +222,69 @@ test('BatPowerUp de P01R011 concede shield durante 99 segundos y se puede volver
   game.scene.add(next.group);
   game._collectPowerUps();
   assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+});
+
+test('BatPowerUp de P01R016 duplica la velocidad durante los pasos configurados', function(){
+  load('Levels/P01R016.js');
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const instance = context.window.P01R016.entities.find(function(e){ return e.type === 'BatPowerUp'; });
+  const item = factory.create(instance);
+  const carrier = player(instance.x);
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  const game = gameFor([carrier, item], 'P01R016');
+
+  carrier.update(new THREE.Vector3(1, 0, 0), 1);
+  assert.equal(carrier.getPosition().x, instance.x + 1);
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  game._collectPowerUps();
+  assert.equal(instance.powerUp.characteristic, 'speed');
+  assert.equal(carrier.powerUpEffects.get('speed').remaining, 10);
+
+  carrier.update(new THREE.Vector3(1, 0, 0), 1);
+  assert.equal(carrier.getPosition().x, instance.x + 2);
+  carrier.advancePowerUps(9, game);
+  assert.equal(carrier.getCharacteristic('movement').getSpeed(carrier), 2);
+  carrier.advancePowerUps(1, game);
+  assert.equal(carrier.has('speed'), false);
+  assert.equal(carrier.getCharacteristic('movement').getSpeed(carrier), 1);
+});
+
+test('el HUD muestra la cuenta regresiva de Speed en ordenador y movil', function(){
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Hud', 'class Hud');
+  const Hud = vm.runInNewContext(source + '\nHud');
+  for(const filename of ['hud.json', 'hud.mobile.json']){
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
+    const speedText = config.elements.find(function(element){ return element.id === 'hud-thunder-count'; });
+    assert.equal(speedText.text, '{speed}');
+    const hud = new Hud('');
+    const text = { textContent: '' };
+    hud.elements = [{ element: text, template: speedText.text, last: null }];
+    hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
+    context.window.Hud = hud;
+    const carrier = player(0);
+    const game = gameFor([carrier]);
+    game.started = true;
+    game.gameOver = false;
+    try {
+      carrier.addPowerUp(new context.PowerUpCharacteristic({
+        characteristic: 'speed', steps: 10
+      }));
+      game._updateHud();
+      assert.equal(text.textContent, '10');
+      carrier.advancePowerUps(1.1, game);
+      game._updateHud();
+      assert.equal(text.textContent, '9');
+      carrier.advancePowerUps(8.9, game);
+      game._updateHud();
+      assert.equal(text.textContent, '0');
+      assert.equal(carrier.has('speed'), false);
+    } finally {
+      delete context.window.Hud;
+    }
+  }
 });
 
 test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder la habilidad', function(){

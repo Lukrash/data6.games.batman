@@ -1,5 +1,5 @@
 (function(){
-  const allowed = ['jump', 'carry', 'pushable', 'planning', 'shield'];
+  const allowed = ['jump', 'carry', 'pushable', 'planning', 'shield', 'speed'];
   function PowerUpCharacteristic(options){
     if(!options || allowed.indexOf(options.characteristic) === -1){
       throw new Error('PowerUp requiere una caracteristica valida: ' + allowed.join(', '));

@@ -41,12 +41,16 @@
     if(!visible) return;
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
     const shield = this.controlledEntity && this.controlledEntity.getCharacteristic('shield');
+    const speedEffect = this.controlledEntity && this.controlledEntity.powerUpEffects.get('speed');
     hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
     hud.setImageState('hud-batboots', !!(this.controlledEntity && this.controlledEntity.has('jump')));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',
       shield: shield ? (shield.remaining === -1 ? '∞' : Math.max(0, Math.ceil(shield.remaining - 1e-9))) : 0,
+      speed: speedEffect
+        ? (speedEffect.remaining === null ? '∞' : Math.max(0, Math.ceil(speedEffect.remaining - 1e-9)))
+        : 0,
       level: this.currentLevelName || (this.level && this.level.name) || '-'
     });
   };

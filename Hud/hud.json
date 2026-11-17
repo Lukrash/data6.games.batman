@@ -44,7 +44,7 @@
     {
       "id": "hud-thunder-count",
       "type": "text",
-      "text": "0",
+      "text": "{speed}",
       "fontSize": "28px",
       "fontWeight": "bold",
       "position": { "x": "calc(8% + 230px)", "y": "87%", "anchorX": 50, "anchorY": 0 }

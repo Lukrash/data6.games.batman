@@ -14,14 +14,18 @@ Before creating or editing files, ask the user together for:
 
 - The level name.
 - The width along X and depth along Z, as positive integer tile counts.
+- Whether they also want floor tiles, doors, and walls, asking yes/no for each independently.
 
 Ask even if values were supplied, offering them for confirmation. Use the question tool when available. Do not select defaults or modify files if the user declines or the name or dimensions are invalid. The level name must be a valid JavaScript identifier because it is used as the module variable and global level key; ask for a corrected name if needed.
+
+A declined optional feature means leave that feature out; it does not prevent creating the requested base level. A yes answer only opts into that feature's workflow; it does not supply missing layout, type, or placement details.
 
 ## 2. Check the project conventions
 
 1. Read `Entities/entities.json` and identify the player definition by its top-level `type: "player"`. Use its definition name as the player's instance `type`. If there is not exactly one player definition, ask which to use.
 2. Check that `Levels/<level-name>.js` does not already exist. Never overwrite an existing level; if it exists, ask whether the user intended to update it instead.
-3. Use the format in nearby `Levels/*.js` files. Keep this change to the new level's base structure.
+3. Check `index.html` for the level module import list and confirm it does not already reference `./Levels/<level-name>.js`.
+4. Use the format in nearby `Levels/*.js` files. Keep this change to the new level's base structure.
 
 ## 3. Create the base level
 
@@ -43,20 +47,26 @@ window.Levels.LevelName = LevelName;
 
 Replace `LevelName` with the confirmed identifier.
 
-## 4. Refer to the entity-specific skills
+## 4. Register the level in `index.html`
 
-Do not implement tile, wall, or door placement in this skill. For those entities, use the corresponding workflows and their confirmation/validation steps:
+Add `import './Levels/<level-name>.js';` to the level imports in `index.html`, alongside the other `Levels/*.js` imports and in the same ordering convention. Add exactly one reference; preserve existing imports and unrelated content. If the level is already imported, do not add a duplicate.
+
+## 5. Use the entity-specific skills
+
+Do not implement tile, wall, or door placement in this skill. For each feature the user accepted in step 1, invoke the corresponding skill after creating and validating the base level. Follow its full workflow, including its own required questions, confirmations, and validation; do not guess missing types, layouts, sides, or destinations:
 
 - [level-tiles](../level-tiles/SKILL.md) for floor tiles.
-- [level-walls](../level-walls/SKILL.md) for walls.
 - [level-doors](../level-doors/SKILL.md) for doors, thresholds, portals, and door lights.
+- [level-walls](../level-walls/SKILL.md) for walls.
 
-If the user requests those entities while creating the level, create and validate the base level first, then follow the matching skill. Do not assume a tile type, wall layout, doorway, or portal destination.
+Apply requested features in this order: floor tiles, doors, then walls, so the wall workflow can account for any requested door openings. Do not run a feature skill for a feature the user declined. If a feature is accepted but its skill's required details are not confirmed, pause that feature and ask rather than making assumptions.
 
-## 5. Validate and report
+## 6. Validate and report
 
 - Run `node --check` on the new level file.
 - Verify the level name and global registration match the file name.
+- Verify `index.html` imports `./Levels/<level-name>.js` exactly once.
 - Verify both default camera configurations and their targets match the footprint center.
 - Verify there is exactly one ambient light and one player, with the player at the calculated center and `y: 5`.
-- Report the file, dimensions, player coordinates, and validation result. Mention that floor, walls, or doors were not added unless their corresponding skills were also used.
+- Include the validations and results reported by each entity-specific skill that was used.
+- Report the file, dimensions, player coordinates, and validation result. State which optional features were created and mention any declined or unconfirmed feature that was left out.

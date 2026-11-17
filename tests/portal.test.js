@@ -87,5 +87,16 @@ test('los destinos de nivel usan solo level y door, y resuelven portales existen
       }), source.name + ' -> ' + source.portal.level + '/' + source.portal.door);
     }
   }
+  for(const [sourceLevel, sourceName, destinationLevel, destinationName] of [
+    ['P01R016', 'Portal_Oeste_X-4.25_Z0.5', 'P01R008', 'Portal_Este_X4.25_Z0.5'],
+    ['P01R016', 'Portal_Este_X5.25_Z0.5', 'P01R017', 'Portal_Oeste_X-3.25_Z0.5']
+  ]){
+    const source = levels[sourceLevel].entities.find(function(entity){ return entity.name === sourceName; });
+    const destination = levels[destinationLevel].entities.find(function(entity){ return entity.name === destinationName; });
+    assert.equal(source.portal.level, destinationLevel);
+    assert.equal(source.portal.door, destinationName);
+    assert.equal(destination.portal.level, sourceLevel);
+    assert.equal(destination.portal.door, sourceName);
+  }
   for(const name of missingLevels) assert.equal(name, 'P01R014');
 });

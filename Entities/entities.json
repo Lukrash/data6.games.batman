@@ -10,7 +10,7 @@
       "collision": [
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
-      "jump": false,
+      "jump": true,
       "planning": false,
       "carry": false,
       "animation": {
@@ -352,7 +352,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+        { "boundingBox": { "width": 0.85, "height": 1, "depth": 0.85  } }
       ]
     },
     "visual": { "shape": "model" }
@@ -545,6 +545,20 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "SmallTable": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/SmallTable/SmallTable.gltf", 
+        "texture" : "./Models/SmallTable/SmallTableTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }

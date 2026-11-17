@@ -53,6 +53,12 @@
       import './Levels/P01R010.js';
       import './Levels/P01R011.js';
       import './Levels/P01R012.js';
+      import './Levels/P01R013.js';
+      import './Levels/P01R014.js';
+      import './Levels/P01R015.js';
+      import './Levels/P01R016.js';
+      import './Levels/P01R017.js';
+      
       const entityDefinitions = await fetch('./Entities/entities.json').then(response => response.json());
 
       window.THREE = THREE;
@@ -78,6 +84,7 @@
         'entities/characteristics/Damage.js',
         'entities/characteristics/Hurt.js',
         'entities/characteristics/Shield.js',
+        'entities/characteristics/Speed.js',
         'entities/characteristics/Carry.js',
         'entities/characteristics/Storable.js',
         'entities/characteristics/PowerUp.js',
