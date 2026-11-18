@@ -60,6 +60,7 @@
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);
+      if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt);
       if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }

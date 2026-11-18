@@ -23,6 +23,7 @@
     checkpoint: CheckpointCharacteristic,
     conveyor: window.ConveyorCharacteristic,
     disappearTraps: window.DisappearTrapsCharacteristic,
+    throwable: window.ThrowableCharacteristic,
     planning: PlanningCharacteristic
   };
   function Entity(definition, instance){

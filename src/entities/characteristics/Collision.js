@@ -135,6 +135,12 @@
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
+        if(canPush !== 'test' && canPush !== 'testchain' && otherEntity.has('throwable')){
+          const throwable = otherEntity.getCharacteristic('throwable');
+          if(throwable.receiveImpact){
+            throwable.receiveImpact(entity, x - entity.group.position.x, z - entity.group.position.z);
+          }
+        }
         return true;
       }
     }

@@ -12,7 +12,7 @@
       ],
       "jump": true,
       "planning": false,
-      "carry": false,
+      "carry": true,
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
         "walk": { "clip": "Walk", "speed": 1, "loop": true },
@@ -360,7 +360,8 @@
   "Sphere": {
     "type" : "furniture",
     "characteristics": {
-      "damage": true,
+      "gravity": { "acceleration": 15 },
+      "throwable": { "speed": 3},
       "view3d": { 
         "path": "./Models/Sphere/Sphere.gltf", 
         "scale": 0.5
