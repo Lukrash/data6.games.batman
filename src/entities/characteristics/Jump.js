@@ -1,13 +1,28 @@
 (function(){
   function JumpCharacteristic(options){
-    this.force = options.force || 6.2;
+    options = options || {};
+    const hasHeight = options.height !== undefined;
+    this.height = hasHeight ? Number(options.height) : null;
+    this.force = hasHeight ? null : (options.force === undefined ? 6.2 : Number(options.force));
+    if(hasHeight && (!Number.isFinite(this.height) || this.height <= 0))
+      throw new Error('Altura invalida para jump: ' + options.height);
+    if(!hasHeight && (!Number.isFinite(this.force) || this.force <= 0))
+      throw new Error('Fuerza invalida para jump: ' + options.force);
     this.phase = null;
     this.direction = null;
   }
   JumpCharacteristic.isEnabled = function(value){ return value !== false; };
-  JumpCharacteristic.prototype.jump = function(entity, direction){
+  JumpCharacteristic.prototype.jump = function(entity, direction, game){
     if(!entity.isGrounded) return;
-    entity.velocityY = this.force;
+    const gravity = entity.getCharacteristic('gravity');
+    const acceleration = gravity ? gravity.acceleration : 18;
+    const jumpHeight = this.height === null
+      ? this.force * this.force / (2 * acceleration)
+      : this.height;
+    const boostHeight = window.BoostCharacteristic && game
+      ? window.BoostCharacteristic.getExtraHeight(game, entity)
+      : 0;
+    entity.velocityY = Math.sqrt(2 * acceleration * (jumpHeight + boostHeight));
     const movement = entity.getCharacteristic('movement');
     if(direction && direction.lengthSq() > 0) this.direction = direction.clone();
     else if(entity.has('view3d')){

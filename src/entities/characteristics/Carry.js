@@ -47,7 +47,7 @@
     entity.stored = false;
     this.storedEntities.pop();
     game.scene.add(entity.group);
-    if(carrier.has('jump')) carrier.perform('jump');
+    if(carrier.has('jump')) carrier.perform('jump', undefined, undefined, undefined, game);
     return true;
   };
   CarryCharacteristic.prototype.onExpire = function(game){

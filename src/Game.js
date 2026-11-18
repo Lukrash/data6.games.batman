@@ -32,7 +32,7 @@
     if(typeof LightManager === 'undefined') throw new Error('LightManager no encontrado');
     this.lightManager = new LightManager(this.scene, this.level);
 
-    this.entityFactory = new EntityFactory(window.EntityDefinitions);
+    this.entityFactory = new EntityFactory(window.EntityDefinitions, this);
     this.levelManager = new LevelManager(this);
     this.levelManager.initialize();
     this.debugger = new Debug(this);

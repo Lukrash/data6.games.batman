@@ -290,7 +290,7 @@ Una entidad con `powerUp` y `collision` concede una característica al entrar en
 
 ```js
 { type: 'BatBag', x: 0, y: 0.5, z: -2,
-  powerUp: { characteristic: 'jump', options: { force: 8 }, steps: 10 } }
+  powerUp: { characteristic: 'jump', options: { height: 2 }, steps: 10 } }
 ```
 
 `characteristic` admite `jump`, `carry`, `pushable`, `planning` y `shield`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original. En el caso de `shield`, su duración en segundos también limita el efecto: usa `steps: null` para que solo dependa del tiempo.
@@ -509,7 +509,7 @@ Las características se escriben dentro de `characteristics`. Una característic
             "navigation": true,
             "movement": { "speed": 3 },
             "gravity": { "acceleration": 18 },
-            "jump": { "force": 5.6 },
+            "jump": { "height": 1.2 },
             "life": { "lives": 3 },
             "collision": {
                 "boundingBox": {
@@ -545,11 +545,18 @@ ejemplo:
         "acceleration": 18  --> velocidad con la que cae
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `force` indica la velocidad inicial del salto; si se omite, se usa `6`. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura que debe alcanzar el salto sobre el punto de despegue; la velocidad inicial se calcula a partir de la gravedad de la entidad. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 
-        "force": 5.6 
+        "height": 1.2
+    }
+```
+- `boost`: añade altura al salto de una entidad que está apoyada encima. `height` usa las mismas unidades que `jump`; al saltar se suman ambas alturas antes de calcular la velocidad inicial. Solo se aplica desde encima de la entidad.
+ejemplo:
+```json
+    "boost": {
+        "height": 2
     }
 ```
 - `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos avanzan durante la subida solo mientras se pulsa una dirección, sin cambiar de rumbo, y descienden verticalmente; los demás vuelos conservan en el aire la dirección del despegue. No tiene parámetros.

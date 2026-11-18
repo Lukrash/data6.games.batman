@@ -51,7 +51,7 @@
     const entity = this.controlledEntity;
     const navigation = entity.getCharacteristic('navigation');
     const direction = this._getCameraRelativeDirection(navigation.getDirection());
-    entity.perform('jump', direction);
+    entity.perform('jump', direction, undefined, undefined, this);
   };
   Game.prototype._getCameraRelativeDirection = function(inputDirection){
     const cameraForward = this.cameraManager.camera.getWorldDirection(new THREE.Vector3());

@@ -73,7 +73,15 @@ const P01R020 = {
     { type: 'CaveWall', name: 'CaveWall_Sur_X-1_Z4.5', x: -1, y: 0, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Sur_X0_Z4.5', x: 0, y: 0, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Sur_X1_Z4.5', x: 1, y: 0, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Sur_X2_Z4.5', x: 2, y: 0, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
+    { type: 'CaveWall', name: 'CaveWall_Sur_X2_Z4.5', x: 2, y: 0, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //Archive
+    { type: 'Archive', name: 'Archive_X0_Y0_Z0', x: 0, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'Archive', name: 'Archive_X0_Y0_Z0', x: 0, y: 1.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'Archive', name: 'Archive_X0_Y0_Z0', x: 0, y: 2.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    //BatSignal
+    { type: 'BatSignal', name: 'BatSignal_X0_Z0', x: 0, y: 3.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //Jumper
+    { type: 'Jumper', name: 'Jumper_X1_Y0_Z0', x: 2, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]
 };
 

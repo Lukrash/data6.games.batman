@@ -21,6 +21,7 @@
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,
     checkpoint: CheckpointCharacteristic,
+    boost: window.BoostCharacteristic,
     conveyor: window.ConveyorCharacteristic,
     disappearTraps: window.DisappearTrapsCharacteristic,
     throwable: window.ThrowableCharacteristic,
@@ -64,6 +65,11 @@
     if(Conveyor && !this.characteristics.conveyor && Conveyor.isEnabled(this.instance.conveyor)){
       const options = Conveyor.getOptions({}, this.instance);
       this.characteristics.conveyor = new Conveyor(options);
+    }
+    const Boost = characteristicTypes.boost;
+    if(Boost && !this.characteristics.boost && Boost.isEnabled(this.instance.boost)){
+      const options = Boost.getOptions({}, this.instance);
+      this.characteristics.boost = new Boost(options);
     }
     const RepulsionTrap = window.RepulsionTrapCharacteristic;
     if(RepulsionTrap && !this.characteristics.repulsionTrap && RepulsionTrap.isEnabled(this.instance.repulsionTrap)){
@@ -182,9 +188,9 @@
   Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
   Entity.prototype.resolveMovementDirection = function(direction){ return PlanningCharacteristic.resolveMovementDirection(this, direction); };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
-  Entity.prototype.perform = function(action, value, dt, facing){
+  Entity.prototype.perform = function(action, value, dt, facing, game){
     if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
-    if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this, value);
+    if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this, value, game || this.game);
   };
   Entity.prototype.update = function(move, dt, groundY, facing){
     const resolvedFacing = PlanningCharacteristic.resolveFacing(this, move, facing);

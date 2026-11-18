@@ -10,7 +10,7 @@
       "collision": [
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
-      "jump": true,
+      "jump": { "height": 1.2813333333 },
       "planning": false,
       "carry": true,
       "animation": {
@@ -556,6 +556,37 @@
       "view3d": { 
         "path": "./Models/SmallTable/SmallTable.gltf", 
         "texture" : "./Models/SmallTable/SmallTableTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Archive": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Archive/Archive.gltf", 
+        "texture" : "./Models/Archive/ArchiveTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Jumper": {
+    "type" : "furniture",
+    "characteristics": {
+      "boost": { "height": 1.0},
+      "pushable": { "resistance": 0.5 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/Jumper/Jumper.gltf", 
+        "texture" : "./Models/Jumper/JumperTexture.webp",
         "scale": 0.5
       },
       "collision": [
