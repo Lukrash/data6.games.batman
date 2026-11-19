@@ -78,7 +78,7 @@ const P01R019 = {
     { type: 'CaveTile', name: 'CaveTile_X5_Z0_Door', x: 5, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X5_Z1_Door', x: 5, y: 0, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Este_X4.75_Z0.5', x: 4.75, y: 0.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R018', door: 'Portal_Oeste_X-3.25_Z0.5' } },
+    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 0.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { level: 'P01R018', door: 'Portal_Oeste_X-3.25_Z0.5' } },
     { type: 'CaveTile', name: 'CaveTile_X0_Z5_Door', x: 0, y: 0, z: 5, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X1_Z5_Door', x: 1, y: 0, z: 5, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Sur_X0.5_Z4.75', x: 0.5, y: 0.5, z: 4.75, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },

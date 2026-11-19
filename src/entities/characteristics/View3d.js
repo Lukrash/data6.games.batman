@@ -7,6 +7,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
     this.path = options.path;
     this.texture = options.texture;
     this.scale = options.scale || 1;
+    this.rotationOffset = options.rotationOffset || {};
     this.doubleSide = options.doubleSide === true;
     this.toon = options.toon !== false;
     this.outline = this.toon ? (options.outline !== undefined ? Number(options.outline) : View3dCharacteristic.DEFAULT_OUTLINE) : 0;
@@ -165,6 +166,7 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
       const outline = this.outline;
       const outlineColor = this.outlineColor;
       const unitScale = this.scale;
+      const definitionRotationOffset = this.rotationOffset;
       // With an explicit texture configured, don't fetch the texture referenced inside the model.
       const manager = new THREE.LoadingManager();
       if(isGltf && this.texture){
@@ -177,10 +179,11 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
         const object = result.scene || result;
         object.scale.setScalar(this.scale);
         const rotation = entity.instance.rotation || {};
+        const modelRotationOffset = entity.instance.modelRotationOffset || definitionRotationOffset;
         object.rotation.set(
-          THREE.MathUtils.degToRad(Number(rotation.x) || 0),
-          THREE.MathUtils.degToRad(Number(rotation.y) || 0),
-          THREE.MathUtils.degToRad(Number(rotation.z) || 0)
+          THREE.MathUtils.degToRad((Number(rotation.x) || 0) + (Number(modelRotationOffset.x) || 0)),
+          THREE.MathUtils.degToRad((Number(rotation.y) || 0) + (Number(modelRotationOffset.y) || 0)),
+          THREE.MathUtils.degToRad((Number(rotation.z) || 0) + (Number(modelRotationOffset.z) || 0))
         );
         const applyTexture = function(texture){
           if(texture){

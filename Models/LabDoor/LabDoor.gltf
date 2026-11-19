@@ -21,7 +21,13 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"LabDoor"
+			"name":"LabDoor",
+			"rotation":[
+				0,
+				-0.7072416543960571,
+				0,
+				0.7069718837738037
+			]
 		}
 	],
 	"materials":[

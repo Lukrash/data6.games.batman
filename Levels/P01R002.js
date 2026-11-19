@@ -12,7 +12,7 @@ const P01R002 = {
   entities: [
     { type: 'Batman', name: 'Batman', x: 0, y: 5, z: 0 },
     { type: 'Portal', name: 'Portal_Norte_X0.5_Z-5.25', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R003', door: 'Portal_Sur_X0.5_Z4.25' } },
-    { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R001', door: 'Portal_Norte_X-0.45_Z-1.2' } },
+    { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R001', door: 'Portal_Norte_X-0.5_Z-1.25' } },
     //Suelo
     { type: 'CaveTile', name: 'CaveTile_X-1_Z-4', x: -1, y: 0, z: -4, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-1_Z-3', x: -1, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },

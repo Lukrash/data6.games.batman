@@ -11,7 +11,7 @@
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
       "jump": { "height": 1.2813333333 },
-      "planning": false,
+      "planning": true,
       "carry": true,
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
@@ -229,7 +229,8 @@
       "view3d": { 
         "path": "./Models/CaveDoor/CaveDoor.gltf", 
         "texture" : "./Models/CaveDoor/CaveDoorTexture.webp",
-        "scale": 1
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
       },
       "collision": [
         { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
@@ -245,7 +246,8 @@
       "view3d": { 
         "path": "./Models/LabDoor/LabDoor.gltf", 
         "texture" : "./Models/LabDoor/LabDoorTexture.webp",
-        "scale": 1
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
       },
       "collision": [
         { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
@@ -591,6 +593,37 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "ArchedDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/ArchedDoor/ArchedDoor.gltf", 
+        "texture" : "./Models/ArchedDoor/ArchedDoorTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.6, "depth": 1.2 , "offset": { "x": 0, "y": 3.4, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatThruster": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatThruster/BatThruster.gltf", 
+        "texture" : "./Models/BatThruster/BatThrusterTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
       ]
     },
     "visual": { "shape": "model" }
