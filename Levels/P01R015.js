@@ -103,8 +103,6 @@ const P01R015 = {
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    //SmartTable
-    { type: 'SmallTable', name: 'SmallTable_X1_Z1', x: 0, y: 3.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]
 };
 
