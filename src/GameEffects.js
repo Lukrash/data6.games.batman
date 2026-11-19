@@ -44,6 +44,7 @@
     const speedEffect = this.controlledEntity && this.controlledEntity.powerUpEffects.get('speed');
     hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
     hud.setImageState('hud-batboots', !!(this.controlledEntity && this.controlledEntity.has('jump')));
+    hud.setImageState('hud-batthruster', !!(this.controlledEntity && this.controlledEntity.has('planning')));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',

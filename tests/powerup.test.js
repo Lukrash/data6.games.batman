@@ -338,6 +338,51 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
   }
 });
 
+test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', function(){
+  load('Levels/P01R021.js');
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const thruster = context.window.Levels.P01R021.entities.find(function(e){ return e.type === 'BatThruster'; });
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Hud', 'class Hud');
+  const Hud = vm.runInNewContext(source + '\nHud');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  assert.match(css, /#hud-batthruster\s*\{\s*filter:\s*grayscale\(1\)/);
+  assert.match(css, /#hud-batthruster\.active\s*\{\s*filter:\s*none/);
+  for(const filename of ['hud.json', 'hud.mobile.json']){
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
+    const image = config.elements.find(function(element){ return element.id === 'hud-batthruster'; });
+    assert.equal(image.src, '../Assets/Hud/BatThruster.jpg');
+    assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'Hud', image.src)));
+    let active = false;
+    const hud = new Hud('');
+    hud.elements = [{ element: { id: image.id, classList: { toggle: function(name, value){ if(name === 'active') active = value; } } }, template: null }];
+    hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
+    context.window.Hud = hud;
+    const carrier = factory.create({ type: 'Batman', x: thruster.x, y: thruster.y, z: thruster.z });
+    const item = factory.create(thruster);
+    const game = gameFor([carrier, item], 'P01R021');
+    game.started = true;
+    game.gameOver = false;
+    try {
+      game._updateHud();
+      assert.equal(active, false);
+      assert.equal(carrier.has('planning'), false);
+      game._collectPowerUps();
+      game._updateHud();
+      assert.equal(active, true);
+      assert.equal(item.stored, true);
+      assert.equal(carrier.has('planning'), true);
+      carrier.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'planning' }), game);
+      game._updateHud();
+      assert.equal(active, false);
+    } finally {
+      delete context.window.Hud;
+    }
+  }
+});
+
 test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenador y movil', function(){
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
     .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')

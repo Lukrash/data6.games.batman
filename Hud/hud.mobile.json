@@ -81,6 +81,14 @@
       "alt": "BatBoots",
       "width": "50px",
       "position": { "x": "80%", "y": "90%", "anchorX": 50, "anchorY": 100 }
+    },
+    {
+      "id": "hud-batthruster",
+      "type": "image",
+      "src": "../Assets/Hud/BatThruster.jpg",
+      "alt": "BatThruster",
+      "width": "50px",
+      "position": { "x": "90%", "y": "90%", "anchorX": 50, "anchorY": 100 }
     }
   ]
 }
