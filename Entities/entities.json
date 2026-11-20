@@ -11,8 +11,8 @@
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
       "jump": { "height": 1.5 },
-      "carry": false,
-      "planning": false,
+      "carry": true,
+      "planning": true,
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
         "walk": { "clip": "Walk", "speed": 1, "loop": true },

@@ -21,6 +21,9 @@ load('src/entities/characteristics/Collision.js');
 context.CollisionCharacteristic = context.window.CollisionCharacteristic;
 load('src/entities/characteristics/Gravity.js');
 context.GravityCharacteristic = context.window.GravityCharacteristic;
+load('src/entities/characteristics/Jump.js');
+const JumpCharacteristic = context.window.JumpCharacteristic;
+context.JumpCharacteristic = JumpCharacteristic;
 load('src/entities/characteristics/DisappearTraps.js');
 context.DisappearTrapsCharacteristic = context.window.DisappearTrapsCharacteristic;
 load('src/GameEffects.js');
@@ -75,6 +78,28 @@ test('la instancia de nivel añade DisappearTraps aunque no exista en la definic
     { minX:-1, maxX:1, minY:0, maxY:1 }
   );
 });
+test('el delay se configura por instancia y admite desaparecer sin espera', function(){
+  const delayedTrap = entity(0, { disappearTrap:{ delay:1.25 } });
+  const immediateTrap = entity(1, { disappearTrap:{ delay:0 } });
+  const delayedPlayer = entity();
+  const immediatePlayer = entity(1);
+  const delayedGame = gameWith(delayedPlayer, delayedTrap);
+  const immediateGame = gameWith(immediatePlayer, immediateTrap);
+
+  delayedGame._collectDisappearTraps(0);
+  delayedGame._collectDisappearTraps(1.24);
+  assert.equal(delayedTrap.stored, false);
+  delayedGame._collectDisappearTraps(0.01);
+  assert.equal(delayedTrap.stored, true);
+
+  immediateGame._collectDisappearTraps(0);
+  immediateGame._collectDisappearTraps(0);
+  assert.equal(immediateTrap.stored, true);
+});
+test('rechaza delays inválidos', function(){
+  assert.throws(function(){ entity(0, { disappearTrap:{ delay:-1 } }); }, /Delay invalido/);
+  assert.throws(function(){ entity(0, { disappearTrap:{ delay:'inmediato' } }); }, /Delay invalido/);
+});
 function gameWith(player, trap){
   const game = Object.create(context.window.Game.prototype);
   game.controlledEntity = player;
@@ -85,7 +110,7 @@ function gameWith(player, trap){
   return game;
 }
 
-test('el contacto del jugador activa la trampa, la retira y muestra humo una sola vez', function(){
+test('el contacto del jugador rebota en la trampa, la retira y muestra humo una sola vez', function(){
   const player = entity();
   player.characteristics.navigation = true;
   const trap = entity(0.75, { disappearTrap:true });
@@ -93,11 +118,15 @@ test('el contacto del jugador activa la trampa, la retira y muestra humo una sol
 
   const blocked = player.getCharacteristic('collision').collidesAt(game, player, 0.75, 0);
 
-  assert.equal(blocked, false);
+  assert.equal(blocked, true);
+  assert.equal(trap.stored, false);
+  game._collectDisappearTraps(0.49);
+  assert.equal(trap.stored, false);
+  game._collectDisappearTraps(0.01);
   assert.equal(trap.stored, true);
   assert.equal(trap.group.parent, null);
   assert.equal(game.pickupSmokes.length, 1);
-  assert.deepEqual(Array.from(spawnedSmokes[0].group.position.toArray()), [0.75, 0, 0]);
+  assert.deepEqual(Array.from(spawnedSmokes[spawnedSmokes.length - 1].group.position.toArray()), [0.75, 0, 0]);
   assert.equal(game._triggerDisappearTrap(trap), false);
   assert.equal(game.pickupSmokes.length, 1);
 });
@@ -107,29 +136,40 @@ test('el contacto que ya existe también se recoge en el ciclo de actualización
   const trap = entity(0.25, { disappearTrap:true });
   const game = gameWith(player, trap);
 
-  game._collectDisappearTraps();
+  game._collectDisappearTraps(0);
+  game._collectDisappearTraps(0.5);
 
   assert.equal(trap.stored, true);
   assert.equal(trap.group.parent, null);
   assert.equal(game.pickupSmokes.length, 1);
 });
 
-test('aterrizar sobre la cara superior de una trampa cuenta como contacto', function(){
+test('aterrizar permite saltar inmediatamente antes de desaparecer', function(){
   const player = entity();
   player.group.position.y = 1.5;
   player.isGrounded = true;
+  player.characteristics.gravity = { acceleration:18 };
+  player.characteristics.jump = new JumpCharacteristic({ force:6.2 });
   const trap = entity(0, { disappearTrap:true });
   trap.group.position.y = 0.5;
   const game = gameWith(player, trap);
 
-  game._collectDisappearTraps();
+  game._collectDisappearTraps(0);
 
+  assert.equal(trap.stored, false);
+  player.getCharacteristic('jump').jump(player, new THREE.Vector3(), game);
+  assert.ok(player.velocityY > 0);
+  assert.equal(player.isGrounded, false);
+
+  game._collectDisappearTraps(0.49);
+  assert.equal(trap.stored, false);
+  game._collectDisappearTraps(0.01);
   assert.equal(trap.stored, true);
   assert.equal(trap.group.parent, null);
   assert.equal(game.pickupSmokes.length, 1);
 });
 
-test('golpear la cara inferior de una trampa al saltar la hace desaparecer', function(){
+test('golpear la cara inferior al saltar rebota antes de hacer desaparecer la trampa', function(){
   const player = entity();
   player.characteristics.navigation = true;
   player.characteristics.gravity = { acceleration:18 };
@@ -140,10 +180,12 @@ test('golpear la cara inferior de una trampa al saltar la hace desaparecer', fun
 
   context.GravityCharacteristic.applyCeiling(game, player, 0.1, 0, 0);
 
+  game._collectDisappearTraps(0.5);
   assert.equal(trap.stored, true);
   assert.equal(trap.group.parent, null);
   assert.equal(game.pickupSmokes.length, 1);
-  assert.equal(player.velocityY, 10);
+  assert.equal(player.velocityY, 0);
+  assert.ok(Math.abs(player.group.position.y - 0.5) < 1e-12);
 });
 
 test('una entidad distinta al jugador activa la trampa al entrar en su boundingBox', function(){
@@ -156,6 +198,8 @@ test('una entidad distinta al jugador activa la trampa al entrar en su boundingB
   const blocked = other.getCharacteristic('collision').collidesAt(game, other, 1.25, 0);
 
   assert.equal(blocked, false);
+  assert.equal(trap.stored, false);
+  game._collectDisappearTraps(0.5);
   assert.equal(trap.stored, true);
   assert.equal(game.pickupSmokes.length, 1);
 });

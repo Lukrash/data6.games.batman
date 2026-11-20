@@ -10,7 +10,7 @@ const P01R022 = {
     { type: 'point', position: { x: 5.5, y: 7, z: 0.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Batman', name: 'Batman', x: -3, y: 5, z: 0.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CircleTile', name: 'CircleTile_X-3_Z-2', x: -3, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CircleTile', name: 'CircleTile_X-2_Z-2', x: -2, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CircleTile', name: 'CircleTile_X-1_Z-2', x: -1, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -110,7 +110,7 @@ const P01R022 = {
     //Platform
     { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 2.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 2.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'Platform', name: 'Platform_X1_Z1', x: -1, y: 2.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: -1, y: 2.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, disappearTrap: { delay: 0.1, boundingBox: { width: 0.95, height: 0.1, depth: 0.95, offset: { y: 1 } } } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 2.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 2.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 2.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },

@@ -56,7 +56,7 @@
       if(typeof ConveyorCharacteristic !== 'undefined') ConveyorCharacteristic.updateAll(this, dt);
       if(typeof RepulsionTrapCharacteristic !== 'undefined') RepulsionTrapCharacteristic.updateAll(this, dt);
       this._updateShields(dt);
-      this._collectDisappearTraps();
+      this._collectDisappearTraps(dt);
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);

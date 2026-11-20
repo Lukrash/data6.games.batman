@@ -15,10 +15,11 @@ Una entidad puede transportar a las entidades apoyadas sobre ella si su definici
 
 ## DisappearTrap
 
-Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando otra entidad la toca, la entidad desaparece y genera humo. También se puede definir una caja de activación independiente de la colisión física:
+Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando otra entidad la toca, rebota contra su colisión física y la trampa desaparece con humo 0,5 segundos después. Durante ese intervalo conserva su colisión, por lo que sirve de soporte para saltar inmediatamente después de aterrizar. `delay` permite configurar por instancia los segundos de espera, incluido `0` para desaparición inmediata. También se puede definir una caja de activación independiente de la colisión física:
 
 ```js
 disappearTrap: {
+  delay: 1.25,
   boundingBox: { width: 2, height: 1, depth: 2, offset: { x: 0, y: 0, z: 0 } }
 }
 ```

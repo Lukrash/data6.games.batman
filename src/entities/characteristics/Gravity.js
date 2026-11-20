@@ -65,8 +65,9 @@
       if(other.has('disappearTraps')){
         const trap = other.getCharacteristic('disappearTraps');
         const triggerBounds = trap.getTriggerBoundsAt(other, otherPosition.x, otherPosition.y, otherPosition.z);
-        if(CollisionCharacteristic.overlapsAny(nextBounds, triggerBounds)
-          && game._triggerDisappearTrap(other)) continue;
+        if(CollisionCharacteristic.overlapsAny(nextBounds, triggerBounds)){
+          trap.arm();
+        }
       }
       const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       for(let index = 0; index < nextBounds.length; index += 1){

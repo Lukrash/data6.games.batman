@@ -76,11 +76,12 @@
     if(!entity || !entity.has('disappearTraps')) return false;
     return entity.getCharacteristic('disappearTraps').trigger(this, entity);
   };
-  Game.prototype._collectDisappearTraps = function(){
+  Game.prototype._collectDisappearTraps = function(dt){
     for(const trapEntity of this.entities){
       if(trapEntity.stored || !trapEntity.collision || !trapEntity.has('disappearTraps')) continue;
       const trapPosition = trapEntity.getPosition();
       const trap = trapEntity.getCharacteristic('disappearTraps');
+      if(trap.update(this, trapEntity, dt)) continue;
       const trapBounds = trap.getTriggerBoundsAt(trapEntity, trapPosition.x, trapPosition.y, trapPosition.z);
       for(const entity of this.entities){
         if(entity === trapEntity || entity.stored || !entity.collision) continue;
@@ -92,8 +93,9 @@
               && Math.abs(entityBound.minY - trapBound.maxY) <= 1e-6;
           });
         });
-        if(landedOnTrap || CollisionCharacteristic.overlapsAny(bounds, trapBounds)){
-          this._triggerDisappearTrap(trapEntity);
+        const overlapsTrigger = CollisionCharacteristic.overlapsAny(bounds, trapBounds);
+        if(landedOnTrap || overlapsTrigger){
+          trap.arm();
           break;
         }
       }
