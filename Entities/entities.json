@@ -10,8 +10,8 @@
       "collision": [
         { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
       ],
-      "jump": { "height": 1.28 },
-      "carry": true,
+      "jump": { "height": 1.5 },
+      "carry": false,
       "planning": false,
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
@@ -624,6 +624,20 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CircleTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/CircleTile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }
