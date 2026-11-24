@@ -8,6 +8,7 @@
   function meshesOf(entity){
     if(!entity.group.visible || entity.stored || entity.group.parent === null) return null;
     if(entity.has('disappearTraps')) return null;
+    if(entity.has('subsidenceTrap')) return null;
     if(entity.definition.type !== 'tile' && entity.definition.type !== 'wall') return null;
     if(Object.keys(entity.characteristics).some(function(name){ return name !== 'view3d' && name !== 'collision'; })) return null;
     if(!entity.has('view3d') || !entity.definition.visual || entity.definition.visual.shape !== 'model') return null;

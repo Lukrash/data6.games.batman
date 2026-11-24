@@ -11,6 +11,7 @@ export class Menu {
     this.element.className = 'menu';
     this.element.setAttribute('aria-hidden', 'true');
     this.applyPosition(this.element, config.position);
+    if(config.background) this.createBackground(config.background);
     this.entities = config.entities || [];
     this.entityElements = new Map();
     for(const entity of this.entities) this.createEntity(entity);
@@ -25,16 +26,49 @@ export class Menu {
     if(entity.type === 'button'){
       element.type = 'button'; element.textContent = entity.label || ''; element.addEventListener('click', () => this.runAction(entity.action));
     } else if(entity.type === 'image'){
+      if(!entity.src) throw new Error('La imagen del menú no tiene una ruta src: ' + (entity.id || 'sin id'));
       element.src = new URL(entity.src, this.configUrl || window.location.href).href; element.alt = entity.alt || '';
+      //Si la imagen tiene accion
+      if(entity.action){
+        console.log('La imagen tiene acción:' + entity.src);
+        element.style.cursor = 'pointer';
+        element.addEventListener('click', () => this.runAction(entity.action));
+      }
     } else element.textContent = entity.text || entity.label || '';
     this.applyPosition(element, entity.position);
+    if(entity.zIndex !== undefined) element.style.zIndex = entity.zIndex;
+    if(entity.opacity !== undefined) element.style.opacity = entity.opacity;
+    if(entity.type === 'image'){
+      element.draggable = false;
+      element.style.objectFit = entity.objectFit || entity.fit || '';
+      element.style.objectPosition = entity.objectPosition || '';
+    }
     if(entity.width !== undefined) element.style.width = entity.width;
     if(entity.height !== undefined) element.style.height = entity.height;
+    if(entity.fontFamily !== undefined) element.style.fontFamily = entity.fontFamily;
     if(entity.fontSize !== undefined) element.style.fontSize = entity.fontSize;
     if(entity.fontWeight !== undefined) element.style.fontWeight = entity.fontWeight;
     if(entity.color !== undefined) element.style.color = entity.color;
+    if(entity.textAlign !== undefined) element.style.textAlign = entity.textAlign;
+    if(entity.lineHeight !== undefined) element.style.lineHeight = entity.lineHeight;
+    if(entity.whiteSpace !== undefined) element.style.whiteSpace = entity.whiteSpace;
     this.element.appendChild(element);
     if(entity.id) this.entityElements.set(entity.id, element);
+  }
+  createBackground(background) {
+    const image = typeof background === 'string' ? { src: background } : background;
+    if(!image || !image.src) throw new Error('El fondo del menú no tiene una ruta src');
+    const element = document.createElement('img');
+    element.className = 'menu-background';
+    element.src = new URL(image.src, this.configUrl || window.location.href).href;
+    element.alt = image.alt || '';
+    element.draggable = false;
+    element.style.objectFit = image.objectFit || image.fit || 'cover';
+    element.style.objectPosition = image.objectPosition || 'center';
+    if(image.opacity !== undefined) element.style.opacity = image.opacity;
+    if(image.width !== undefined) element.style.width = image.width;
+    if(image.height !== undefined) element.style.height = image.height;
+    this.element.appendChild(element);
   }
   applyPosition(element, position) {
     if(!element || !position) return;

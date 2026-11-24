@@ -2,6 +2,7 @@
   function getTrapCharacteristic(entity){
     if(entity.has('disappearTraps')) return entity.getCharacteristic('disappearTraps');
     if(entity.has('repulsionTrap')) return entity.getCharacteristic('repulsionTrap');
+    if(entity.has('subsidenceTrap')) return entity.getCharacteristic('subsidenceTrap');
     return null;
   }
   function Debug(game){

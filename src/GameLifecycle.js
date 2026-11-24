@@ -11,7 +11,7 @@
     this.mainMenu = window.MenuManager && window.MenuManager.get('main-menu');
     if(!this.mainMenu) throw new Error('Men? principal no encontrado');
     window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
-    this.mainMenu.setAction('startGame', function(parameters){ self.start(parameters.level); });
+    window.MenuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
   };
   Game.prototype.loadLevel = function(levelName, position, direction, options){
     return this.levelManager.loadLevel(levelName, position, direction, options);

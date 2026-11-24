@@ -55,6 +55,7 @@
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(typeof ConveyorCharacteristic !== 'undefined') ConveyorCharacteristic.updateAll(this, dt);
       if(typeof RepulsionTrapCharacteristic !== 'undefined') RepulsionTrapCharacteristic.updateAll(this, dt);
+      if(typeof SubsidenceTrapCharacteristic !== 'undefined') SubsidenceTrapCharacteristic.updateAll(this, dt);
       this._updateShields(dt);
       this._collectDisappearTraps(dt);
       this._collectPowerUps();

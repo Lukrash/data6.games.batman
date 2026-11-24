@@ -76,6 +76,11 @@
       const options = RepulsionTrap.getOptions({}, this.instance);
       this.characteristics.repulsionTrap = new RepulsionTrap(options);
     }
+    const SubsidenceTrap = window.SubsidenceTrapCharacteristic;
+    if(SubsidenceTrap && !this.characteristics.subsidenceTrap && SubsidenceTrap.isEnabled(this.instance.subsidenceTrap)){
+      const options = SubsidenceTrap.getOptions({}, this.instance);
+      this.characteristics.subsidenceTrap = new SubsidenceTrap(options);
+    }
     const DisappearTraps = characteristicTypes.disappearTraps;
     if(DisappearTraps && !this.characteristics.disappearTraps && DisappearTraps.isEnabled(this.instance.disappearTrap)){
       const options = this.instance.disappearTrap === true ? {} : this.instance.disappearTrap;

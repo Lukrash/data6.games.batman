@@ -39,6 +39,20 @@ repulsionTrap: {
 
 La caja es opcional; si se omite, se usa la colisión física de la entidad. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; `speed` también es opcional y por defecto es `1.2`. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
 
+## SubsidenceTrap
+
+Cualquier entidad con colisión puede hundirse al añadir `subsidenceTrap` a su instancia en un fichero de nivel. Cada entrada en su `boundingBox` activa un descenso después de `delay` segundos; `amount` indica cuánto baja la entidad en cada activación:
+
+```js
+subsidenceTrap: {
+  delay: 0.25,
+  amount: 0.1,
+  boundingBox: { width: 1, height: 0.2, depth: 1, offset: { x: 0, y: 1, z: 0 } }
+}
+```
+
+Si el descenso proyectado colisiona con otra entidad, la trampa no se mueve. La caja es opcional y, si se omite, se usa la colisión física. Esta opción se declara solo en el nivel; no requiere cambios en `Entities/entities.json`.
+
 - `GameLoop.js` — `Game._tick`
   - `Debug.js` — `Debug.update`
     - `Entity.js` — `Entity.getCollisionBoundsAt`
@@ -375,6 +389,9 @@ python -m http.server 8000
 - `Levels/Level2.js`: nivel básico de prueba conectado mediante portales.
 - `Menus/GameOver.json`: configuración del título, botones y acciones del menú Game Over.
 - `Menus/MainMenu.json`: configuración de la pantalla inicial y su botón para empezar.
+- `Menus/Controls.json`: controles disponibles durante la partida.
+- `Menus/IntroP0101.json` a `Menus/IntroP0104.json`: páginas navegables de introducción.
+- `Menus/Credits.json`: pantalla de créditos.
 - `Menus/menus.json`: manifiesto de los ficheros JSON de menú que debe cargar el juego.
 - `src/menus/Menu.js`: renderer genérico de menús configurados mediante JSON.
 - `src/menus/MenuManager.js`: carga y registro de todos los menús declarados en el manifiesto.
@@ -395,7 +412,20 @@ Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea 
 
 La posición de los elementos también se configura en JSON. `position` mueve el contenedor del menú, `titlePosition` mueve el título y cada acción puede tener su propia `position`. `x` y `y` aceptan valores CSS como `"50%"` o `"120px"`; `anchorX` y `anchorY` indican el punto de anclaje en porcentaje.
 
-Los menús pueden mostrar imágenes declaradas en `elements`. La ruta se resuelve desde el fichero JSON del menú, por lo que una imagen situada en `Assets` se referencia como `"../Assets/nombre.png"`.
+Los menús pueden tener una imagen de fondo mediante `background`. La ruta se resuelve desde el fichero JSON del menú. `fit` acepta los valores de `object-fit` y `objectPosition` controla el encuadre:
+
+```json
+{
+    "background": {
+        "src": "../Assets/Menus/BatmanBackground.jpg",
+        "fit": "cover",
+        "objectPosition": "center",
+        "opacity": 0.8
+    }
+}
+```
+
+Las imágenes que deben aparecer por delante se declaran como entidades de tipo `image`. Pueden posicionarse, dimensionarse y ordenarse con `zIndex`; las rutas también se resuelven desde el fichero JSON del menú.
 
 Las acciones de los botones pueden recibir parámetros. Para iniciar la partida en un nivel concreto, configura `startGame` así:
 
@@ -415,13 +445,15 @@ Para navegar a otro menú, usa `goToMenu` e indica el identificador del menú si
 
 ```json
 {
-    "elements": [
+    "entities": [
         {
             "id": "logo",
             "type": "image",
             "src": "../Assets/logo.png",
             "alt": "Logo del juego",
             "width": "240px",
+            "objectFit": "contain",
+            "zIndex": 2,
             "position": { "x": "50%", "y": "18%", "anchorX": 50 }
         }
     ]

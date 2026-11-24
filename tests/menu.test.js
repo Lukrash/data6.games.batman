@@ -1,0 +1,156 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+function createElement(tagName){
+  return {
+    tagName,
+    style: {},
+    children: [],
+    hidden: false,
+    classList: {
+      add: function(){},
+      remove: function(){}
+    },
+    setAttribute: function(name, value){ this[name] = value; },
+    addEventListener: function(type, handler){ this[type] = handler; },
+    appendChild: function(child){ this.children.push(child); }
+  };
+}
+
+function loadMenu(bodyElements){
+  const deviceConfigSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'DeviceConfig.js'), 'utf8')
+    .replace('export function resolveDeviceConfig', 'function resolveDeviceConfig');
+  const menuSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'Menu.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Menu', 'class Menu');
+  return vm.runInNewContext(deviceConfigSource + '\n' + menuSource + '\nMenu', {
+    document: {
+      createElement,
+      body: { appendChild: function(element){ bodyElements.push(element); } }
+    },
+    window: {
+      IsMobileDevice: false,
+      location: { href: 'http://localhost/index.html' }
+    },
+    URL
+  });
+}
+
+function readJson(filename){
+  return JSON.parse(fs.readFileSync(filename, 'utf8').replace(/^\uFEFF/, ''));
+}
+
+test('el menú crea una imagen de fondo detrás de las imágenes y controles', function(){
+  const bodyElements = [];
+  const Menu = loadMenu(bodyElements);
+  const menu = new Menu({
+    id: 'menu',
+    background: {
+      src: '../Assets/Menus/background.jpg',
+      fit: 'cover',
+      objectPosition: 'center top',
+      opacity: 0.75
+    },
+    entities: [{
+      id: 'logo',
+      type: 'image',
+      src: '../Assets/logo.png',
+      width: '240px',
+      zIndex: 3,
+      opacity: 0.9,
+      position: { x: '50%', y: '25%', anchorX: 50, anchorY: 50 }
+    }, {
+      id: 'start',
+      type: 'button',
+      label: 'Empezar'
+    }]
+  }, new URL('http://localhost/Menus/MainMenu.json'));
+
+  assert.equal(bodyElements[0], menu.element);
+  assert.equal(menu.element.children[0].className, 'menu-background');
+  assert.equal(menu.element.children[0].src, 'http://localhost/Assets/Menus/background.jpg');
+  assert.equal(menu.element.children[0].style.objectFit, 'cover');
+  assert.equal(menu.element.children[0].style.objectPosition, 'center top');
+  assert.equal(menu.element.children[0].style.opacity, 0.75);
+  assert.equal(menu.element.children[1].style.zIndex, 3);
+  assert.equal(menu.element.children[1].style.width, '240px');
+  assert.equal(menu.element.children[1].style.position, 'absolute');
+  assert.equal(menu.element.children[2].tagName, 'button');
+});
+
+test('todos los fondos e imágenes declarados en los menús existen', function(){
+  const manifest = readJson(path.join(__dirname, '..', 'Menus', 'menus.json'));
+  const menus = [...new Set(manifest.menus.flatMap(function(menu){ return [menu.file, menu.mobileFile].filter(Boolean); }))];
+  for(const filename of menus){
+    const menuPath = path.join(__dirname, '..', 'Menus', filename);
+    const config = readJson(menuPath);
+    const images = [config.background].concat(config.entities.filter(function(entity){ return entity.type === 'image'; }));
+    for(const image of images.filter(Boolean)){
+      assert.ok(image.src, filename);
+      assert.ok(fs.existsSync(path.resolve(path.dirname(menuPath), image.src)), filename + ': ' + image.src);
+    }
+  }
+});
+
+test('los nuevos menús forman una ruta navegable desde el menú principal', function(){
+  const manifestPath = path.join(__dirname, '..', 'Menus', 'menus.json');
+  const manifest = readJson(manifestPath);
+  const configs = new Map(manifest.menus.map(function(entry){
+    const config = readJson(path.resolve(path.dirname(manifestPath), entry.file));
+    return [entry.id, config];
+  }));
+  const requiredMenus = ['Controls', 'IntroP0101', 'IntroP0102', 'IntroP0103', 'IntroP0104', 'Credits'];
+  for(const id of requiredMenus) assert.ok(configs.has(id), id);
+
+  for(const config of configs.values()){
+    for(const entity of config.entities){
+      const action = entity.action;
+      if(action && action.name === 'goToMenu') assert.ok(configs.has(action.menu), action.menu);
+    }
+  }
+
+  const mainMenuTargets = configs.get('main-menu').entities
+    .filter(function(entity){ return entity.action && entity.action.name === 'goToMenu'; })
+    .map(function(entity){ return entity.action.menu; });
+  assert.ok(mainMenuTargets.includes('Controls'));
+  assert.ok(mainMenuTargets.includes('IntroP0101'));
+  assert.ok(mainMenuTargets.includes('Credits'));
+
+  for(let page = 1; page <= 4; page++){
+    const config = configs.get('IntroP010' + page);
+    const targets = config.entities
+      .filter(function(entity){ return entity.action && entity.action.name === 'goToMenu'; })
+      .map(function(entity){ return entity.action.menu; });
+    if(page < 4) assert.ok(targets.includes('IntroP010' + (page + 1)));
+    if(page > 1) assert.ok(targets.includes('IntroP010' + (page - 1)));
+  }
+});
+
+test('startGame queda registrado en todos los menús, incluida IntroP0104', function(){
+  function Game(){}
+  const handlers = {};
+  const mainMenu = { setAction: function(){} };
+  const gameOverMenu = { setAction: function(){} };
+  const manager = {
+    get: function(id){ return id === 'main-menu' ? mainMenu : gameOverMenu; },
+    setAction: function(name, handler){ handlers[name] = handler; }
+  };
+  const context = vm.createContext({
+    window: { Game, MenuManager: manager }
+  });
+  vm.runInContext(
+    fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLifecycle.js'), 'utf8'),
+    context
+  );
+  const game = new Game();
+  game.goToMenu = function(){};
+  game.start = function(level){ this.startedLevel = level; };
+  game._initializeMenus();
+
+  assert.equal(typeof handlers.startGame, 'function');
+  handlers.startGame({ level: 'P01R001' });
+  assert.equal(game.startedLevel, 'P01R001');
+});

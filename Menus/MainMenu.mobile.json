@@ -1,20 +1,49 @@
 {
   "id": "main-menu",
-  "position": { "x": "50%", "y": "25%", "anchorX": 50, "anchorY": 50 },
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "objectPosition": "center"
+  },
   "visibleInitially": true,
   "entities": [
     {
-      "id": "title",
-      "type": "text",
-      "text": "Batman",
-      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "240px",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "17%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "start",
       "type": "button",
       "label": "Empezar juego",
       "action": { "name": "startGame", "level": "P01R001" },
-      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "38%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "intro",
+      "type": "button",
+      "label": "Introducción",
+      "action": { "name": "goToMenu", "menu": "IntroP0101" },
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "controls",
+      "type": "button",
+      "label": "Controles",
+      "action": { "name": "goToMenu", "menu": "Controls" },
+      "position": { "x": "50%", "y": "62%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "credits",
+      "type": "button",
+      "label": "Créditos",
+      "action": { "name": "goToMenu", "menu": "Credits" },
+      "position": { "x": "50%", "y": "74%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "continue-checkpoint",
@@ -22,7 +51,7 @@
       "label": "Continuar",
       "action": "continueCheckpoint",
       "hiddenInitially": true,
-      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "86%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

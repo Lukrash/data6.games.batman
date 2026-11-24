@@ -1,6 +1,12 @@
 {
   "id": "game-over",
   "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "objectPosition": "center",
+    "opacity": 0.35
+  },
   "visibleInitially": false,
   "entities": [
     {
