@@ -282,7 +282,7 @@
         "scale": 1
       },
       "collision": [
-        { "cylinder": { "radius": 0.50, "height": 1 } }
+        { "cylinder": { "radius": 0.48, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -503,7 +503,7 @@
         "scale": 0.75
       },
       "collision": [
-        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+        { "boundingBox": { "width": 0.7, "height": 1, "depth": 0.7  } }
       ]
     },
     "visual": { "shape": "model" }
@@ -638,6 +638,54 @@
       },
       "collision": [
         { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBelt": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatBelt/BatBelt.gltf", 
+        "texture" : "./Models/BatBelt/BatBeltTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.6, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "SugarBowl": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "gravity": { "acceleration": 15 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/SugarBowl/SugarBowl.gltf", 
+        "texture" : "./Models/SugarBowl/SugarBowlTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.48, "height": 1 } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Teapot": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/Teapot/Teapot.gltf", 
+        "texture" : "./Models/Teapot/TeapotTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.50, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }

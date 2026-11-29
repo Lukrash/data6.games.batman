@@ -26,6 +26,7 @@
     this.trapTriggerBounds = [];
     this.doorHelpers = [];
   }
+
   Debug.prototype.initializeLevel = function(){
     const game = this.game;
     const self = this;
@@ -60,6 +61,7 @@
     this.axisLabels[1].position.set(0, this.axisSize, 0);
     this.axisLabels[2].position.set(0, 0, this.axisSize);
   };
+
   Debug.prototype.clearLevel = function(){
     for(const entry of this.bounds){
       this.game.scene.remove(entry.helper);
@@ -84,11 +86,13 @@
     }
     this.doorHelpers = [];
   };
+
   Debug.prototype._getEntityColor = function(index, count){
     const color = new THREE.Color();
     color.setHSL(count > 1 ? index / count : 0, 0.9, 0.55);
     return color;
   };
+
   Debug.prototype._createDoorHelpers = function(entities){
     const game = this.game;
     const self = this;
@@ -125,6 +129,7 @@
       return helper;
     });
   };
+
   Debug.prototype._createAxisLabel = function(text, color, position){
     const canvas = document.createElement('canvas');
     canvas.width = 64; canvas.height = 64;
@@ -136,6 +141,7 @@
     sprite.position.copy(position); sprite.scale.set(0.8, 0.8, 1);
     return sprite;
   };
+
   Debug.prototype._createBoundsHelper = function(bound, color){
     if(bound.shape !== 'cylinder') return new THREE.Box3Helper(this._toThreeBox(bound), color);
     const helper = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(1, 1, 1, 16), 20), new THREE.LineBasicMaterial({ color:color }));
@@ -143,6 +149,7 @@
     this._updateBoundsHelper(helper, bound);
     return helper;
   };
+
   Debug.prototype._createDisappearTrapBoundsHelper = function(bound){
     const helper = new THREE.Group();
     const geometry = new THREE.BoxGeometry(1, 1, 1);
@@ -160,6 +167,7 @@
     this._updateDisappearTrapBoundsHelper(helper, bound);
     return helper;
   };
+
   Debug.prototype._updateDisappearTrapBoundsHelper = function(helper, bound){
     helper.position.set(
       (bound.minX + bound.maxX) / 2,
@@ -172,17 +180,20 @@
       bound.maxZ - bound.minZ
     );
   };
+
   Debug.prototype._updateBoundsHelper = function(helper, bound){
     if(!helper.isCylinderHelper){ helper.box.copy(this._toThreeBox(bound)); return; }
     helper.position.set(bound.centerX, (bound.minY + bound.maxY) / 2, bound.centerZ);
     helper.scale.set(bound.radius, bound.maxY - bound.minY, bound.radius);
   };
+
   Debug.prototype._toThreeBox = function(bounds){
     return new THREE.Box3(
       new THREE.Vector3(bounds.minX, bounds.minY, bounds.minZ),
       new THREE.Vector3(bounds.maxX, bounds.maxY, bounds.maxZ)
     );
   };
+
   Debug.prototype.toggle = function(){
     const game = this.game;
     this.mode = (this.mode + 1) % 3;
@@ -201,6 +212,7 @@
     this.frameCount = 0;
     this.lastUpdate = performance.now();
   };
+
   Debug.prototype._countLevelPolys = function(){
     let triangles = 0;
     for(const entity of this.game.entities){
@@ -213,6 +225,8 @@
     }
     return triangles;
   };
+  
+  // Update debug overlay with FPS, poly count, and other debug info
   Debug.prototype.update = function(time){
     const game = this.game;
     if(this.mode === 0 || !this.overlay) return;
@@ -249,5 +263,6 @@
     this.frameCount = 0;
     this.lastUpdate = time;
   };
+
   window.Debug = Debug;
 })();
