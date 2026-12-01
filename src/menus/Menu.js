@@ -25,17 +25,12 @@ export class Menu {
     if(entity.hiddenInitially) element.hidden = true;
     element.id = entity.id;
     if(entity.type === 'button'){
-      element.type = 'button'; element.textContent = entity.label || ''; element.addEventListener('click', () => this.runAction(entity.action));
+      element.type = 'button'; element.textContent = entity.label || '';
     } else if(entity.type === 'image'){
       if(!entity.src) throw new Error('La imagen del menú no tiene una ruta src: ' + (entity.id || 'sin id'));
       element.src = new URL(entity.src, this.configUrl || window.location.href).href; element.alt = entity.alt || '';
-      //Si la imagen tiene accion
-      if(entity.action){
-        console.log('La imagen tiene acción:' + entity.src);
-        element.style.cursor = 'pointer';
-        element.addEventListener('click', () => this.runAction(entity.action));
-      }
     } else element.textContent = entity.text || entity.label || '';
+    if(entity.action) this.makeInteractive(element, entity.action, entity.type === 'button');
     this.applyPosition(element, entity.position);
     if(entity.zIndex !== undefined) element.style.zIndex = entity.zIndex;
     if(entity.opacity !== undefined) element.style.opacity = entity.opacity;
@@ -55,6 +50,18 @@ export class Menu {
     if(entity.whiteSpace !== undefined) element.style.whiteSpace = entity.whiteSpace;
     this.element.appendChild(element);
     if(entity.id) this.entityElements.set(entity.id, element);
+  }
+  makeInteractive(element, action, nativeButton) {
+    element.classList.add('menu-interactive');
+    element.addEventListener('click', () => this.runAction(action));
+    if(nativeButton) return;
+    element.setAttribute('role', 'button');
+    element.setAttribute('tabindex', '0');
+    element.addEventListener('keydown', (event) => {
+      if(event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      this.runAction(action);
+    });
   }
   createBackground(background) {
     const image = typeof background === 'string' ? { src: background } : background;

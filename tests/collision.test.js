@@ -13,6 +13,11 @@ vm.runInContext(
 const CollisionCharacteristic = context.window.CollisionCharacteristic;
 context.CollisionCharacteristic = CollisionCharacteristic;
 vm.runInContext(
+  fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Portal.js'), 'utf8'),
+  context
+);
+context.PortalCharacteristic = context.window.PortalCharacteristic;
+vm.runInContext(
   fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Gravity.js'), 'utf8'),
   context
 );
@@ -218,6 +223,53 @@ test('la actualización global aplica gravedad a una entidad pasiva', function()
   assert.equal(entity.velocityY,-1);
   assert.equal(entity.group.position.y,1.9);
   assert.equal(entity.isGrounded,false);
+});
+
+test('la gravedad activa portales tanto al caer como al subir', function(){
+  for(const velocityY of [-1, 2]){
+    const gravity = new GravityCharacteristic({ acceleration:10 });
+    const portal = {
+      group:{ position:{ x:0, y:velocityY < 0 ? 0.75 : 0.5, z:0 } },
+      collision:true,
+      stored:false,
+      has:function(name){ return name === 'portal'; },
+      getCharacteristic:function(){
+        return new context.window.PortalCharacteristic({ level:'Target', coordY:4 });
+      },
+      getCollisionBoundsAt:function(x,y,z){
+        return [{ minX:x - 1, maxX:x + 1, minY:y, maxY:y + 0.25, minZ:z - 1, maxZ:z + 1 }];
+      }
+    };
+    const player = {
+      group:{ position:{ x:0.25, y:velocityY < 0 ? 1 : 0, z:-0.25 }, rotation:{ y:0 } },
+      instance:{ rotation:{ y:0 } },
+      collision:true,
+      stored:false,
+      velocityY:velocityY,
+      alive:true,
+      has:function(name){ return name === 'gravity' || name === 'navigation'; },
+      getPosition:function(){ return this.group.position; },
+      getCharacteristic:function(name){ return name === 'gravity' ? gravity : null; },
+      getCollisionBoundsAt:function(x,y,z){
+        return [{ minX:x - 0.4, maxX:x + 0.4, minY:y, maxY:y + 1, minZ:z - 0.4, maxZ:z + 0.4 }];
+      }
+    };
+    let loadArgs;
+    const game = {
+      entities:[player, portal],
+      levelManager:{ getLevel:function(){ return { entities:[] }; } },
+      loadLevel:function(){ loadArgs = Array.from(arguments); }
+    };
+
+    GravityCharacteristic.updateAll(game, 0.1);
+
+    assert.deepEqual(JSON.parse(JSON.stringify(loadArgs)), [
+      'Target',
+      { x:0.25, y:4, z:-0.25 },
+      { x:0, z:1 },
+      { keepLives:true }
+    ]);
+  }
 });
 
 test('gravedad usa aceleraciones independientes al subir y al caer', function(){

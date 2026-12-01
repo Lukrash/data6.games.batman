@@ -2,7 +2,7 @@
   "id": "BrandMenu",
   "type": "timer",
   "timer": {
-    "duration": 3000,
+    "duration": 1000,
     "action": { "name": "goToMenu", "menu": "main-menu" }
   },
   "position": { "x": "0", "y": "0" },

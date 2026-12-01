@@ -691,5 +691,13 @@
       ]
     },
     "visual": { "shape": "model" }
+  },
+   "InvisibleWall": {
+    "type" : "wall",
+    "characteristics": {
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1, "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    }
   }
 }

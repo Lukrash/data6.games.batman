@@ -33,7 +33,7 @@
     if(!nextBounds || !oldBounds) return null;
     let landingY = null;
     for(const other of game.entities){
-      if(other === entity || other.stored || !other.collision) continue;
+      if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
       if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
@@ -72,7 +72,7 @@
     const epsilon = 1e-6;
     let limitY = null;
     for(const other of game.entities){
-      if(other === entity || other.stored || !other.collision) continue;
+      if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
       if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherPosition = other.group.position;
       if(other.has('disappearTraps')){
@@ -105,6 +105,22 @@
     for(const entity of game.entities){
       if(entity.stored || entity.alive === false || !entity.has('gravity')) continue;
       const position = entity.getPosition();
+      const gravity = entity.getCharacteristic('gravity');
+      const nextY = position.y + gravity.getNextVelocity(entity.velocityY, dt) * dt;
+      const currentBounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
+      const nextBounds = entity.getCollisionBoundsAt(position.x, nextY, position.z);
+      const sweptBounds = currentBounds && nextBounds ? nextBounds.map(function(bound, index){
+        const previous = currentBounds[index];
+        if(!previous) return bound;
+        return Object.assign({}, bound, {
+          minY:Math.min(previous.minY, bound.minY),
+          maxY:Math.max(previous.maxY, bound.maxY)
+        });
+      }) : nextBounds;
+      if(sweptBounds && typeof PortalCharacteristic !== 'undefined'
+        && PortalCharacteristic.checkEntry(game, entity, sweptBounds)){
+        return;
+      }
       GravityCharacteristic.applyCeiling(game, entity, dt, position.x, position.z);
       const groundY = GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z);
       entity.getCharacteristic('gravity').update(entity, dt, groundY);

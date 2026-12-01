@@ -83,6 +83,40 @@ test('el menú crea una imagen de fondo detrás de las imágenes y controles', f
   assert.equal(menu.element.children[2].tagName, 'button');
 });
 
+test('las imágenes y textos con acción funcionan como botones', function(){
+  const Menu = loadMenu([]);
+  const menu = new Menu({
+    id: 'menu',
+    entities: [{
+      id: 'logo',
+      type: 'image',
+      src: '../Assets/logo.png',
+      action: { name: 'select', value: 'image' }
+    }, {
+      id: 'link',
+      type: 'text',
+      text: 'Jugar',
+      action: { name: 'select', value: 'text' }
+    }]
+  }, new URL('http://localhost/Menus/MainMenu.json'));
+  let selected;
+  menu.setAction('select', function(parameters){ selected = parameters.value; });
+
+  const image = menu.entityElements.get('logo');
+  const text = menu.entityElements.get('link');
+  image.click();
+  assert.equal(selected, 'image');
+  assert.equal(image.role, 'button');
+  assert.equal(image.tabindex, '0');
+
+  let prevented = false;
+  text.keydown({ key: 'Enter', preventDefault: function(){ prevented = true; } });
+  assert.equal(selected, 'text');
+  assert.equal(prevented, true);
+  assert.equal(text.role, 'button');
+  assert.equal(text.tabindex, '0');
+});
+
 test('un menú timer navega al terminar y cancela el temporizador al ocultarse', function(){
   const scheduled = [];
   const cancelled = [];

@@ -66,6 +66,58 @@ test('al entrar, resuelve level y door y carga el punto de llegada inferido', fu
   ]);
 });
 
+test('un portal sin door conserva X/Z, usa coordY y mantiene la dirección al entrar', function(){
+  const portalCharacteristic = new PortalCharacteristic({ level:'Target', coordY:4 });
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:6, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return portalCharacteristic; },
+    getCollisionBoundsAt:function(){
+      return [{ minX:-1, maxX:1, minY:6, maxY:6.25, minZ:-1, maxZ:1 }];
+    }
+  };
+  let loadArgs;
+  const game = {
+    entities:[portal],
+    levelManager:{ getLevel:function(level){ return level === 'Target' ? { entities:[] } : null; } },
+    loadLevel:function(){ loadArgs = Array.from(arguments); }
+  };
+  const player = {
+    group:{ position:{ x:0.75, y:5.75, z:-0.5 }, rotation:{ y:0 } },
+    instance:{ rotation:{ y:0 } },
+    has:function(name){ return name === 'navigation' || name === 'view3d'; }
+  };
+  const bounds = [{ minX:0.25, maxX:1.25, minY:5.75, maxY:7.25, minZ:-1, maxZ:0 }];
+
+  assert.equal(PortalCharacteristic.checkEntry(game, player, bounds), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(loadArgs)), [
+    'Target',
+    { x:0.75, y:4, z:-0.5 },
+    { x:0, z:1 },
+    { keepLives:true }
+  ]);
+});
+
+test('coordY conserva las coordenadas horizontales y la dirección aunque exista una puerta destino', function(){
+  const arrival = PortalCharacteristic._getArrival({
+    entities: [{
+      type:'Portal',
+      name:'Portal_Oeste_X-2.5_Z0.5',
+      x:-2.5,
+      y:1.5,
+      z:0.5,
+      width:0.25,
+      depth:1
+    }]
+  }, 'Portal_Oeste_X-2.5_Z0.5', [
+    { minX:-0.425, maxX:0.425, minZ:-0.425, maxZ:0.425 }
+  ], { x:0.75, y:0, z:-0.5 }, 4, { x:0, z:-1 });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(arrival.position)), { x:0.75, y:4, z:-0.5 });
+  assert.deepEqual(JSON.parse(JSON.stringify(arrival.direction)), { x:0, z:-1 });
+});
+
 test('los destinos de nivel usan solo level y door, y resuelven portales existentes', function(){
   const levelsContext = vm.createContext({ window:{} });
   const levelsDirectory = path.join(__dirname, '..', 'Levels');
@@ -76,15 +128,18 @@ test('los destinos de nivel usan solo level y door, y resuelven portales existen
   const missingLevels = new Set();
   for(const level of Object.values(levels)){
     for(const source of level.entities.filter(function(entity){ return entity.type === 'Portal' && entity.portal && entity.portal.level; })){
-      assert.deepEqual(Object.keys(source.portal).sort(), ['door', 'level'], source.name);
+      const allowedDestinationKeys = source.portal.door ? ['door', 'level'] : ['coordY', 'level'];
+      assert.deepEqual(Object.keys(source.portal).sort(), allowedDestinationKeys, source.name);
       const destinationLevel = levels[source.portal.level];
       if(!destinationLevel){
         missingLevels.add(source.portal.level);
         continue;
       }
-      assert.ok(destinationLevel.entities.some(function(entity){
-        return entity.type === 'Portal' && entity.name === source.portal.door;
-      }), source.name + ' -> ' + source.portal.level + '/' + source.portal.door);
+      if(source.portal.door){
+        assert.ok(destinationLevel.entities.some(function(entity){
+          return entity.type === 'Portal' && entity.name === source.portal.door;
+        }), source.name + ' -> ' + source.portal.level + '/' + source.portal.door);
+      }
     }
   }
   for(const [sourceLevel, sourceName, destinationLevel, destinationName] of [

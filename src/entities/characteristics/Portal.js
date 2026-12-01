@@ -12,14 +12,34 @@
     options = options || {};
     this.level = options.level || options.targetLevel;
     this.door = options.door;
+    this.coordY = options.coordY;
   }
   PortalCharacteristic.getOptions = function(options, instance){
     return instance.portal ? Object.assign({}, options, instance.portal) : options;
   };
   PortalCharacteristic.prototype.getDestination = function(){
-    return { level:this.level, door:this.door };
+    return { level:this.level, door:this.door, coordY:this.coordY };
   };
-  PortalCharacteristic._getArrival = function(destinationLevel, doorName, entityBounds){
+  PortalCharacteristic._getArrival = function(destinationLevel, doorName, entityBounds, entityPosition, coordY, entityDirection){
+    const hasCoordY = coordY !== undefined && coordY !== null && coordY !== '';
+    const arrivalY = hasCoordY ? Number(coordY) : NaN;
+    if(hasCoordY){
+      if(!entityPosition
+        || !Number.isFinite(Number(entityPosition.x))
+        || !Number.isFinite(Number(entityPosition.z))
+        || !Number.isFinite(arrivalY)){
+        throw new Error('Portal con coordY requiere posición horizontal y coordY válidas');
+      }
+      return {
+        position: {
+          x: Number(entityPosition.x),
+          y: arrivalY,
+          z: Number(entityPosition.z)
+        },
+        direction: entityDirection || null
+      };
+    }
+    if(!doorName) throw new Error('Portal sin puerta requiere coordY');
     const door = destinationLevel.entities.find(function(entity){
       return entity.type === 'Portal' && entity.name === doorName;
     });
@@ -63,7 +83,23 @@
       if(!CollisionCharacteristic.overlapsAny(bounds, portalBounds)) continue;
       const destinationLevel = game.levelManager.getLevel(destination.level);
       if(!destinationLevel) throw new Error('Nivel destino no encontrado: ' + destination.level);
-      const arrival = PortalCharacteristic._getArrival(destinationLevel, destination.door, bounds);
+      const rotation = entity.instance && entity.instance.rotation || {};
+      const modelRotationY = entity.has('view3d')
+        ? (Number(rotation.y) || 0) * Math.PI / 180
+        : 0;
+      const facingAngle = Number(entity.group && entity.group.rotation && entity.group.rotation.y) + modelRotationY;
+      const entityDirection = entity.group
+        && Number.isFinite(facingAngle)
+        ? { x: Math.sin(facingAngle), z: Math.cos(facingAngle) }
+        : null;
+      const arrival = PortalCharacteristic._getArrival(
+        destinationLevel,
+        destination.door,
+        bounds,
+        entity.group && entity.group.position,
+        destination.coordY,
+        entityDirection
+      );
       game.loadLevel(destination.level, arrival.position, arrival.direction, { keepLives: true });
       return true;
     }

@@ -451,12 +451,26 @@ Para navegar a otro menú, usa `goToMenu` e indica el identificador del menú si
             "type": "image",
             "src": "../Assets/logo.png",
             "alt": "Logo del juego",
+            "action": { "name": "startGame", "level": "Level1" },
             "width": "240px",
             "objectFit": "contain",
             "zIndex": 2,
             "position": { "x": "50%", "y": "18%", "anchorX": 50 }
         }
     ]
+}
+```
+
+También se puede añadir `action` a una entidad de tipo `text`. Tanto las imágenes como los textos
+interactivos se pueden activar con el ratón, con `Enter` o con la barra espaciadora, igual que un
+botón:
+
+```json
+{
+    "id": "skip",
+    "type": "text",
+    "text": "Continuar",
+    "action": { "name": "goToMenu", "menu": "main-menu" }
 }
 ```
 
