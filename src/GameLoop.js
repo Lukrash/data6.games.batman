@@ -43,11 +43,7 @@
       }
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(!doorContactThisFrame) this._doorBounceContact = null;
-      const landingX = position.x + move.x * speed * dt;
-      const landingZ = position.z + move.z * speed * dt;
-      GravityCharacteristic.applyCeiling(this, this.controlledEntity, dt, landingX, landingZ);
-      const landingY = GravityCharacteristic.getGroundY(this, this.controlledEntity, dt, landingX, landingZ);
-      this.controlledEntity.update(move, dt, landingY, facing);
+      this.controlledEntity.update(move, dt, null, facing);
       this.controlledEntity.advancePowerUps(Math.hypot(position.x - startX, position.z - startZ), this);
     }
     if(this.started && !this.gameOver && !this.dying){
@@ -61,7 +57,8 @@
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);
-      if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt);
+      if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt, true);
+      GravityCharacteristic.updateAll(this, dt);
       if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }

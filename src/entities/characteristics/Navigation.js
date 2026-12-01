@@ -53,7 +53,7 @@
     const nextZ = position.z + move.z * speed * dt;
     if(game._entityCollides(nextX, position.z, entity, undefined, 'apply')) move.x = 0;
     if(game._entityCollides(position.x, nextZ, entity, undefined, 'apply')) move.z = 0;
-    entity.update(move, dt, GravityCharacteristic.getGroundY(game, entity, dt, nextX, nextZ), facing);
+    entity.update(move, dt, null, facing);
   };
   window.NavigationCharacteristic = NavigationCharacteristic;
 })();

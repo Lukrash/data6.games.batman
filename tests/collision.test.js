@@ -164,7 +164,7 @@ test('el jugador permanece apoyado en el suelo sin acumular error de coma flotan
   assert.equal(player.velocityY,0);
 });
 
-test('solo las entidades con movimiento calculan aterrizaje sobre superficies estáticas', function(){
+test('la gravedad calcula aterrizaje incluso sin movimiento', function(){
   const gravity = new GravityCharacteristic({ acceleration:15 });
   let boundCalls = 0;
   const floor = {
@@ -197,8 +197,25 @@ test('solo las entidades con movimiento calculan aterrizaje sobre superficies es
     assert.equal(gravity.getLandingHeight(game,entity,3,0,1,0.4),null);
   }
   const stationary = fallingEntity('item', false);
-  const callsBefore = boundCalls;
-  assert.equal(gravity.getLandingHeight({ entities:[stationary,floor] },stationary,0,0,1,0.4),null);
-  assert.equal(GravityCharacteristic.getGroundY({ entities:[stationary,floor] },stationary,0.3,0,0),null);
-  assert.equal(boundCalls,callsBefore);
+  assert.equal(gravity.getLandingHeight({ entities:[stationary,floor] },stationary,0,0,1,0.4),0.5);
+  assert.equal(GravityCharacteristic.getGroundY({ entities:[stationary,floor] },stationary,0.3,0,0),0.5);
+  assert.ok(boundCalls > 0);
+});
+
+test('la actualización global aplica gravedad a una entidad pasiva', function(){
+  const gravity = new GravityCharacteristic({ acceleration:10 });
+  const entity = {
+    group:{ position:{ x:0, y:2, z:0 } },
+    velocityY:0,
+    isGrounded:true,
+    stored:false,
+    has:function(name){ return name === 'gravity'; },
+    getPosition:function(){ return this.group.position; },
+    getCharacteristic:function(name){ return name === 'gravity' ? gravity : null; },
+    getCollisionBoundsAt:function(){ return null; }
+  };
+  GravityCharacteristic.updateAll({ entities:[entity] }, 0.1);
+  assert.equal(entity.velocityY,-1);
+  assert.equal(entity.group.position.y,1.9);
+  assert.equal(entity.isGrounded,false);
 });

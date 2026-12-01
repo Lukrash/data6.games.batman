@@ -200,7 +200,6 @@
   Entity.prototype.update = function(move, dt, groundY, facing){
     const resolvedFacing = PlanningCharacteristic.resolveFacing(this, move, facing);
     this.perform('move', move, dt, resolvedFacing);
-    if(this.has('gravity')) this.characteristics.gravity.update(this, dt, groundY);
     if(this.has('jump')) this.characteristics.jump.updateState(this);
     if(this.has('animation')) this.characteristics.animation.updateState(this, resolvedFacing);
   };

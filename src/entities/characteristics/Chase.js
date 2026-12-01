@@ -66,11 +66,10 @@
     const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, undefined, false);
     return blocked ? new THREE.Vector3() : direction;
   };
-  // Mueve la entidad un frame siguiendo getMove y aplicando la gravedad.
+  // Mueve la entidad un frame siguiendo getMove.
   ChaseCharacteristic.prototype.update = function(game, entity, dt){
     const move = this.getMove(game, entity, dt);
-    const position = entity.group.position;
-    entity.update(move, dt, GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z));
+    entity.update(move, dt);
   };
   window.ChaseCharacteristic = ChaseCharacteristic;
 })();

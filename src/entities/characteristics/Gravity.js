@@ -12,9 +12,9 @@
       entity.isGrounded = false;
     }
   };
-  // Devuelve la altura de aterrizaje de una entidad móvil o lanzable al pasar de oldY a nextY.
+  // Devuelve la altura de aterrizaje de cualquier entidad al pasar de oldY a nextY.
   GravityCharacteristic.prototype.getLandingHeight = function(game, entity, x, z, oldY, nextY){
-    if(!(entity.has('movement') || entity.has('throwable')) || nextY >= oldY) return null;
+    if(nextY >= oldY) return null;
     const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);
     const oldBounds = entity.getCollisionBoundsAt(x, oldY, z);
     if(!nextBounds || !oldBounds) return null;
@@ -86,6 +86,16 @@
     if(limitY === null) return;
     entity.group.position.y = Math.max(y, limitY);
     entity.velocityY = 0;
+  };
+  GravityCharacteristic.updateAll = function(game, dt){
+    if(dt <= 0) return;
+    for(const entity of game.entities){
+      if(entity.stored || entity.alive === false || !entity.has('gravity')) continue;
+      const position = entity.getPosition();
+      GravityCharacteristic.applyCeiling(game, entity, dt, position.x, position.z);
+      const groundY = GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z);
+      entity.getCharacteristic('gravity').update(entity, dt, groundY);
+    }
   };
   window.GravityCharacteristic = GravityCharacteristic;
 })();

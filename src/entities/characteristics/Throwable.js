@@ -20,7 +20,7 @@
     return true;
   };
   ThrowableCharacteristic.prototype.hit = ThrowableCharacteristic.prototype.receiveImpact;
-  ThrowableCharacteristic.prototype.update = function(game, entity, dt){
+  ThrowableCharacteristic.prototype.update = function(game, entity, dt, skipGravity){
     if(dt <= 0 || entity.stored || entity.alive === false) return;
     const position = entity.getPosition();
     if(this.active){
@@ -35,7 +35,7 @@
         position.z += moveZ;
       }
     }
-    if(entity.has('gravity') && !entity.has('movement')){
+    if(!skipGravity && entity.has('gravity') && !entity.has('movement')){
       GravityCharacteristic.applyCeiling(game, entity, dt, position.x, position.z);
       const groundY = GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z);
       entity.getCharacteristic('gravity').update(entity, dt, groundY);
@@ -46,11 +46,11 @@
     this.directionX = 0;
     this.directionZ = 0;
   };
-  ThrowableCharacteristic.updateAll = function(game, dt){
+  ThrowableCharacteristic.updateAll = function(game, dt, skipGravity){
     if(dt <= 0) return;
     for(const entity of game.entities){
       if(entity.stored || entity.alive === false || !entity.has('throwable')) continue;
-      entity.getCharacteristic('throwable').update(game, entity, dt);
+      entity.getCharacteristic('throwable').update(game, entity, dt, skipGravity);
     }
   };
   window.ThrowableCharacteristic = ThrowableCharacteristic;

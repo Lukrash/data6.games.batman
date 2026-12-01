@@ -45,8 +45,7 @@
   };
   PatrolCharacteristic.prototype.update = function(game, entity, dt){
     const move = this.getMove(game, entity, dt);
-    const position = entity.group.position;
-    entity.update(move, dt, GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z));
+    entity.update(move, dt);
   };
   window.PatrolCharacteristic = PatrolCharacteristic;
 })();
