@@ -1,8 +1,21 @@
 (function(){
-  function GravityCharacteristic(options){ this.acceleration = options.acceleration || 18; }
+  function GravityCharacteristic(options){
+    options = options || {};
+    const acceleration = options.acceleration === undefined ? 18 : options.acceleration;
+    this.accelerationUp = options.accelerationUp === undefined ? acceleration : options.accelerationUp;
+    this.accelerationDown = options.accelerationDown === undefined ? acceleration : options.accelerationDown;
+    if(typeof this.accelerationUp !== 'number' || !Number.isFinite(this.accelerationUp) || this.accelerationUp <= 0
+      || typeof this.accelerationDown !== 'number' || !Number.isFinite(this.accelerationDown) || this.accelerationDown <= 0){
+      throw new Error('Gravity requiere aceleraciones numericas positivas');
+    }
+  }
+  GravityCharacteristic.prototype.getNextVelocity = function(velocityY, dt){
+    const acceleration = velocityY > 0 ? this.accelerationUp : this.accelerationDown;
+    return velocityY - acceleration * dt;
+  };
   GravityCharacteristic.prototype.update = function(entity, dt, groundY){
     if(dt <= 0) return;
-    entity.velocityY -= this.acceleration * dt;
+    entity.velocityY = this.getNextVelocity(entity.velocityY, dt);
     entity.group.position.y += entity.velocityY * dt;
     if(Number.isFinite(groundY) && entity.group.position.y <= groundY){
       entity.group.position.y = groundY;
@@ -43,7 +56,7 @@
     const gravity = entity.getCharacteristic('gravity');
     if(!gravity) return null;
     const y = entity.group.position.y;
-    const nextY = y + (entity.velocityY - gravity.acceleration * dt) * dt;
+    const nextY = y + gravity.getNextVelocity(entity.velocityY, dt) * dt;
     return gravity.getLandingHeight(game, entity, x, z, y, nextY);
   };
   // Si al subir la entidad golpea con la cabeza la parte inferior de otra, la detiene contra ella y anula su impulso.
@@ -51,7 +64,7 @@
     const gravity = entity.getCharacteristic('gravity');
     if(!gravity || dt <= 0 || entity.velocityY <= 0) return;
     const y = entity.group.position.y;
-    const nextY = y + (entity.velocityY - gravity.acceleration * dt) * dt;
+    const nextY = y + gravity.getNextVelocity(entity.velocityY, dt) * dt;
     if(nextY <= y) return;
     const oldBounds = entity.getCollisionBoundsAt(x, y, z);
     const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);

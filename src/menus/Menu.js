@@ -6,6 +6,7 @@ export class Menu {
     this.config = config;
     this.configUrl = configUrl;
     this.actions = {};
+    this.timerId = null;
     this.element = document.createElement('div');
     this.element.id = config.id;
     this.element.className = 'menu';
@@ -93,6 +94,32 @@ export class Menu {
     const parameters = typeof action === 'object' ? action : {};
     if(typeof this.actions[actionName] === 'function') this.actions[actionName](parameters);
   }
-  show() { this.element.classList.add('visible'); this.element.setAttribute('aria-hidden', 'false'); }
-  hide() { this.element.classList.remove('visible'); this.element.setAttribute('aria-hidden', 'true'); }
+  show() {
+    this.element.classList.add('visible');
+    this.element.setAttribute('aria-hidden', 'false');
+    this.startTimer();
+  }
+  hide() {
+    this.cancelTimer();
+    this.element.classList.remove('visible');
+    this.element.setAttribute('aria-hidden', 'true');
+  }
+  startTimer() {
+    this.cancelTimer();
+    if(this.config.type !== 'timer') return;
+    const timer = this.config.timer;
+    if(!timer || typeof timer.duration !== 'number' || !Number.isFinite(timer.duration) || timer.duration < 0){
+      throw new Error('El menú de tipo timer requiere una duración no negativa en timer.duration');
+    }
+    if(!timer.action) throw new Error('El menú de tipo timer requiere una acción en timer.action');
+    this.timerId = setTimeout(() => {
+      this.timerId = null;
+      this.runAction(timer.action);
+    }, timer.duration);
+  }
+  cancelTimer() {
+    if(this.timerId === null) return;
+    clearTimeout(this.timerId);
+    this.timerId = null;
+  }
 }

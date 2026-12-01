@@ -631,6 +631,89 @@ test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
   assert.equal(item.stored, true);
 });
 
+test('la BatBelt de P01R023 solo cambia la gravedad de caída y conserva el salto', function(){
+  load('Levels/P01R023.js');
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const instances = context.window.P01R023.entities;
+  const belt = instances.find(function(instance){ return instance.type === 'BatBelt'; });
+  const carrier = factory.create(instances.find(function(instance){ return instance.type === 'Batman'; }));
+  const item = factory.create(belt);
+  const originalGravity = carrier.getCharacteristic('gravity');
+  carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
+  const game = gameFor([carrier, item], 'P01R023');
+
+  assert.equal(belt.powerUp.characteristic, 'gravity');
+  assert.equal(belt.powerUp.acceleration, 5);
+  carrier.perform('jump');
+  const jumpVelocity = carrier.velocityY;
+  carrier.isGrounded = true;
+  game._collectPowerUps();
+  assert.equal(carrier.getCharacteristic('gravity').accelerationUp, originalGravity.accelerationUp);
+  assert.equal(carrier.getCharacteristic('gravity').accelerationDown, belt.powerUp.acceleration);
+  assert.notEqual(carrier.getCharacteristic('gravity'), originalGravity);
+  carrier.perform('jump');
+  assert.equal(carrier.velocityY, jumpVelocity);
+
+  const snapshot = carrier.getPowerUpSnapshot();
+  const restored = player(0, { gravity: { accelerationUp: 20, accelerationDown: 12 } });
+  restored.restorePowerUps(snapshot);
+  assert.equal(restored.getCharacteristic('gravity').accelerationUp, 20);
+  assert.equal(restored.getCharacteristic('gravity').accelerationDown, 5);
+  restored.restorePowerUps([]);
+  assert.equal(restored.getCharacteristic('gravity').accelerationDown, 12);
+
+  const next = player(0, { gravity: { accelerationUp: 23, accelerationDown: 11 } });
+  carrier.transferPowerUpsTo(next);
+  assert.equal(carrier.getCharacteristic('gravity'), originalGravity);
+  assert.equal(next.getCharacteristic('gravity').accelerationUp, 23);
+  assert.equal(next.getCharacteristic('gravity').accelerationDown, belt.powerUp.acceleration);
+  next.addPowerUp(new context.PowerUpCharacteristic({
+    action: 'remove',
+    characteristic: 'gravity'
+  }));
+  assert.equal(next.getCharacteristic('gravity').accelerationUp, 23);
+  assert.equal(next.getCharacteristic('gravity').accelerationDown, 11);
+});
+
+test('al perder la BatBelt provisional o caducar el efecto se restaura la gravedad de caída', function(){
+  const carrier = player(0, { gravity: { accelerationUp: 12, accelerationDown: 18 } });
+  const item = equipmentPickup('gravity', null, { acceleration: 4 });
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  game._rollbackPendingEquipment();
+  assert.equal(carrier.getCharacteristic('gravity').accelerationUp, 12);
+  assert.equal(carrier.getCharacteristic('gravity').accelerationDown, 18);
+  assert.equal(item.stored, false);
+
+  carrier.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'gravity', options: { acceleration: 3 }, steps: 1
+  }));
+  carrier.advancePowerUps(1, game);
+  assert.equal(carrier.getCharacteristic('gravity').accelerationUp, 12);
+  assert.equal(carrier.getCharacteristic('gravity').accelerationDown, 18);
+});
+
+test('el salto usa la aceleración de subida aunque la caída tenga otro valor', function(){
+  const carrier = player(0, {
+    gravity: { accelerationUp: 8, accelerationDown: 30 },
+    jump: { height: 2 }
+  });
+  carrier.perform('jump');
+  assert.equal(carrier.velocityY, Math.sqrt(32));
+  carrier.isGrounded = true;
+  carrier.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'gravity', acceleration: 3, steps: null
+  }));
+  carrier.perform('jump');
+  assert.equal(carrier.velocityY, Math.sqrt(32));
+  carrier.getCharacteristic('gravity').update(carrier, 0.1, null);
+  assert.ok(Math.abs(carrier.velocityY - (Math.sqrt(32) - 0.8)) < 1e-9);
+  carrier.velocityY = -1;
+  carrier.getCharacteristic('gravity').update(carrier, 0.1, null);
+  assert.equal(carrier.velocityY, -1.3);
+});
+
 test('duración temporal cuenta distancia real y expira exactamente al alcanzar el límite', function(){
   const carrier = player(0);
   const item = pickup('jump', 2, { force: 8 });
@@ -722,6 +805,9 @@ test('la configuración inválida falla explícitamente', function(){
   assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'other', steps: null } }); }, /action/);
   assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', steps: 1 } }); }, /remove/);
   assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', options: {} } }); }, /remove/);
+  assert.throws(function(){ pickup('gravity', null); }, /acceleration positiva/);
+  assert.throws(function(){ pickup('gravity', null, { acceleration: 0 }); }, /acceleration positiva/);
+  assert.throws(function(){ player(0).restorePowerUps([{ characteristic: 'gravity', remaining: null }]); }, /acceleration positiva/);
 });
 
 test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y descarte de precarga', async function(){

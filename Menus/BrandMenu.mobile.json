@@ -1,5 +1,10 @@
 {
   "id": "BrandMenu",
+  "type": "timer",
+  "timer": {
+    "duration": 3000,
+    "action": { "name": "goToMenu", "menu": "main-menu" }
+  },
   "position": { "x": "0", "y": "0" },
   "background": {
     "src": "../Assets/Menus/Data6Background.webp",

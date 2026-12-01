@@ -15,7 +15,9 @@
   JumpCharacteristic.prototype.jump = function(entity, direction, game){
     if(!entity.isGrounded) return;
     const gravity = entity.getCharacteristic('gravity');
-    const acceleration = gravity ? gravity.acceleration : 18;
+    const acceleration = gravity
+      ? (gravity.accelerationUp === undefined ? gravity.acceleration : gravity.accelerationUp)
+      : 18;
     const jumpHeight = this.height === null
       ? this.force * this.force / (2 * acceleration)
       : this.height;

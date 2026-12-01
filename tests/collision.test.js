@@ -219,3 +219,53 @@ test('la actualización global aplica gravedad a una entidad pasiva', function()
   assert.equal(entity.group.position.y,1.9);
   assert.equal(entity.isGrounded,false);
 });
+
+test('gravedad usa aceleraciones independientes al subir y al caer', function(){
+  const gravity = new GravityCharacteristic({ accelerationUp:10, accelerationDown:4 });
+  const entity = { group:{ position:{ y:0 } }, velocityY:5, isGrounded:false };
+  gravity.update(entity, 0.1, null);
+  assert.equal(entity.velocityY,4);
+  assert.equal(entity.group.position.y,0.4);
+  entity.velocityY = -1;
+  gravity.update(entity, 0.5, null);
+  assert.equal(entity.velocityY,-3);
+  assert.equal(entity.group.position.y,-1.1);
+  entity.velocityY = 0;
+  gravity.update(entity, 0.5, null);
+  assert.equal(entity.velocityY,-2);
+  assert.throws(function(){ return new GravityCharacteristic({ accelerationDown: 0 }); }, /aceleraciones/);
+});
+
+test('la predicción de suelo y techo usa la misma aceleración que el movimiento', function(){
+  const gravity = new GravityCharacteristic({ accelerationUp:10, accelerationDown:2 });
+  const entity = {
+    group:{ position:{ x:0, y:1, z:0 } },
+    velocityY:-1,
+    collision:true,
+    has:function(){ return false; },
+    getCharacteristic:function(name){ return name === 'gravity' ? gravity : null; },
+    getCollisionBoundsAt:function(x,y,z){
+      return [{ minX:x - 0.4, maxX:x + 0.4, minY:y, maxY:y + 1, minZ:z - 0.4, maxZ:z + 0.4 }];
+    }
+  };
+  const obstacle = {
+    group:{ position:{ x:0, y:0, z:0 } },
+    collision:true,
+    has:function(){ return false; },
+    getCollisionBoundsAt:function(){ return [{ minX:-1, maxX:1, minY:0, maxY:0.5, minZ:-1, maxZ:1 }]; }
+  };
+  const game = { entities:[entity, obstacle] };
+  assert.equal(GravityCharacteristic.getGroundY(game, entity, 0.3, 0, 0), null);
+  gravity.update(entity, 0.3, null);
+  assert.ok(Math.abs(entity.group.position.y - 0.52) < 1e-9);
+
+  entity.group.position.y = 0;
+  entity.velocityY = 2;
+  obstacle.getCollisionBoundsAt = function(){
+    return [{ minX:-1, maxX:1, minY:1.15, maxY:2, minZ:-1, maxZ:1 }];
+  };
+  GravityCharacteristic.applyCeiling(game, entity, 0.1, 0, 0);
+  assert.equal(entity.velocityY,2);
+  gravity.update(entity, 0.1, null);
+  assert.equal(entity.group.position.y,0.1);
+});

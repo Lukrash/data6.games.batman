@@ -20,7 +20,7 @@ function createElement(tagName){
   };
 }
 
-function loadMenu(bodyElements){
+function loadMenu(bodyElements, timers){
   const deviceConfigSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'DeviceConfig.js'), 'utf8')
     .replace('export function resolveDeviceConfig', 'function resolveDeviceConfig');
   const menuSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'Menu.js'), 'utf8')
@@ -35,7 +35,9 @@ function loadMenu(bodyElements){
       IsMobileDevice: false,
       location: { href: 'http://localhost/index.html' }
     },
-    URL
+    URL,
+    setTimeout: timers && timers.setTimeout || setTimeout,
+    clearTimeout: timers && timers.clearTimeout || clearTimeout
   });
 }
 
@@ -81,6 +83,39 @@ test('el menú crea una imagen de fondo detrás de las imágenes y controles', f
   assert.equal(menu.element.children[2].tagName, 'button');
 });
 
+test('un menú timer navega al terminar y cancela el temporizador al ocultarse', function(){
+  const scheduled = [];
+  const cancelled = [];
+  const Menu = loadMenu([], {
+    setTimeout: function(handler, duration){
+      scheduled.push({ handler, duration });
+      return scheduled.length;
+    },
+    clearTimeout: function(id){ cancelled.push(id); }
+  });
+  const menu = new Menu({
+    id: 'timed-menu',
+    type: 'timer',
+    timer: {
+      duration: 2500,
+      action: { name: 'goToMenu', menu: 'main-menu' }
+    }
+  });
+  let target;
+  menu.setAction('goToMenu', function(parameters){ target = parameters.menu; });
+
+  menu.show();
+  assert.equal(scheduled[0].duration, 2500);
+  scheduled[0].handler();
+  assert.equal(target, 'main-menu');
+  assert.deepEqual(cancelled, []);
+
+  menu.show();
+  assert.equal(scheduled.length, 2);
+  menu.hide();
+  assert.deepEqual(cancelled, [2]);
+});
+
 test('todos los fondos e imágenes declarados en los menús existen', function(){
   const manifest = readJson(path.join(__dirname, '..', 'Menus', 'menus.json'));
   const menus = [...new Set(manifest.menus.flatMap(function(menu){ return [menu.file, menu.mobileFile].filter(Boolean); }))];
@@ -110,6 +145,8 @@ test('los nuevos menús forman una ruta navegable desde el menú principal', fun
       const action = entity.action;
       if(action && action.name === 'goToMenu') assert.ok(configs.has(action.menu), action.menu);
     }
+    const timerAction = config.type === 'timer' && config.timer && config.timer.action;
+    if(timerAction && timerAction.name === 'goToMenu') assert.ok(configs.has(timerAction.menu), timerAction.menu);
   }
 
   const mainMenuTargets = configs.get('main-menu').entities

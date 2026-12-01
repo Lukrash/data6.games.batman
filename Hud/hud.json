@@ -92,9 +92,9 @@
     {
       "id": "hud-batbelt",
       "type": "image",
-      "src": "../Assets/Hud/BatThruster.webp",
+      "src": "../Assets/Hud/BatBelt.webp",
       "alt": "BatBelt",
-      "width": "10vmin",
+      "width": "11vmin",
       "position": { "x": "90%", "y": "92%", "anchorX": 50, "anchorY": 100 }
     }
   ]

@@ -145,7 +145,7 @@
   };
   Entity.prototype.restorePowerUps = function(powerUps){
     for(const [name, effect] of this.powerUpEffects){
-      if(this.characteristics[name] === effect.characteristic) delete this.characteristics[name];
+      PowerUpCharacteristic.removeFrom(this, name, effect, null, false);
     }
     this.powerUpEffects.clear();
     for(const powerUp of powerUps){
@@ -161,9 +161,16 @@
   };
   Entity.prototype.transferPowerUpsTo = function(target){
     for(const [name, effect] of this.powerUpEffects){
-      if(this.characteristics[name] === effect.characteristic) delete this.characteristics[name];
+      PowerUpCharacteristic.removeFrom(this, name, effect, null, false);
       if(!target) continue;
-      if(!target.has(name)) target.characteristics[name] = effect.characteristic;
+      if(target.powerUpEffects.has(name)) continue;
+      effect.originalCharacteristic = target.has(name) && name === 'gravity'
+        ? target.getCharacteristic(name)
+        : null;
+      if(name === 'gravity') effect.characteristic.accelerationUp = effect.originalCharacteristic
+        ? effect.originalCharacteristic.accelerationUp
+        : 18;
+      if(!target.has(name) || name === 'gravity') target.characteristics[name] = effect.characteristic;
       target.powerUpEffects.set(name, effect);
     }
     this.powerUpEffects.clear();

@@ -5,10 +5,10 @@
       "navigation": true,
       "life": { "lives": 3 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
-      "gravity": { "acceleration": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "hurt": { "stamina": 1 },
       "collision": [
-        { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
+        { "boundingBox": { "width": 0.9, "height": 1.95, "depth": 0.9 } }
       ],
       "jump": { "height": 1.5 },
       "carry": true,
@@ -275,7 +275,7 @@
     "type" : "furniture",
     "characteristics": {
       "pushable": { "resistance": 0.5 },
-      "gravity": { "acceleration": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "storable": true,
       "view3d": { 
         "path": "./Models/ElephantFoot/ElephantFoot.gltf", 
@@ -283,7 +283,7 @@
         "scale": 1
       },
       "collision": [
-        { "cylinder": { "radius": 0.48, "height": 1 } }
+        { "cylinder": { "radius": 0.45, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -363,7 +363,7 @@
   "Sphere": {
     "type" : "furniture",
     "characteristics": {
-      "gravity": { "acceleration": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "throwable": { "speed": 3},
       "view3d": { 
         "path": "./Models/Sphere/Sphere.gltf", 
@@ -662,7 +662,7 @@
     "type" : "furniture",
     "characteristics": {
       "pushable": { "resistance": 0.5 },
-      "gravity": { "acceleration": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "storable": true,
       "view3d": { 
         "path": "./Models/SugarBowl/SugarBowl.gltf", 
@@ -670,7 +670,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "cylinder": { "radius": 0.48, "height": 1 } }
+        { "cylinder": { "radius": 0.45, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -679,7 +679,7 @@
     "type" : "furniture",
     "characteristics": {
       "pushable": { "resistance": 0.5 },
-      "gravity": { "acceleration": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "storable": true,
       "view3d": { 
         "path": "./Models/Teapot/Teapot.gltf", 
@@ -687,7 +687,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "cylinder": { "radius": 0.50, "height": 1 } }
+        { "cylinder": { "radius": 0.45, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }

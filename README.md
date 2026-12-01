@@ -308,7 +308,7 @@ Una entidad con `powerUp` y `collision` concede una característica al entrar en
   powerUp: { characteristic: 'jump', options: { height: 2 }, steps: 10 } }
 ```
 
-`characteristic` admite `jump`, `carry`, `pushable`, `planning` y `shield`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original. En el caso de `shield`, su duración en segundos también limita el efecto: usa `steps: null` para que solo dependa del tiempo.
+`characteristic` admite `jump`, `carry`, `pushable`, `planning`, `shield`, `speed` y `gravity`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original, excepto `gravity`, que sustituye solo la aceleración de caída durante el efecto y la restaura al terminar. En el caso de `shield`, su duración en segundos también limita el efecto: usa `steps: null` para que solo dependa del tiempo.
 
 Para quitar una característica adquirida mediante PowerUp, configura `action: 'remove'` sin `steps` ni `options`:
 
@@ -319,7 +319,7 @@ Para quitar una característica adquirida mediante PowerUp, configura `action: '
 
 La pérdida dura hasta adquirirla de nuevo; no elimina características originales. Si se elimina `carry`, los objetos almacenados vuelven a su posición inicial. Tanto al conceder como al quitar la característica, la recogida desaparece y aparece humo, incluso si la entidad ya tenía o no tenía la característica.
 
-El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente, las BatBoots de P01R012 conceden `jump` indefinidamente y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
+El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente, las BatBoots de P01R012 conceden `jump` indefinidamente, la BatBelt de P01R023 sustituye la gravedad mediante su `acceleration` configurado en el nivel y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
 
 ### Damage
 
@@ -571,14 +571,15 @@ ejemplo:
         "turnSpeed": 12  -->  velocidad de giro (0 = instantáneo)
     }
 ```
-- `gravity`: aplica caída vertical. `acceleration` indica la aceleración de la gravedad; si se omite, se usa `18`.
+- `gravity`: aplica gravedad vertical. `accelerationUp` controla la subida y `accelerationDown` la caída. Como alternativa, `acceleration` establece ambas; si se omite, se usa `18`. Los valores deben ser números positivos.
 ejemplo:
 ```json
     "gravity": { 
-        "acceleration": 18  --> velocidad con la que cae
+        "accelerationUp": 15,
+        "accelerationDown": 15
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura que debe alcanzar el salto sobre el punto de despegue; la velocidad inicial se calcula a partir de la gravedad de la entidad. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura que debe alcanzar el salto sobre el punto de despegue; la velocidad inicial se calcula a partir de la gravedad de subida de la entidad. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 
