@@ -126,7 +126,8 @@
                     continue;
                 const position = checkpoint.getPosition();
                 const bounds = checkpoint.getCollisionBoundsAt(position.x, position.y, position.z);
-                if (!CollisionCharacteristic.overlapsAny(playerBounds, bounds))
+                if (!CollisionCharacteristic.overlapsAny(playerBounds, bounds)
+                    && !(game._collisionContacts && game._collisionContacts.has(checkpoint)))
                     continue;
                 const life = player.getCharacteristic('life');
                 if (!life)

@@ -17,6 +17,7 @@ declare const StaticGeometryBatch: any;
 declare const SmokeEffect: any;
 declare const CollisionCharacteristic: any;
 declare const ConveyorCharacteristic: any;
+declare const ElevatorCharacteristic: any;
 declare const RepulsionTrapCharacteristic: any;
 declare const SubsidenceTrapCharacteristic: any;
 declare const ThrowableCharacteristic: any;

@@ -4,13 +4,22 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const collision = { overlapsAny: function(){ return true; } };
+const collision = {
+  overlapsAny: function(){ return true; },
+  overlaps2d: function(first, second){
+    return first.minX < second.maxX && first.maxX > second.minX
+      && first.minZ < second.maxZ && first.maxZ > second.minZ;
+  }
+};
 const context = vm.createContext({
   window:{ CollisionCharacteristic:collision },
   CollisionCharacteristic:collision
 });
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Portal.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'build', 'entities', 'characteristics', 'Portal.js'), 'utf8'), context);
 const PortalCharacteristic = context.window.PortalCharacteristic;
+context.PortalCharacteristic = PortalCharacteristic;
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'build', 'entities', 'characteristics', 'Gravity.js'), 'utf8'), context);
+const GravityCharacteristic = context.window.GravityCharacteristic;
 
 test('el portal calcula la llegada en el interior y la orientación según la puerta destino', function(){
   for(const [side, target, expected] of [
@@ -66,7 +75,169 @@ test('al entrar, resuelve level y door y carga el punto de llegada inferido', fu
   ]);
 });
 
-test('los destinos de nivel usan solo level y door, y resuelven portales existentes', function(){
+test('un destino floor conserva X/Z de la colisión y usa Y configurada', function(){
+  const portalCharacteristic = new PortalCharacteristic({ level:'Target', floor:2.75 });
+  let loadArgs;
+  const portal = {
+    collision:true,
+    group:{ position:{ x:8, y:4, z:-3 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return portalCharacteristic; },
+    getCollisionBoundsAt:function(){ return [{}]; }
+  };
+  const game = {
+    entities:[portal],
+    levelManager:{ getLevel:function(){ return { entities:[] }; } },
+    loadLevel:function(){ loadArgs = Array.from(arguments); }
+  };
+  const player = {
+    group:{ position:{ x:1, y:4, z:2 } },
+    has:function(name){ return name === 'navigation'; }
+  };
+
+  assert.equal(PortalCharacteristic.checkEntry(game, player, [{}], {
+    position:{ x:1.25, y:4, z:2.5 }
+  }), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(loadArgs)), [
+    'Target',
+    { x:1.25, y:2.75, z:2.5 },
+    { x:0, z:0 },
+    { keepLives:true }
+  ]);
+});
+
+test('las entradas verticales conservan X/Z y quedan fuera del portal destino', function(){
+  const destination = {
+    entities: [{
+      type:'Portal',
+      name:'Portal_Superior',
+      x:100,
+      y:3,
+      z:-100,
+      width:4,
+      depth:4,
+      height:0.25
+    }]
+  };
+  const bounds = [{ minX:0.5, maxX:1.35, minY:5, maxY:6.95, minZ:-2, maxZ:-1.15 }];
+
+  const fromBelow = PortalCharacteristic._getArrival(destination, 'Portal_Superior', bounds, {
+    axis:'y',
+    direction:1,
+    position:{ x:0.925, y:5, z:-1.575 }
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify({ x:fromBelow.position.x, z:fromBelow.position.z })),
+    { x:0.925, z:-1.575 }
+  );
+  assert.ok(Math.abs(fromBelow.position.y - 1) < 1e-9);
+
+  const fromAbove = PortalCharacteristic._getArrival(destination, 'Portal_Superior', bounds, {
+    axis:'y',
+    direction:-1,
+    position:{ x:0.925, y:5, z:-1.575 }
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify({ x:fromAbove.position.x, z:fromAbove.position.z })),
+    { x:0.925, z:-1.575 }
+  );
+  assert.ok(Math.abs(fromAbove.position.y - 3.3) < 1e-9);
+});
+
+test('detecta el cruce vertical y carga el nivel indicado', function(){
+  const destination = {
+    entities: [{
+      type:'Portal',
+      name:'Portal_Superior',
+      x:0,
+      y:2,
+      z:0,
+      width:4,
+      depth:4,
+      height:0.25
+    }]
+  };
+  const portalCharacteristic = new PortalCharacteristic({ level:'Target', door:'Portal_Superior' });
+  let loadArgs;
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:4, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return portalCharacteristic; },
+    getCollisionBoundsAt:function(){
+      return [{ minX:-2, maxX:2, minY:4, maxY:4.25, minZ:-2, maxZ:2 }];
+    }
+  };
+  const game = {
+    entities:[portal],
+    levelManager:{ getLevel:function(){ return destination; } },
+    loadLevel:function(){ loadArgs = Array.from(arguments); }
+  };
+  const player = { has:function(name){ return name === 'navigation'; } };
+  const previousBounds = [{ minX:-0.4, maxX:0.4, minY:1.9, maxY:3.85, minZ:-0.4, maxZ:0.4 }];
+  const nextBounds = [{ minX:-0.4, maxX:0.4, minY:2.1, maxY:4.05, minZ:-0.4, maxZ:0.4 }];
+
+  assert.equal(PortalCharacteristic.checkEntry(game, player, nextBounds, {
+    axis:'y',
+    direction:1,
+    position:{ x:0, y:2.1, z:0 },
+    previousBounds:previousBounds
+  }), true);
+  assert.equal(loadArgs[0], 'Target');
+  assert.deepEqual(JSON.parse(JSON.stringify({ x:loadArgs[1].x, z:loadArgs[1].z })), { x:0, z:0 });
+  assert.ok(Math.abs(loadArgs[1].y) < 1e-9);
+  assert.deepEqual(JSON.parse(JSON.stringify(loadArgs[2])), { x:0, z:0 });
+  assert.deepEqual(JSON.parse(JSON.stringify(loadArgs[3])), { keepLives:true });
+});
+
+test('la gravedad comprueba los portales al subir o caer', function(){
+  const destination = {
+    entities: [{
+      type:'Portal',
+      name:'Portal_Superior',
+      x:0,
+      y:2,
+      z:0,
+      width:4,
+      depth:4,
+      height:0.25
+    }]
+  };
+  const portalCharacteristic = new PortalCharacteristic({ level:'Target', door:'Portal_Superior' });
+  let loadedLevel;
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:4, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return portalCharacteristic; },
+    getCollisionBoundsAt:function(){
+      return [{ minX:-2, maxX:2, minY:4, maxY:4.25, minZ:-2, maxZ:2 }];
+    }
+  };
+  const gravity = new GravityCharacteristic({ acceleration:18 });
+  const player = {
+    alive:true,
+    collision:true,
+    stored:false,
+    velocityY:5,
+    group:{ position:{ x:0, y:1.9, z:0 } },
+    has:function(name){ return name === 'navigation' || name === 'gravity'; },
+    getCharacteristic:function(){ return gravity; },
+    getCollisionBoundsAt:function(x,y,z){
+      return [{ minX:x - 0.4, maxX:x + 0.4, minY:y, maxY:y + 1.95, minZ:z - 0.4, maxZ:z + 0.4 }];
+    }
+  };
+  const game = {
+    entities:[player, portal],
+    levelManager:{ getLevel:function(){ return destination; } },
+    loadLevel:function(level){ loadedLevel = level; }
+  };
+
+  GravityCharacteristic.updateAll(game, 0.05);
+  assert.equal(loadedLevel, 'Target');
+});
+
+test('los destinos de nivel usan door o floor y resuelven portales existentes', function(){
   const levelsContext = vm.createContext({ window:{} });
   const levelsDirectory = path.join(__dirname, '..', 'Levels');
   for(const file of fs.readdirSync(levelsDirectory).filter(function(name){ return name.endsWith('.js'); })){
@@ -76,15 +247,19 @@ test('los destinos de nivel usan solo level y door, y resuelven portales existen
   const missingLevels = new Set();
   for(const level of Object.values(levels)){
     for(const source of level.entities.filter(function(entity){ return entity.type === 'Portal' && entity.portal && entity.portal.level; })){
-      assert.deepEqual(Object.keys(source.portal).sort(), ['door', 'level'], source.name);
+      assert.equal(Object.keys(source.portal).sort().includes('level'), true, source.name);
       const destinationLevel = levels[source.portal.level];
       if(!destinationLevel){
         missingLevels.add(source.portal.level);
         continue;
       }
-      assert.ok(destinationLevel.entities.some(function(entity){
-        return entity.type === 'Portal' && entity.name === source.portal.door;
-      }), source.name + ' -> ' + source.portal.level + '/' + source.portal.door);
+      if(source.portal.door){
+        assert.ok(destinationLevel.entities.some(function(entity){
+          return entity.type === 'Portal' && entity.name === source.portal.door;
+        }), source.name + ' -> ' + source.portal.level + '/' + source.portal.door);
+      } else if(source.portal.floor !== undefined){
+        assert.equal(Number.isFinite(source.portal.floor), true, source.name);
+      }
     }
   }
   for(const [sourceLevel, sourceName, destinationLevel, destinationName] of [

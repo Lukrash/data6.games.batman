@@ -703,14 +703,14 @@ test('el efecto indefinido no caduca y el de carry restaura los objetos al caduc
   assert.deepEqual(item.getPosition().toArray(), [4, 1, 2]);
 });
 
-test('los PowerUp no bloquean la navegación ni actúan como suelo o techo', function(){
+test('los PowerUp colisionan como cualquier otra entidad', function(){
   const carrier = player(0, { gravity: true });
   const item = pickup('jump', null);
   item.setPosition(1, 0, 0);
   const game = gameFor([carrier, item]);
-  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 1, 0), false);
+  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 1, 0), true);
   item.setPosition(0, 0, 0);
-  assert.equal(carrier.getCharacteristic('gravity').getLandingHeight(game, carrier, 0, 0, 2, 0.5), null);
+  assert.equal(carrier.getCharacteristic('gravity').getLandingHeight(game, carrier, 0, 0, 2, 0.5), 1);
 });
 
 test('la configuración inválida falla explícitamente', function(){

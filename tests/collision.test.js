@@ -7,13 +7,13 @@ const THREE = require('../thirdParty/three.js/three.cjs');
 
 const context = vm.createContext({ window: {}, THREE });
 vm.runInContext(
-  fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Collision.js'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'build', 'entities', 'characteristics', 'Collision.js'), 'utf8'),
   context
 );
 const CollisionCharacteristic = context.window.CollisionCharacteristic;
 context.CollisionCharacteristic = CollisionCharacteristic;
 vm.runInContext(
-  fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Gravity.js'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '..', 'build', 'entities', 'characteristics', 'Gravity.js'), 'utf8'),
   context
 );
 const GravityCharacteristic = context.window.GravityCharacteristic;
@@ -122,6 +122,41 @@ test('los límites de colisión mantienen la geometría original con rotaciones 
   }
 });
 
+test('el jugador colisiona con cualquiera de los bounding boxes de una entidad', function(){
+  const player = {
+    instance:{ rotation:{} },
+    group:{ position:{ x:0, y:0, z:0 } },
+    stored:false,
+    collision:true,
+    characteristics:{
+      collision:new CollisionCharacteristic([{ boundingBox:{ width:1, height:2, depth:1 } }]),
+      navigation:true
+    },
+    has:function(name){ return !!this.characteristics[name]; },
+    getCharacteristic:function(name){ return this.characteristics[name]; },
+    getCollisionBoundsAt:function(x, y, z){ return this.characteristics.collision.getBoundsAt(this, x, y, z); }
+  };
+  const obstacle = {
+    instance:{ rotation:{} },
+    group:{ position:{ x:2, y:0, z:0 } },
+    stored:false,
+    collision:true,
+    characteristics:{
+      collision:new CollisionCharacteristic([
+        { boundingBox:{ width:1, height:2, depth:1, offset:{ x:-2 } } },
+        { boundingBox:{ width:1, height:2, depth:1 } }
+      ])
+    },
+    has:function(name){ return !!this.characteristics[name]; },
+    getCollisionBoundsAt:function(x, y, z){ return this.characteristics.collision.getBoundsAt(this, x, y, z); }
+  };
+  const game = { entities:[player, obstacle], controlledEntity:player };
+  context.PortalCharacteristic = { checkEntry:function(){ return false; } };
+
+  assert.equal(player.characteristics.collision.collidesAt(game, player, 0.5, 0), true);
+  assert.equal(game._collisionContacts.has(obstacle), true);
+});
+
 test('el jugador permanece apoyado en el suelo sin acumular error de coma flotante', function(){
   const player = {
     instance:{ x:0.5, y:1, z:0.5 },
@@ -162,6 +197,34 @@ test('el jugador permanece apoyado en el suelo sin acumular error de coma flotan
   assert.equal(landed,true);
   assert.equal(player.group.position.y,0.5);
   assert.equal(player.velocityY,0);
+});
+
+test('una diferencia minima entre superficies no rompe el aterrizaje del jugador', function(){
+  const gravity = new GravityCharacteristic({ acceleration:15 });
+  const player = {
+    group:{ position:{ x:0, y:1.0000000000000353, z:0 } },
+    stored:false,
+    collision:true,
+    has:function(){ return false; },
+    getCollisionBoundsAt:function(x, y, z){
+      return [{ minX:x - 0.4, maxX:x + 0.4, minY:y, maxY:y + 2, minZ:z - 0.4, maxZ:z + 0.4 }];
+    }
+  };
+  const platform = {
+    group:{ position:{ x:0, y:0.0000000000000356, z:0 } },
+    stored:false,
+    collision:true,
+    getCollisionBoundsAt:function(x, y, z){
+      return [{ minX:x - 1, maxX:x + 1, minY:y, maxY:y + 1, minZ:z - 1, maxZ:z + 1 }];
+    },
+    has:function(){ return false; }
+  };
+  const game = { entities:[player, platform] };
+
+  assert.equal(
+    gravity.getLandingHeight(game, player, 0, 0, 1.0000000000000353, 0.9999),
+    1.0000000000000355
+  );
 });
 
 test('todas las entidades con gravedad calculan aterrizaje sobre superficies estáticas', function(){

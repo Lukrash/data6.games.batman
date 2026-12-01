@@ -16,13 +16,13 @@
   }
   getLandingHeight(game: any, entity: any, x: number, z: number, oldY: any, nextY: any) {
     if(nextY >= oldY) return null;
+    const epsilon = 1e-6;
     const nextBounds = entity.getCollisionBoundsAt(x, nextY, z);
     const oldBounds = entity.getCollisionBoundsAt(x, oldY, z);
     if(!nextBounds || !oldBounds) return null;
     let landingY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision) continue;
-      if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       if(!otherBounds) continue;
       for(let index = 0; index < nextBounds.length; index += 1){
@@ -31,7 +31,8 @@
         if(!oldBound || !nextBound) continue;
         for(const otherBound of otherBounds){
           if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
-          if(oldBound.minY >= otherBound.maxY && nextBound.minY <= otherBound.maxY){
+          if(oldBound.minY >= otherBound.maxY - epsilon
+            && nextBound.minY <= otherBound.maxY + epsilon){
             const candidate = nextY + (otherBound.maxY - nextBound.minY);
             landingY = landingY === null ? candidate : Math.max(landingY, candidate);
           }
@@ -60,7 +61,6 @@
     let limitY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision) continue;
-      if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherPosition = other.group.position;
       if(other.has('disappearTraps')){
         const trap = other.getCharacteristic('disappearTraps');
@@ -93,9 +93,24 @@
     for(const entity of game.entities){
       if(entity.stored || entity.alive === false || !entity.has('gravity')) continue;
       const position = entity.group.position;
+      const gravity = entity.getCharacteristic('gravity');
+      if(typeof PortalCharacteristic !== 'undefined' && gravity){
+        const nextY = position.y + (entity.velocityY - gravity.acceleration * dt) * dt;
+        const verticalDirection = Math.sign(nextY - position.y);
+        if(verticalDirection){
+          const previousBounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
+          const nextBounds = entity.getCollisionBoundsAt(position.x, nextY, position.z);
+          if(previousBounds && nextBounds && PortalCharacteristic.checkEntry(game, entity, nextBounds, {
+            axis:'y',
+            direction:verticalDirection,
+            position:{ x:position.x, y:nextY, z:position.z },
+            previousBounds:previousBounds
+          })) return;
+        }
+      }
       GravityCharacteristic.applyCeiling(game, entity, dt, position.x, position.z);
       const groundY = GravityCharacteristic.getGroundY(game, entity, dt, position.x, position.z);
-      entity.getCharacteristic('gravity').update(entity, dt, groundY);
+      gravity.update(entity, dt, groundY);
     }
   }
 }

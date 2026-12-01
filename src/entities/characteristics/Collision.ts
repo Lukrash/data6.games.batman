@@ -103,13 +103,12 @@
   collidesAt(game: any, entity: any, x: number, z: number, excludedEntity: any, canPush: boolean | 'apply' | 'test' | 'testchain') {
     const bounds = this.getBoundsAt(entity, x, entity.group.position.y, z);
     if(!bounds.length) return false;
-    if(PortalCharacteristic.checkEntry(game, entity, bounds)) return false;
+    if(PortalCharacteristic.checkEntry(game, entity, bounds, {
+      position:{ x:x, y:entity.group.position.y, z:z }
+    })) return false;
     for(const otherEntity of game.entities){
       if(otherEntity === entity || otherEntity === excludedEntity || otherEntity.stored || !otherEntity.collision) continue;
-      const isPlayerTrap = entity === game.controlledEntity
-        && otherEntity.has('disappearTraps');
       const isDisappearTrap = otherEntity.has('disappearTraps');
-      if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       if(isDisappearTrap){
         const trap = otherEntity.getCharacteristic('disappearTraps');
@@ -120,6 +119,10 @@
       }
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+        if(entity === game.controlledEntity){
+          if(!game._collisionContacts) game._collisionContacts = new Set();
+          game._collisionContacts.add(otherEntity);
+        }
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
         if(canPush !== 'test' && canPush !== 'testchain' && otherEntity.has('throwable')){
           const throwable = otherEntity.getCharacteristic('throwable');

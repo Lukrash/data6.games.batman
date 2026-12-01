@@ -77,7 +77,7 @@
                                 && bound.minY <= itemBound.maxY + 1e-6 && bound.maxY >= itemBound.minY - 1e-6;
                         });
                     });
-                    if (!touches)
+                    if (!touches && !(this._collisionContacts && this._collisionContacts.has(item)))
                         continue;
                     if (!levelName)
                         throw new Error('No se puede guardar el PowerUp sin nombre de nivel');

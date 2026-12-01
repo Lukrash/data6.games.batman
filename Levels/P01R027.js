@@ -46,7 +46,10 @@ const P01R027 = {
     { type: 'LabWall01', name: 'LabWall01_Sur_X1_Z4.5', x: 1, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabWall01', name: 'LabWall01_Sur_X2_Z4.5', x: 2, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabWall01', name: 'LabWall01_Sur_X3_Z4.5', x: 3, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'LabWall01', name: 'LabWall01_Sur_X4_Z4.5', x: 4, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
+    { type: 'LabWall01', name: 'LabWall01_Sur_X4_Z4.5', x: 4, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //Portal superior
+    { type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: 0, z: 0, width: 4, depth: 4, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R026' , floor: 4} },
+  
   ]
 };
 

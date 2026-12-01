@@ -31,9 +31,10 @@
     this._updateAnimations(dt);
     this._updateSmoke(dt);
     this._updatePickupSmokes(dt);
+    this._collisionContacts = new Set();
     let supportSnapshot = null;
+    if(this.started && !this.gameOver && !this.dying) supportSnapshot = this._snapshotEntitySupports();
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
-      supportSnapshot = this._snapshotEntitySupports();
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
       const facing = move.clone();
@@ -70,6 +71,7 @@
       CheckpointCharacteristic.collect(this);
       this._updateEntities(dt, true);
       if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt);
+      if(typeof ElevatorCharacteristic !== 'undefined') ElevatorCharacteristic.updateAll(this, dt);
       GravityCharacteristic.updateAll(this, dt);
       if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();

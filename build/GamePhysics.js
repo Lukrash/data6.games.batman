@@ -99,7 +99,8 @@
                     z: supportPosition.z - supportStart.z
                 };
                 const position = entity.getPosition();
-                const movedBySelf = Math.abs(position.x - record.position.x) > 1e-6
+                const movedBySelf = Math.abs(position.y - record.position.y) > 1e-6
+                    || Math.abs(position.x - record.position.x) > 1e-6
                     || Math.abs(position.z - record.position.z) > 1e-6;
                 if ((supportDelta.x || supportDelta.y || supportDelta.z) && !movedBySelf && !(entity.velocityY > 0)) {
                     const target = {
@@ -112,8 +113,6 @@
                     if (bounds) {
                         for (const other of this.entities) {
                             if (other === entity || other === record.support || other.stored || !other.collision)
-                                continue;
-                            if (entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint')))
                                 continue;
                             const otherPosition = other.getPosition();
                             const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);

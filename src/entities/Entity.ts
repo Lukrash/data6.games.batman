@@ -7,6 +7,7 @@
     jump: JumpCharacteristic,
     chase: ChaseCharacteristic,
     patrol: PatrolCharacteristic,
+    elevator: ElevatorCharacteristic,
     pushable: PushableCharacteristic,
     animation: AnimationCharacteristic,
     view3d: View3dCharacteristic,
@@ -84,6 +85,11 @@
     if(Boost && !this.characteristics.boost && Boost.isEnabled(this.instance.boost)){
       const options = Boost.getOptions({}, this.instance);
       this.characteristics.boost = new Boost(options);
+    }
+    const Elevator = characteristicTypes.elevator;
+    if(Elevator && !this.characteristics.elevator && Elevator.isEnabled(this.instance.elevator)){
+      const options = Elevator.getOptions({}, this.instance);
+      this.characteristics.elevator = new Elevator(options);
     }
     const RepulsionTrap = window.RepulsionTrapCharacteristic;
     if(RepulsionTrap && !this.characteristics.repulsionTrap && RepulsionTrap.isEnabled(this.instance.repulsionTrap)){

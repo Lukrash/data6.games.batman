@@ -59,7 +59,7 @@ function checkpoint(){
   return new context.Entity({ characteristics: { checkpoint: true, collision: box }, visual: {} }, {});
 }
 
-test('checkpoint requiere colision y no bloquea la navegacion', function(){
+test('checkpoint requiere colision y bloquea la navegacion como cualquier entidad', function(){
   assert.throws(function(){
     return new context.Entity({ characteristics: { checkpoint: true }, visual: {} }, {});
   }, /Checkpoint requiere una colision configurada/);
@@ -67,7 +67,7 @@ test('checkpoint requiere colision y no bloquea la navegacion', function(){
   const carrier = player();
   const savePoint = checkpoint();
   const game = { entities: [carrier, savePoint] };
-  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 0, 0), false);
+  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 0, 0), true);
 });
 
 test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', function(){

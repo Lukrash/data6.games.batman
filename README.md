@@ -13,6 +13,26 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
 
 Una entidad puede transportar a las entidades apoyadas sobre ella si su definición incluye `"conveyor": true` y tiene colisión. La dirección se configura en la instancia del nivel, por ejemplo `conveyor: { direction: 'east', speed: 1.2 }`. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; la velocidad es opcional y por defecto es `1.2`.
 
+## Elevator
+
+Una entidad puede desplazarse verticalmente en bucle entre dos alturas al añadir la propiedad `elevator` en su instancia dentro de un fichero de nivel. Esto permite aplicarla a cualquier tipo de entidad sin modificar `Entities/entities.json`:
+
+```js
+{
+  type: 'Platform',
+  x: 0,
+  y: 0,
+  z: 0,
+  elevator: {
+    speed: 1.5,
+    minY: 0,
+    maxY: 4
+  }
+}
+```
+
+La velocidad es positiva y se expresa en unidades por segundo; `minY` y `maxY` son obligatorios y deben definir un intervalo válido. Las entidades apoyadas sobre el ascensor se desplazan con él.
+
 ## DisappearTrap
 
 Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando otra entidad la toca, rebota contra su colisión física y la trampa desaparece con humo 0,5 segundos después. Durante ese intervalo conserva su colisión, por lo que sirve de soporte para saltar inmediatamente después de aterrizar. `delay` permite configurar por instancia los segundos de espera, incluido `0` para desaparición inmediata. También se puede definir una caja de activación independiente de la colisión física:
