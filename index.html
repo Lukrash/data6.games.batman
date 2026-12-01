@@ -40,8 +40,8 @@
       }
       import * as THREE from './thirdParty/three.js/three.module.js';
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
-      import { MenuManager } from './src/menus/MenuManager.js';
-      import { Hud } from './src/hud/Hud.js';
+      import { MenuManager } from './build/menus/MenuManager.js';
+      import { Hud } from './build/hud/Hud.js';
       import './Levels/P01R001.js';
       import './Levels/P01R002.js';
       import './Levels/P01R003.js';
@@ -64,6 +64,10 @@
       import './Levels/P01R021.js';
       import './Levels/P01R022.js';
       import './Levels/P01R023.js';
+      import './Levels/P01R024.js';
+      import './Levels/P01R025.js';
+      import './Levels/P01R026.js';
+      import './Levels/P01R027.js';
       
       const entityDefinitions = await fetch('./Entities/entities.json').then(response => response.json());
 
@@ -128,7 +132,7 @@
         'GameBootstrap.js',
         'MobileControls.js'
       ]) {
-        await import(`./src/${source}`);
+        await import(`./build/${source}`);
       }
     </script>
   </body>

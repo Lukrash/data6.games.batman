@@ -678,6 +678,7 @@
     "type" : "furniture",
     "characteristics": {
       "pushable": { "resistance": 0.5 },
+      "gravity": { "acceleration": 15 },
       "storable": true,
       "view3d": { 
         "path": "./Models/Teapot/Teapot.gltf", 

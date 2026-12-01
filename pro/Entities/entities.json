@@ -1,0 +1,694 @@
+{
+  "Batman": {
+    "type" : "player",
+    "characteristics": {
+      "navigation": true,
+      "life": { "lives": 3 },
+      "movement": { "speed": 1.2, "turnSpeed": 0 },
+      "gravity": { "acceleration": 15 },
+      "hurt": { "stamina": 1 },
+      "collision": [
+        { "boundingBox": { "width": 0.85, "height": 1.95, "depth": 0.85 } }
+      ],
+      "jump": { "height": 1.5 },
+      "carry": true,
+      "planning": true,
+      "animation": {
+        "idle": { "clip": "Idle", "speed": 1, "loop": true },
+        "walk": { "clip": "Walk", "speed": 1, "loop": true },
+        "jump": { "clip": "Jump", "speed": 2, "loop": false },
+        "fall": { "clip": "Fall", "speed": 2, "loop": false },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/Batman/Batman.gltf", 
+        "texture" : "./Models/Batman/BatmanTexture.webp",
+        "scale": 0.45,
+        "doubleSide": true
+      }
+    },
+    "visual": { "shape": "model" }
+  },
+  "Portal": {
+    "type" : "item",
+    "characteristics": {
+      "portal": true,
+      "collision": [
+        { "boundingBox": { "width": "instance.width", "height": "instance.height", "depth": "instance.depth" } }
+      ]
+    },
+    "visual": { "shape": "portal", "color": 16711935 }
+  },
+  "Cyclop":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/Cyclop/Cyclop.gltf", 
+        "texture" : "./Models/Cyclop/CyclopTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.95, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "Pacman":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 2 },
+        "walk": { "clip": "Walk", "speed": 2 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "chase": { "direction": "north", "directions": 4 },
+      "view3d": { 
+        "path": "./Models/Pacman/Pacman.gltf", 
+        "texture" : "./Models/Pacman/PacmanTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 1.3, "depth": 1 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "Lion":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": { "stamina": 1 },
+      "movement": { "speed": 1 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 0.8 },
+        "jump": { "clip": "Walk", "speed": 1 },
+        "fall": { "clip": "Walk", "speed": 1 },
+        "fade": 0.2
+      },
+      "chase": { "direction": "north", "directions": 2 },
+      "view3d": { 
+        "path": "./Models/Lion/Lion.gltf", 
+        "texture" : "./Models/Lion/LionTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.9, "height": 2, "depth": 0.9 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "CaveTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/CaveTile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Tile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/Tile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveWall": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/CaveWallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1, "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveWallWindow": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CaveWallWindow/CaveWallWindow.gltf", 
+        "texture" : "./Models/CaveWallWindow/CaveWallWindowTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall01": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab01WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall02": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab02WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall03": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab03WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabWall04": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Lab04WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CaveDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CaveDoor/CaveDoor.gltf", 
+        "texture" : "./Models/CaveDoor/CaveDoorTexture.webp",
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.6, "depth": 1.2 , "offset": { "x": 0, "y": 3.4, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "LabDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/LabDoor/LabDoor.gltf", 
+        "texture" : "./Models/LabDoor/LabDoorTexture.webp",
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 3, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.4, "depth": 1.2 , "offset": { "x": 0, "y": 2.6, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Platform": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Platform/Platform.gltf", 
+        "texture" : "./Models/Platform/PlatformTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "ElephantFoot": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/ElephantFoot/ElephantFoot.gltf", 
+        "texture" : "./Models/ElephantFoot/ElephantFootTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.48, "height": 1 } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "HolePlatform": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/HolePlatform/HolePlatform.gltf", 
+        "texture" : "./Models/HolePlatform/HolePlatformTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Bricks": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Bricks/Bricks.gltf", 
+        "texture" : "./Models/Bricks/BricksTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Bar": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Bar/Bar.gltf", 
+        "texture" : "./Models/Bar/BarTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.2, "height": 4, "depth": 0.2  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBag": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatBag/BatBag.gltf", 
+        "texture" : "./Models/BatBag/BatBagTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "DeadCake": {
+    "type" : "furniture",
+    "characteristics": {
+      "damage": true,
+      "view3d": { 
+        "path": "./Models/DeadCake/DeadCake.gltf", 
+        "texture" : "./Models/DeadCake/DeadCakeTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.85, "height": 1, "depth": 0.85  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Sphere": {
+    "type" : "furniture",
+    "characteristics": {
+      "gravity": { "acceleration": 15 },
+      "throwable": { "speed": 3},
+      "view3d": { 
+        "path": "./Models/Sphere/Sphere.gltf", 
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.90, "height": 0.90, "depth": 0.90  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Dog":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "patrol": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/Dog/Dog.gltf", 
+        "texture" : "./Models/Dog/DogTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1.2, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "CylinderBricks": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/CylinderBricks/CylinderBricks.gltf", 
+        "texture" : "./Models/CylinderBricks/CylinderBricksTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "EyeWall": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/EyeWall/EyeWall.gltf", 
+        "texture" : "./Models/EyeWall/EyeWallTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.11, "height": 1, "depth": 1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "FutureWall01": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Future01WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "FutureWall02": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/Future02WallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatSignal": {
+    "type" : "furniture",
+    "characteristics": {
+      "checkpoint": true,
+      "view3d": {
+        "path": "./Models/BatSignal/BatSignal.gltf",
+        "texture" : "./Models/BatSignal/BatSignalTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "HockeyPuck":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 0.25 },
+        "jump": { "clip": "Walk", "speed": 1 },
+        "fall": { "clip": "Walk", "speed": 1 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/HockeyPuck/HockeyPuck.gltf", 
+        "texture" : "./Models/HockeyPuck/HockeyPuckTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.95, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "BatPowerUp": {
+    "type" : "powerUp",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatPowerUp/BatPowerUp.gltf", 
+        "texture" : "./Models/BatPowerUp/BatPowerUpTexture.webp",
+        "scale": 0.75
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.7, "height": 1, "depth": 0.7  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "SkewerTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/SkewerTile/SkewerTile.gltf", 
+        "texture" : "./Models/SkewerTile/SkewerTileTexture.webp",
+        "scale": 1
+      },
+      "damage": true,
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "ConveyorTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/ConveyorTile/ConveyorTile.gltf", 
+        "texture" : "./Models/ConveyorTile/ConveyorTileTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBoots": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatBoots/BatBoots.gltf", 
+        "texture" : "./Models/BatBoots/BatBootsTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "SmallTable": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/SmallTable/SmallTable.gltf", 
+        "texture" : "./Models/SmallTable/SmallTableTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Archive": {
+    "type" : "furniture",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Archive/Archive.gltf", 
+        "texture" : "./Models/Archive/ArchiveTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Jumper": {
+    "type" : "furniture",
+    "characteristics": {
+      "boost": { "height": 1.0},
+      "pushable": { "resistance": 0.5 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/Jumper/Jumper.gltf", 
+        "texture" : "./Models/Jumper/JumperTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "ArchedDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/ArchedDoor/ArchedDoor.gltf", 
+        "texture" : "./Models/ArchedDoor/ArchedDoorTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.4 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.6, "depth": 1.2 , "offset": { "x": 0, "y": 3.4, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatThruster": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatThruster/BatThruster.gltf", 
+        "texture" : "./Models/BatThruster/BatThrusterTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "CircleTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/CircleTile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "BatBelt": {
+    "type" : "equipment",
+    "characteristics": {
+      "powerUp": true,
+      "view3d": { 
+        "path": "./Models/BatBelt/BatBelt.gltf", 
+        "texture" : "./Models/BatBelt/BatBeltTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.6, "depth": 0.95  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "SugarBowl": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "gravity": { "acceleration": 15 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/SugarBowl/SugarBowl.gltf", 
+        "texture" : "./Models/SugarBowl/SugarBowlTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.48, "height": 1 } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "Teapot": {
+    "type" : "furniture",
+    "characteristics": {
+      "pushable": { "resistance": 0.5 },
+      "gravity": { "acceleration": 15 },
+      "storable": true,
+      "view3d": { 
+        "path": "./Models/Teapot/Teapot.gltf", 
+        "texture" : "./Models/Teapot/TeapotTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.50, "height": 1 } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  }
+}

@@ -72,7 +72,7 @@ test('las pruebas de empuje no activan Throwable', function(){
   assert.equal(throwable.active, false);
 });
 
-test('Throwable cae por gravedad y aterriza aunque no tenga movement', function(){
+test('la gravedad global hace caer a Throwable y aterrizar aunque no tenga movement', function(){
   const throwable = new ThrowableCharacteristic({ speed:5 });
   const target = entity(0, 0, 0.8, throwable);
   target.group.position.y = 2;
@@ -89,10 +89,14 @@ test('Throwable cae por gravedad y aterriza aunque no tenga movement', function(
   };
 
   throwable.update(game, target, 0.1);
+  GravityCharacteristic.updateAll(game, 0.1);
   assert.ok(target.getPosition().y < 2);
   assert.equal(target.isGrounded, false);
 
-  for(let frame = 0; frame < 20; frame += 1) throwable.update(game, target, 0.1);
+  for(let frame = 0; frame < 20; frame += 1){
+    throwable.update(game, target, 0.1);
+    GravityCharacteristic.updateAll(game, 0.1);
+  }
   assert.equal(target.getPosition().y, 0.1);
   assert.equal(target.velocityY, 0);
   assert.equal(target.isGrounded, true);

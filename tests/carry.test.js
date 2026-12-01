@@ -239,7 +239,7 @@ test('respeta desplazamientos verticales en los volúmenes de colisión', functi
   assert.ok(Math.abs(carrier.getPosition().y - 1.6) < 1e-9);
 });
 
-test('coloca el objeto en la posición solicitada aunque haya un obstáculo', function(){
+test('coloca el objeto aunque el portador elevado atraviese un obstáculo', function(){
   const { carry, carrier, item, game } = fixture();
   assert.equal(toggle.call(game), true);
   carrier.setPosition(2, 0, 0);
@@ -251,6 +251,35 @@ test('coloca el objeto en la posición solicitada aunque haya un obstáculo', fu
   assert.equal(carry.storedEntities.length, 0);
   assert.deepEqual(item.getPosition(), { x: 2, y: 0, z: 0 });
   assert.deepEqual(carrier.getPosition(), { x: 2, y: 1, z: 0 });
+});
+
+test('coloca el objeto junto a la entidad que ocuparía su destino', function(){
+  const { carry, carrier, item, present, game } = fixture();
+  assert.equal(toggle.call(game), true);
+  carrier.setPosition(2, 0, 0);
+  game.entities.push(makeEntity(2, -0.5, 0, 1, 0.5, 0));
+  const obstacle = makeEntity(2, 0, 0, 0.5, 1, 0);
+  game.entities.push(obstacle);
+  assert.equal(toggle.call(game), true);
+  assert.equal(item.stored, false);
+  assert.equal(carry.storedEntities.length, 0);
+  assert.equal(present.has(item.group), true);
+  assert.equal(
+    context.window.CollisionCharacteristic.overlapsAny(
+      item.getCollisionBoundsAt(item.getPosition().x, item.getPosition().y, item.getPosition().z),
+      obstacle.getCollisionBoundsAt(obstacle.getPosition().x, obstacle.getPosition().y, obstacle.getPosition().z)
+    ),
+    false
+  );
+  assert.notDeepEqual(item.getPosition(), { x: 2, y: 0, z: 0 });
+  assert.deepEqual(carrier.getPosition(), { x: 2, y: 1, z: 0 });
+  assert.equal(
+    context.window.CollisionCharacteristic.overlaps2d(
+      item.getCollisionBoundsAt(item.getPosition().x, item.getPosition().y, item.getPosition().z)[0],
+      carrier.getCollisionBoundsAt(carrier.getPosition().x, carrier.getPosition().y, carrier.getPosition().z)[0]
+    ),
+    true
+  );
 });
 
 test('la segunda pulsación coloca BatBag incluso junto a las plataformas del nivel P01R004', function(){

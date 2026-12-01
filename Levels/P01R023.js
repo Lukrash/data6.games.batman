@@ -46,7 +46,7 @@ const P01R023 = {
     { type: 'EyeWall', name: 'EyeWall_Este_Door_X4.51_Y1.5_Z0', x: 4.51, y: 1.5, z: 0, width: 0.1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'EyeWall', name: 'EyeWall_Este_Door_X4.51_Y1.5_Z1', x: 4.51, y: 1.5, z: 1, width: 0.1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveDoor', name: 'CaveDoor_Este_X4.75_Z0.5', x: 4.75, y: 2.5, z: 0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
-    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 2.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { } },
+    { type: 'Portal', name: 'Portal_Este_X5.25_Z0.5', x: 5.25, y: 2.5, z: 0.5, width: 0.25, depth: 1, height: 2, rotation: { x: 0, y: 180, z: 0 }, portal: { level: 'P01R024', door: 'Portal_Oeste_X-1.25_Z0.5' } },
     { type: 'CaveWallWindow', name: 'CaveWall_Norte_X-3_Z-0.5', x: -3, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Norte_X-2_Z-0.5', x: -2, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Norte_X-1_Z-0.5', x: -1, y: 0.5, z: -0.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },

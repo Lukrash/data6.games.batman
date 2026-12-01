@@ -1,0 +1,7 @@
+AddType text/javascript .js
+AddType application/json .json
+AddType model/gltf+json .gltf
+AddType application/octet-stream .bin
+AddType image/webp .webp
+AddType image/svg+xml .svg
+AddType font/ttf .ttf
