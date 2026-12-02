@@ -9,8 +9,7 @@ const P01R027 = {
     { type: 'point', position: { x: 5.5, y: 4, z: 0.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
-    { type: 'Tile', name: 'Tile_X-3_Z-3', x: 0.5, y: 0, z: 0.5, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'Batman', name: 'Batman', x: 4, y: 5, z: -3, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Tile', name: 'Tile_X5_Z0_Door', x: 5, y: 1, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Tile', name: 'Tile_X5_Z1_Door', x: 5, y: 1, z: 1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'EyeWall', name: 'EyeWall_Este_Door_X4.51_Y0.5_Z0', x: 4.51, y: 0.5, z: 0, width: 0.1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
@@ -47,9 +46,26 @@ const P01R027 = {
     { type: 'LabWall01', name: 'LabWall01_Sur_X2_Z4.5', x: 2, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabWall01', name: 'LabWall01_Sur_X3_Z4.5', x: 3, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'LabWall01', name: 'LabWall01_Sur_X4_Z4.5', x: 4, y: 0.5, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
-    //Portal superior
-    { type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: -2, z: 0, width: 8, depth: 8, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R026', coordY: 6 } },
-  
+    //Portal inferior
+    { type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: -3, z: 0, width: 8, depth: 8, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R026', coordY: 8 } },
+    //Conveyor Tile
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -1, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 0, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 1, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+        //Platform
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 4, y: 0.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, elevator: { speed: 1.5, minY: 0.2, maxY: 4}},
+    { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, disappearTrap: { boundingBox: { width: 0.5, height: 0.2, depth: 1, offset: { y: 1 } } } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //BatBelt
+    { type: 'BatBelt', name: 'BatBelt_X2_Y1_Z1', x: -0.5, y: 4.5, z: 4, width: 1, depth: 1, height: 1, powerUp: { characteristic: 'gravity', acceleration: 3, steps: null } },
+    
   ]
 };
 

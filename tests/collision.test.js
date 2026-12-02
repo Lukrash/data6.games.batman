@@ -257,12 +257,14 @@ test('la gravedad activa portales tanto al caer como al subir', function(){
     let loadArgs;
     const game = {
       entities:[player, portal],
+      controlledEntity:player,
       levelManager:{ getLevel:function(){ return { entities:[] }; } },
       loadLevel:function(){ loadArgs = Array.from(arguments); }
     };
 
     GravityCharacteristic.updateAll(game, 0.1);
 
+    assert.equal(game._suppressRepeatedJump === true, velocityY < 0);
     assert.deepEqual(JSON.parse(JSON.stringify(loadArgs)), [
       'Target',
       { x:0.25, y:4, z:-0.25 },

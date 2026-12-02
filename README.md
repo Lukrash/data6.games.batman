@@ -291,7 +291,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 - Flechas arriba/abajo: mover hacia delante o atrás.
 - Flecha izquierda: mover hacia la izquierda.
-- Barra espaciadora: saltar cuando se ha obtenido la característica `jump`.
+- Barra espaciadora: saltar cuando se ha obtenido la característica `jump`. Si se mantiene pulsada, el jugador vuelve a saltar al aterrizar. Al entrar en un portal desde arriba, hay que soltarla y volver a pulsarla para reanudar los saltos.
 - `Ctrl`: guardar una entidad `Storable` al estar encima de ella, o volver a colocar la entidad guardada debajo del personaje.
 - `W`: acercar la cámara.
 - `S`: alejar la cámara.

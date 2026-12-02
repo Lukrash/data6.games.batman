@@ -55,9 +55,11 @@ test('al entrar, resuelve level y door y carga el punto de llegada inferido', fu
     loadLevel:function(){ loadArgs = Array.from(arguments); }
   };
   const player = { has:function(name){ return name === 'navigation'; } };
+  game.controlledEntity = player;
   const bounds = [{ minX:-0.425, maxX:0.425, minZ:-0.425, maxZ:0.425 }];
 
   assert.equal(PortalCharacteristic.checkEntry(game, player, bounds), true);
+  assert.notEqual(game._suppressRepeatedJump, true);
   assert.deepEqual(JSON.parse(JSON.stringify(loadArgs)), [
     'Target',
     { x:-1.9, y:1.5, z:0.5 },
@@ -97,6 +99,88 @@ test('un portal sin door conserva X/Z, usa coordY y mantiene la dirección al en
     { x:0, z:1 },
     { keepLives:true }
   ]);
+});
+
+test('mantener salto al caer en un portal no provoca otro salto en el nivel destino', function(){
+  const handlers = {};
+  function Game(){}
+  const inputContext = vm.createContext({
+    window:{
+      Game,
+      addEventListener:function(type, handler){ handlers[type] = handler; }
+    }
+  });
+  for(const file of ['entities/characteristics/Collision.js', 'entities/characteristics/Portal.js', 'entities/characteristics/Gravity.js', 'entities/characteristics/Jump.js', 'GameInput.js']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'), inputContext);
+    Object.assign(inputContext, inputContext.window);
+  }
+  function player(){
+    const jump = new inputContext.window.JumpCharacteristic({ force:6 });
+    const gravity = new inputContext.window.GravityCharacteristic();
+    const navigation = { getDirection:function(){ return null; } };
+    return {
+      group:{ position:{ x:0, y:0, z:0 }, rotation:{ y:0 } },
+      isGrounded:true,
+      velocityY:0,
+      has:function(name){ return name === 'navigation' || name === 'gravity'; },
+      getCharacteristic:function(name){ return name === 'navigation' ? navigation : name === 'gravity' ? gravity : null; },
+      getPosition:function(){ return this.group.position; },
+      getCollisionBoundsAt:function(x, y, z){
+        return [{ minX:x - 0.5, maxX:x + 0.5, minY:y, maxY:y + 1, minZ:z - 0.5, maxZ:z + 0.5 }];
+      },
+      perform:function(action, direction, unused, game){ jump.jump(this, direction, game); }
+    };
+  }
+  const portalCharacteristic = new inputContext.window.PortalCharacteristic({ level:'Target', coordY:8 });
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:-2, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return portalCharacteristic; },
+    getCollisionBoundsAt:function(){ return [{ minX:-4, maxX:4, minY:-2, maxY:-1.75, minZ:-4, maxZ:4 }]; }
+  };
+  const source = player();
+  const destination = player();
+  const game = Object.assign(new Game(), {
+    started:true,
+    gameOver:false,
+    controlledEntity:source,
+    entities:[source, portal],
+    levelManager:{ getLevel:function(){ return { entities:[] }; } },
+    loadLevel:function(){ this.controlledEntity = destination; },
+    _getCameraRelativeDirection:function(direction){ return direction; }
+  });
+  game._registerInputHandlers();
+  let prevented = 0;
+  const press = function(repeat){
+    handlers.keydown({ key:' ', repeat, preventDefault:function(){ prevented += 1; } });
+  };
+
+  press(false);
+  assert.ok(source.velocityY > 0);
+  source.isGrounded = true;
+  source.velocityY = 0;
+  press(true);
+  assert.ok(source.velocityY > 0);
+  source.velocityY = -8;
+  inputContext.window.GravityCharacteristic.updateAll(game, 0.25);
+  assert.equal(game.controlledEntity, destination);
+  press(true);
+  press(true);
+  assert.equal(destination.velocityY, 0);
+  assert.equal(destination.isGrounded, true);
+
+  game.levelLoading = true;
+  handlers.keyup({ key:' ' });
+  game.levelLoading = false;
+  press(false);
+  assert.ok(destination.velocityY > 0);
+  assert.equal(destination.isGrounded, false);
+  destination.isGrounded = true;
+  destination.velocityY = 0;
+  press(true);
+  assert.ok(destination.velocityY > 0);
+  assert.equal(prevented, 6);
 });
 
 test('coordY conserva las coordenadas horizontales y la dirección aunque exista una puerta destino', function(){

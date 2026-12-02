@@ -73,7 +73,7 @@
     };
   };
   // Cambia de nivel cuando una entidad navegable entra en un portal.
-  PortalCharacteristic.checkEntry = function(game, entity, bounds){
+  PortalCharacteristic.checkEntry = function(game, entity, bounds, descendingBounds){
     if(!entity.has('navigation')) return false;
     for(const portal of game.entities){
       if(!portal.has('portal') || !portal.collision) continue;
@@ -100,6 +100,13 @@
         destination.coordY,
         entityDirection
       );
+      if(entity === game.controlledEntity && descendingBounds && descendingBounds.some(function(bound){
+        return portalBounds.some(function(portalBound){
+          return bound.minY >= portalBound.maxY && CollisionCharacteristic.overlaps2d(bound, portalBound);
+        });
+      })){
+        game._suppressRepeatedJump = true;
+      }
       game.loadLevel(destination.level, arrival.position, arrival.direction, { keepLives: true });
       return true;
     }

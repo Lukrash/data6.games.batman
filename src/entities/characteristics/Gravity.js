@@ -119,7 +119,7 @@
         });
       }) : nextBounds;
       if(sweptBounds && typeof PortalCharacteristic !== 'undefined'
-        && PortalCharacteristic.checkEntry(game, entity, sweptBounds)){
+        && PortalCharacteristic.checkEntry(game, entity, sweptBounds, nextY < position.y ? currentBounds : null)){
         return;
       }
       GravityCharacteristic.applyCeiling(game, entity, dt, position.x, position.z);

@@ -41,9 +41,13 @@
       }
       if(e.key === ' '){
         e.preventDefault();
-        if(self.controlledEntity) self._jumpControlledEntity();
+        if(!e.repeat) self._suppressRepeatedJump = false;
+        if((!e.repeat || !self._suppressRepeatedJump) && self.controlledEntity) self._jumpControlledEntity();
       }
       if(e.key === 'r' || e.key === 'R') self.cameraManager.reset();
+    });
+    window.addEventListener('keyup', function(e){
+      if(e.key === ' ') self._suppressRepeatedJump = false;
     });
     window.addEventListener('resize', function(){ self.onResize(); });
   };
