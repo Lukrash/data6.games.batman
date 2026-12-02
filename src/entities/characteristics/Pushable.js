@@ -7,7 +7,7 @@
   // Modos: 'apply' mueve, 'test' solo comprueba; 'chain' y 'testchain' son los empujes encadenados (sin resistencia).
   // Devuelve la fracción del movimiento aplicada o posible (0 = bloqueada).
   PushableCharacteristic.prototype.push = function(game, entity, dx, dz, pusher, mode){
-    if(dx === 0 && dz === 0) return 0;
+    if(entity.has('elevator') || dx === 0 && dz === 0) return 0;
     const dryRun = mode === 'test' || mode === 'testchain';
     const chained = mode === 'chain' || mode === 'testchain';
     const fraction = chained ? 1 : 1 - this.resistance;

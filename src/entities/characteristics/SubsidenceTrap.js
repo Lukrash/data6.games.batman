@@ -51,6 +51,7 @@
     return true;
   };
   SubsidenceTrapCharacteristic.prototype.sink = function(game, entity){
+    if(entity.has('elevator')) return false;
     const position = entity.getPosition();
     const nextY = position.y - this.amount;
     if(!this.canSink(game, entity, nextY)) return false;

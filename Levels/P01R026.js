@@ -9,7 +9,7 @@ const P01R026 = {
     { type: 'point', position: { x: -4.5, y: 7, z: 0.5 }, color: { r: 255, g: 255, b: 255 } }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: -2, y: 5, z: 4, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Batman', name: 'Batman', x: -2, y: 5, z: -1, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Tile', name: 'Tile_X-3_Z-3', x: -3, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Tile', name: 'Tile_X-3_Z-2', x: -3, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Tile', name: 'Tile_X-3_Z-1', x: -3, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -152,7 +152,7 @@ const P01R026 = {
     { type: 'CylinderBricks', name: 'CylinderBricks_X-2_Z4', x: -2, y: 0.5, z: 4, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //Platform
     { type: 'Platform', name: 'Platform_X1_Z1', x: 4, y: 0.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, elevator: { speed: 1.5,minY: 0.5,maxY: 4}},
-    { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, elevator: { speed: 1.5,minY: 0.5,maxY: 4} },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 3, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'north', speed: 1.2, boundingBox: { width: 0.5, height: 0.2, depth: 1, offset: { x: -0.25,y: 1 } } } },
     //ConveyorTile
     { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: -2, y: 2.5, z: 4, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, conveyor: { direction: 'east' } },
@@ -179,7 +179,7 @@ const P01R026 = {
     //Teapot
     { type: 'Teapot', name: 'Teapot_X-1_Z1', x: 0, y: 0.51, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     //Portal superior
-    { type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: 8, z: 0, width: 8, depth: 8, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R027', coordY: 3 } },
+    //{ type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: 8, z: 0, width: 8, depth: 8, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R027', coordY: 3 } },
   ]
 };
 

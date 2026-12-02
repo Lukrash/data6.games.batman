@@ -32,6 +32,7 @@
     return { x:heading[0] / length, z:heading[1] / length };
   };
   ConveyorCharacteristic.prototype.moveEntity = function(game, entity, dt){
+    if(entity.has('elevator')) return;
     const direction = this.getDirection();
     const distance = this.speed * dt;
     const moveX = direction.x * distance;
@@ -48,7 +49,7 @@
     if(dt <= 0) return;
     const entities = game.entities;
     for(const entity of entities){
-      if(entity.stored || entity.alive === false || entity.isGrounded === false || entity.velocityY > 0 || !entity.collision) continue;
+      if(entity.stored || entity.alive === false || entity.isGrounded === false || entity.velocityY > 0 || !entity.collision || entity.has('elevator')) continue;
       const position = entity.getPosition();
       const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
       if(!bounds) continue;

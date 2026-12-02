@@ -16,12 +16,13 @@
   GravityCharacteristic.prototype.update = function(entity, dt, groundY){
     if(dt <= 0) return;
     entity.velocityY = this.getNextVelocity(entity.velocityY, dt);
-    entity.group.position.y += entity.velocityY * dt;
-    if(Number.isFinite(groundY) && entity.group.position.y <= groundY){
+    const nextY = entity.group.position.y + entity.velocityY * dt;
+    if(Number.isFinite(groundY) && nextY <= groundY){
       entity.group.position.y = groundY;
       entity.velocityY = 0;
       entity.isGrounded = true;
     } else {
+      entity.group.position.y = nextY;
       entity.isGrounded = false;
     }
   };
@@ -34,7 +35,7 @@
     let landingY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
@@ -73,7 +74,7 @@
     let limitY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint'))) continue;
       const otherPosition = other.group.position;
       if(other.has('disappearTraps')){
         const trap = other.getCharacteristic('disappearTraps');
@@ -103,7 +104,7 @@
   GravityCharacteristic.updateAll = function(game, dt){
     if(dt <= 0) return;
     for(const entity of game.entities){
-      if(entity.stored || entity.alive === false || !entity.has('gravity')) continue;
+      if(entity.stored || entity.alive === false || !entity.has('gravity') || entity.has('elevator')) continue;
       const position = entity.getPosition();
       const gravity = entity.getCharacteristic('gravity');
       const nextY = position.y + gravity.getNextVelocity(entity.velocityY, dt) * dt;

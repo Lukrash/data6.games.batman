@@ -2,15 +2,16 @@
   function CarryCharacteristic(){ this.storedEntities = []; }
   CarryCharacteristic.isEnabled = function(value){ return value === true; };
   CarryCharacteristic.prototype.store = function(game, entity){
-    if(!entity || !entity.has('storable') || entity.stored) return false;
+    if(!entity || !entity.has('storable') || entity.has('elevator') || entity.stored) return false;
     entity.stored = true;
     this.storedEntities.push(entity);
     game.scene.remove(entity.group);
     return true;
   };
   CarryCharacteristic.prototype.release = function(game, carrier){
+    if(carrier.has('elevator')) return false;
     const entity = this.storedEntities[this.storedEntities.length - 1];
-    if(!entity) return false;
+    if(!entity || entity.has('elevator')) return false;
     const position = carrier.getPosition();
     const itemBounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
     const carrierBounds = carrier.getCollisionBoundsAt(position.x, position.y, position.z);
@@ -38,6 +39,25 @@
     if(lift === null || lift < 0){
       console.warn('No se puede colocar la entidad guardada debajo del portador.');
       return false;
+    }
+    const liftedBounds = carrier.getCollisionBoundsAt(position.x, position.y + lift, position.z);
+    for(const other of game.entities){
+      if(other === carrier || other === entity || other.stored || !other.collision || !other.has('elevator')) continue;
+      const otherPosition = other.getPosition();
+      const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
+      const crossesElevator = otherBounds && carrierBounds.some(function(bound, index){
+        const lifted = liftedBounds[index];
+        return lifted && otherBounds.some(function(obstacle){
+          return CollisionCharacteristic.overlaps2d(bound, obstacle)
+            && bound.maxY <= obstacle.minY && lifted.maxY > obstacle.minY;
+        });
+      });
+      if(otherBounds && (CollisionCharacteristic.overlapsAny(itemBounds, otherBounds)
+        || CollisionCharacteristic.overlapsAny(carrierBounds, otherBounds)
+        || CollisionCharacteristic.overlapsAny(liftedBounds, otherBounds) || crossesElevator)){
+        console.warn('No se puede colocar la entidad guardada dentro de un elevator.');
+        return false;
+      }
     }
     entity.setPosition(position.x, position.z, position.y);
     carrier.setPosition(position.x, position.z, position.y + lift);

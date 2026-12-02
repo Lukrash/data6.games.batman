@@ -46,6 +46,7 @@
     });
   };
   RepulsionTrapCharacteristic.prototype.repulseEntity = function(game, entity, dt){
+    if(entity.has('elevator')) return;
     const direction = this.getDirection();
     const distance = this.speed * dt;
     const moveX = direction.x * distance;
@@ -70,7 +71,7 @@
       const supportBounds = trap.getCollisionBoundsAt(trapPosition.x, trapPosition.y, trapPosition.z);
       for(const entity of entities){
         if(entity === trap) continue;
-        if(entity.stored || entity.alive === false || !entity.collision){
+        if(entity.stored || entity.alive === false || !entity.collision || entity.has('elevator')){
           characteristic.activeEntities.delete(entity);
           continue;
         }

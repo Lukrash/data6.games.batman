@@ -43,7 +43,7 @@
         support: null
       };
       snapshot.set(entity, record);
-      if(entity.stored || !entity.collision || !entity.isGrounded) continue;
+      if(entity.stored || !entity.collision || !entity.isGrounded || entity.has('elevator')) continue;
       const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
       if(!bounds) continue;
       for(const support of this.entities){
@@ -72,7 +72,7 @@
     const sync = function(entity){
       if(processed.has(entity) || processing.has(entity)) return;
       const record = snapshot.get(entity);
-      if(!record || !record.support || entity.stored || record.support.stored) return;
+      if(!record || !record.support || entity.stored || record.support.stored || entity.has('elevator')) return;
       processing.add(entity);
       sync(record.support);
       const supportRecord = snapshot.get(record.support);
@@ -97,7 +97,7 @@
         if(bounds){
           for(const other of this.entities){
             if(other === entity || other === record.support || other.stored || !other.collision) continue;
-            if(entity.has('navigation') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+            if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint'))) continue;
             const otherPosition = other.getPosition();
             const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
             if(otherBounds && CollisionCharacteristic.overlapsAny(bounds, otherBounds)){

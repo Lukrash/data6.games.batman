@@ -25,7 +25,8 @@
     conveyor: window.ConveyorCharacteristic,
     disappearTraps: window.DisappearTrapsCharacteristic,
     throwable: window.ThrowableCharacteristic,
-    planning: PlanningCharacteristic
+    planning: PlanningCharacteristic,
+    elevator: window.ElevatorCharacteristic
   };
   function Entity(definition, instance){
     this.definition = definition || {};
@@ -85,6 +86,11 @@
     if(DisappearTraps && !this.characteristics.disappearTraps && DisappearTraps.isEnabled(this.instance.disappearTrap)){
       const options = this.instance.disappearTrap === true ? {} : this.instance.disappearTrap;
       this.characteristics.disappearTraps = new DisappearTraps(options);
+    }
+    const Elevator = characteristicTypes.elevator;
+    if(Elevator && !this.characteristics.elevator && Elevator.isEnabled(this.instance.elevator)){
+      const options = Elevator.getOptions({}, this.instance);
+      this.characteristics.elevator = new Elevator(options);
     }
   };
   
@@ -201,6 +207,7 @@
   Entity.prototype.resolveMovementDirection = function(direction){ return PlanningCharacteristic.resolveMovementDirection(this, direction); };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
   Entity.prototype.perform = function(action, value, dt, facing, game){
+    if(this.has('elevator') && (action === 'move' || action === 'jump')) return;
     if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
     if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this, value, game || this.game);
   };

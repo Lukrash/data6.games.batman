@@ -114,6 +114,23 @@
   CollisionCharacteristic.overlapsAny = function(firstBounds, secondBounds){
     return firstBounds.some(function(first){ return secondBounds.some(function(second){ return CollisionCharacteristic.overlaps2d(first, second) && CollisionCharacteristic.overlapsY(first, second); }); });
   };
+  function canEscapeElevator(currentBounds, nextBounds, elevatorBounds){
+    for(let i = 0; i < nextBounds.length; i += 1){
+      for(const elevatorBound of elevatorBounds){
+        const next = nextBounds[i];
+        if(!CollisionCharacteristic.overlaps2d(next, elevatorBound) || !CollisionCharacteristic.overlapsY(next, elevatorBound)) continue;
+        const current = currentBounds[i];
+        if(!current || !CollisionCharacteristic.overlaps2d(current, elevatorBound)
+          || !CollisionCharacteristic.overlapsY(current, elevatorBound)) return false;
+        const overlap = function(a, b, min, max){
+          return Math.max(0, Math.min(a[max], b[max]) - Math.max(a[min], b[min]));
+        };
+        if(overlap(next, elevatorBound, 'minX', 'maxX') > overlap(current, elevatorBound, 'minX', 'maxX')
+          || overlap(next, elevatorBound, 'minZ', 'maxZ') > overlap(current, elevatorBound, 'minZ', 'maxZ')) return false;
+      }
+    }
+    return true;
+  }
   // Comprueba si la entidad colisionaría en (x, z) con otra entidad del juego; los portales cambian de nivel y no bloquean.
   CollisionCharacteristic.prototype.collidesAt = function(game, entity, x, z, excludedEntity, canPush){
     const bounds = this.getBoundsAt(entity, x, entity.group.position.y, z);
@@ -124,7 +141,7 @@
       const isPlayerTrap = entity === game.controlledEntity
         && otherEntity.has('disappearTraps');
       const isDisappearTrap = otherEntity.has('disappearTraps');
-      if(entity.has('navigation') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
+      if(entity.has('navigation') && !otherEntity.has('elevator') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       if(isDisappearTrap){
         const trap = otherEntity.getCharacteristic('disappearTraps');
@@ -135,6 +152,12 @@
       }
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+        if(otherEntity.has('elevator')){
+          const current = entity.group.position;
+          const currentBounds = this.getBoundsAt(entity, current.x, current.y, current.z);
+          if(canEscapeElevator(currentBounds, bounds, otherBounds)) continue;
+          return true;
+        }
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
         if(canPush !== 'test' && canPush !== 'testchain' && otherEntity.has('throwable')){
           const throwable = otherEntity.getCharacteristic('throwable');

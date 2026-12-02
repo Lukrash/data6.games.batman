@@ -13,6 +13,12 @@ La característica `CheckpointCharacteristic` gestiona la recogida, la persisten
 
 Una entidad puede transportar a las entidades apoyadas sobre ella si su definición incluye `"conveyor": true` y tiene colisión. La dirección se configura en la instancia del nivel, por ejemplo `conveyor: { direction: 'east', speed: 1.2 }`. Las direcciones válidas son `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west` y `northwest`; la velocidad es opcional y por defecto es `1.2`.
 
+## Elevator
+
+Cualquier entidad con colisión puede ser un ascensor mediante `elevator: { speed: 1.5, minY: 0.5, maxY: 4 }` en la instancia del nivel. Los límites son posiciones Y de la entidad y la velocidad se expresa en unidades por segundo. La dirección inicial es ascendente; `direction: -1` inicia el descenso.
+
+El ascensor transporta las entidades apoyadas directa o indirectamente, incluidas las pilas. Es cinemático: otras entidades no pueden empujarlo ni transportarlo. Las colisiones entre miembros del grupo no bloquean su transporte. Si un pasajero encuentra un obstáculo, se desvincula junto con las entidades que dependan de su apoyo; el ascensor continúa hasta encontrar un obstáculo propio. Si el pasajero desvinculado bloquea la plataforma, esta se detiene hasta que se aparte. Los suelos, paredes y puertas estáticos actúan como obstáculos, no como pasajeros.
+
 ## DisappearTrap
 
 Cualquier entidad con colisión puede convertirse en una trampa desvanecedora al añadir `disappearTrap: true` a su instancia en un fichero de nivel. Cuando otra entidad la toca, rebota contra su colisión física y la trampa desaparece con humo 0,5 segundos después. Durante ese intervalo conserva su colisión, por lo que sirve de soporte para saltar inmediatamente después de aterrizar. `delay` permite configurar por instancia los segundos de espera, incluido `0` para desaparición inmediata. También se puede definir una caja de activación independiente de la colisión física:

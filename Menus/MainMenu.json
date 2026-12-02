@@ -53,13 +53,13 @@
       "width": "320px",
       "zIndex": 2,
       "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 },
-      "action": { "name": "startGame", "level": "P01R027" }
+      "action": { "name": "startGame", "level": "P01R026" }
     },
     {
       "id": "start",
       "type": "button",
       "label": "Empezar juego",
-      "action": { "name": "startGame", "level": "P01R027" },
+      "action": { "name": "startGame", "level": "P01R026" },
       "position": { "x": "50%", "y": "42%", "anchorX": 50, "anchorY": 50 },
       "src": "../Assets/Hud/logoBatman.webp"
     },

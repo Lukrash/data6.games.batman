@@ -21,7 +21,7 @@
   };
   ThrowableCharacteristic.prototype.hit = ThrowableCharacteristic.prototype.receiveImpact;
   ThrowableCharacteristic.prototype.update = function(game, entity, dt, skipGravity){
-    if(dt <= 0 || entity.stored || entity.alive === false) return;
+    if(dt <= 0 || entity.stored || entity.alive === false || entity.has('elevator')) return;
     const position = entity.getPosition();
     if(this.active){
       const moveX = this.directionX * this.speed * dt;

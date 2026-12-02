@@ -22,6 +22,8 @@
     let supportSnapshot = null;
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
       supportSnapshot = this._snapshotEntitySupports();
+    }
+    if(this.started && !this.gameOver && !this.dying && this.controlledEntity && !this.controlledEntity.has('elevator')){
       const navigation = this.controlledEntity.getCharacteristic('navigation');
       var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
       const facing = move.clone();
@@ -60,6 +62,7 @@
       if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt, true);
       GravityCharacteristic.updateAll(this, dt);
       if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
+      if(typeof ElevatorCharacteristic !== 'undefined') ElevatorCharacteristic.updateAll(this, dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();
     }
     this._updateHud();
@@ -91,8 +94,8 @@
     if(!shieldsUpdated) this._updateShields(dt);
     for(const entity of this.entities){
       if(entity === this.controlledEntity || entity.alive === false || entity.stored) continue;
-      if(entity.has('chase')) entity.getCharacteristic('chase').update(this, entity, dt);
-      if(entity.has('patrol')) entity.getCharacteristic('patrol').update(this, entity, dt);
+      if(!entity.has('elevator') && entity.has('chase')) entity.getCharacteristic('chase').update(this, entity, dt);
+      if(!entity.has('elevator') && entity.has('patrol')) entity.getCharacteristic('patrol').update(this, entity, dt);
       if(entity.has('damage')) entity.getCharacteristic('damage').update(this, entity);
     }
   };
@@ -104,7 +107,7 @@
   // Mueve las entidades controladas por Navigation y aplica sus colisiones.
   Game.prototype._updateNavigatedEntities = function(dt){
     for(const entity of this.entities){
-      if(entity === this.controlledEntity || entity.stored || !entity.has('navigation') || !entity.has('movement')) continue;
+      if(entity === this.controlledEntity || entity.stored || entity.has('elevator') || !entity.has('navigation') || !entity.has('movement')) continue;
       const position = entity.getPosition();
       const startX = position.x; const startZ = position.z;
       entity.getCharacteristic('navigation').update(this, entity, dt);
