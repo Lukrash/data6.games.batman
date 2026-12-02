@@ -11,6 +11,9 @@
   function PortalCharacteristic(options){
     options = options || {};
     this.level = options.level || options.targetLevel;
+    this.menu = options.menu;
+    this.type = options.type === undefined ? 'endgame' : options.type;
+    if(this.type !== 'endgame') throw new Error('Tipo de portal no válido: ' + this.type);
     this.door = options.door;
     this.coordY = options.coordY;
   }
@@ -18,7 +21,7 @@
     return instance.portal ? Object.assign({}, options, instance.portal) : options;
   };
   PortalCharacteristic.prototype.getDestination = function(){
-    return { level:this.level, door:this.door, coordY:this.coordY };
+    return { level:this.level, menu:this.menu, type:this.type, door:this.door, coordY:this.coordY };
   };
   PortalCharacteristic._getArrival = function(destinationLevel, doorName, entityBounds, entityPosition, coordY, entityDirection){
     const hasCoordY = coordY !== undefined && coordY !== null && coordY !== '';
@@ -72,15 +75,21 @@
       direction: direction
     };
   };
-  // Cambia de nivel cuando una entidad navegable entra en un portal.
+  // Cambia de nivel o abre un menú cuando una entidad navegable entra en un portal.
   PortalCharacteristic.checkEntry = function(game, entity, bounds, descendingBounds){
     if(!entity.has('navigation')) return false;
     for(const portal of game.entities){
       if(!portal.has('portal') || !portal.collision) continue;
       const destination = portal.getCharacteristic('portal').getDestination();
-      if(!destination || !destination.level) continue;
+      if(!destination || (!destination.level && !destination.menu)) continue;
+      if(destination.menu && entity !== game.controlledEntity) continue;
       const portalBounds = portal.getCollisionBoundsAt(portal.group.position.x, portal.group.position.y, portal.group.position.z);
       if(!CollisionCharacteristic.overlapsAny(bounds, portalBounds)) continue;
+      if(destination.menu){
+        game.goToMenu(destination.menu);
+        if(destination.type === 'endgame') game.levelManager.unloadAllLevels();
+        return true;
+      }
       const destinationLevel = game.levelManager.getLevel(destination.level);
       if(!destinationLevel) throw new Error('Nivel destino no encontrado: ' + destination.level);
       const rotation = entity.instance && entity.instance.rotation || {};

@@ -29,10 +29,13 @@ export class MenuManager {
   setAction(actionName, handler) {
     for(const menu of this.menus.values()) menu.setAction(actionName, handler);
   }
+  hideAll() {
+    for(const menu of this.menus.values()) menu.hide();
+  }
   goToMenu(menuName) {
     const target = this.get(menuName);
     if(!target) throw new Error('Menú no encontrado: ' + menuName);
-    for(const menu of this.menus.values()) menu.hide();
+    this.hideAll();
     target.show();
   }
 }

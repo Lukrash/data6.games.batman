@@ -68,6 +68,35 @@ test('al entrar, resuelve level y door y carga el punto de llegada inferido', fu
   ]);
 });
 
+test('solo el jugador abre el menú al colisionar con un portal de menú', function(){
+  const characteristic = new PortalCharacteristic({ menu:'Credits' });
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:0, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return characteristic; },
+    getCollisionBoundsAt:function(){ return [{}]; }
+  };
+  const player = { has:function(name){ return name === 'navigation'; } };
+  const other = { has:function(name){ return name === 'navigation'; } };
+  const game = {
+    entities:[portal],
+    controlledEntity:player,
+    goToMenu:function(name){ this.openedMenu = name; },
+    levelManager:{ unloadAllLevels:function(){ game.unloaded = true; } }
+  };
+  assert.equal(PortalCharacteristic.checkEntry(game, other, [{}]), false);
+  assert.equal(game.openedMenu, undefined);
+  assert.equal(game.unloaded, undefined);
+  assert.equal(PortalCharacteristic.checkEntry(game, player, [{}]), true);
+  assert.equal(game.openedMenu, 'Credits');
+  assert.equal(game.unloaded, true);
+  game.unloaded = false;
+  game.goToMenu = function(){ throw new Error('Menú no encontrado'); };
+  assert.throws(function(){ PortalCharacteristic.checkEntry(game, player, [{}]); }, /Menú no encontrado/);
+  assert.equal(game.unloaded, false);
+});
+
 test('un portal sin door conserva X/Z, usa coordY y mantiene la dirección al entrar', function(){
   const portalCharacteristic = new PortalCharacteristic({ level:'Target', coordY:4 });
   const portal = {

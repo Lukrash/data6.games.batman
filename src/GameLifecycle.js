@@ -39,14 +39,28 @@
     this.cameraManager.controls.enabled = false;
     this._setNavigationEnabled(false);
     for(const entity of this.entities) entity.resetLife();
-    this.gameOverMenu.hide();
     this.resetLevel();
-    this.mainMenu.show();
+    window.MenuManager.goToMenu('main-menu');
   };
   // Navega a otro menú y reinicia el estado al volver al menú principal.
   Game.prototype.goToMenu = function(menuName){
-    if(menuName === 'main-menu') return this.goToMainMenu();
+    if(menuName === 'main-menu'){
+      const wasStarted = this.started;
+      this.goToMainMenu();
+      if(wasStarted){
+        this._exitedToMenu = true;
+        this.levelTransitioned = true;
+      }
+      return;
+    }
     window.MenuManager.goToMenu(menuName);
+    if(this.started){
+      this.started = false;
+      this.cameraManager.controls.enabled = false;
+      this._setNavigationEnabled(false);
+      this._exitedToMenu = true;
+      this.levelTransitioned = true;
+    }
   };
   // Actualiza el tamaño del renderizador y la proyección de la cámara activa.
   Game.prototype.onResize = function(){
@@ -61,8 +75,9 @@
     const levelToLoad = levelName || previousStartLevel;
     this.startLevelName = levelToLoad || (this.level && this.level.name);
     const requestedLevel = levelToLoad && this.levelManager.getLevel(levelToLoad);
-    if(requestedLevel && (requestedLevel !== this.level || !this.entities.length)) this.loadLevel(levelToLoad);
-    this.mainMenu.hide(); this.gameOverMenu.hide(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
+    if(requestedLevel && (this._exitedToMenu || requestedLevel !== this.level || !this.entities.length)) this.loadLevel(levelToLoad);
+    this._exitedToMenu = false;
+    window.MenuManager.hideAll(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
     this._scheduleTick();
   };
 })();

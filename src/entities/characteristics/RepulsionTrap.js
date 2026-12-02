@@ -52,11 +52,15 @@
     const moveX = direction.x * distance;
     const moveZ = direction.z * distance;
     const position = entity.getPosition();
-    if(moveX && (!entity.collision || !game._entityCollides(position.x + moveX, position.z, entity, undefined, false))){
-      position.x += moveX;
+    if(moveX){
+      const blocked = entity.collision && game._entityCollides(position.x + moveX, position.z, entity, undefined, false);
+      if(game.levelTransitioned) return;
+      if(!blocked) position.x += moveX;
     }
-    if(moveZ && (!entity.collision || !game._entityCollides(position.x, position.z + moveZ, entity, undefined, false))){
-      position.z += moveZ;
+    if(moveZ){
+      const blocked = entity.collision && game._entityCollides(position.x, position.z + moveZ, entity, undefined, false);
+      if(game.levelTransitioned) return;
+      if(!blocked) position.z += moveZ;
     }
   };
   RepulsionTrapCharacteristic.updateAll = function(game, dt){
@@ -85,12 +89,14 @@
         if(characteristic.activeEntities.has(entity)){
           if(isSupported && entity.isGrounded !== false && !(entity.velocityY > 0)){
             characteristic.repulseEntity(game, entity, dt);
+            if(game.levelTransitioned) return;
           } else {
             characteristic.activeEntities.delete(entity);
           }
         } else if(CollisionCharacteristic.overlapsAny(bounds, trapBounds)){
           characteristic.activeEntities.add(entity);
           characteristic.repulseEntity(game, entity, dt);
+          if(game.levelTransitioned) return;
         }
       }
     }

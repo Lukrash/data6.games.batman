@@ -38,11 +38,15 @@
     const moveX = direction.x * distance;
     const moveZ = direction.z * distance;
     const position = entity.getPosition();
-    if(moveX && (!entity.collision || !game._entityCollides(position.x + moveX, position.z, entity, undefined, false))){
-      position.x += moveX;
+    if(moveX){
+      const blocked = entity.collision && game._entityCollides(position.x + moveX, position.z, entity, undefined, false);
+      if(game.levelTransitioned) return;
+      if(!blocked) position.x += moveX;
     }
-    if(moveZ && (!entity.collision || !game._entityCollides(position.x, position.z + moveZ, entity, undefined, false))){
-      position.z += moveZ;
+    if(moveZ){
+      const blocked = entity.collision && game._entityCollides(position.x, position.z + moveZ, entity, undefined, false);
+      if(game.levelTransitioned) return;
+      if(!blocked) position.z += moveZ;
     }
   };
   ConveyorCharacteristic.updateAll = function(game, dt){
@@ -66,6 +70,7 @@
         });
         if(isSupported){
           support.getCharacteristic('conveyor').moveEntity(game, entity, dt);
+          if(game.levelTransitioned) return;
           break;
         }
       }

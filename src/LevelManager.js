@@ -5,6 +5,7 @@
     this.preloadedLevels = new Map();
     this.originLevelName = null;
     this.entryPoint = null;
+    this.loadGeneration = 0;
   }
 
   LevelManager.prototype.getLevel = function(name){
@@ -26,6 +27,7 @@
     const nextLevel = manager.getLevel(levelName);
     if(!nextLevel) throw new Error('Nivel no encontrado: ' + levelName);
     if(game.levelLoading) return;
+    const loadGeneration = ++manager.loadGeneration;
     if(options && options.keepLives && game._commitPendingEquipment) game._commitPendingEquipment();
     const previousLife = game.controlledEntity && game.controlledEntity.getCharacteristic('life');
     const previousLives = previousLife ? previousLife.currentLives : null;
@@ -75,6 +77,7 @@
     game._setNavigationEnabled(game.started && !game.gameOver);
     const entitiesReady = game.entities.map(function(entity){ return entity.ready; });
     Promise.all(entitiesReady).then(function(){
+      if(loadGeneration !== manager.loadGeneration) return;
       self.staticGeometryBatch.build(self.entities);
       self.levelLoading = false;
       self.levelTransitioned = false;
@@ -82,6 +85,7 @@
       manager.preloadLinkedLevels();
     }).catch(function(error){
       console.error('Error cargando el nivel', error);
+      if(loadGeneration !== manager.loadGeneration) return;
       self.levelLoading = false;
       self.levelTransitioned = false;
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
@@ -152,6 +156,9 @@
   // Descarga todas las entidades del nivel activo y de los niveles precargados, liberando su memoria.
   LevelManager.prototype.unloadAllLevels = function(){
     const game = this.game;
+    this.loadGeneration += 1;
+    game.levelLoading = false;
+    if(game.loadingOverlay) game.loadingOverlay.hidden = true;
     game.staticGeometryBatch.clear();
     for(const entity of game.entities){
       game.scene.remove(entity.group);
@@ -162,6 +169,7 @@
     }
     this.preloadedLevels.clear();
     game.debugger.clearLevel();
+    game.lightManager.applyLevelConfig({ lights: [] });
     game.entities = [];
     game.controlledEntity = null;
     game.navigationEntity = null;

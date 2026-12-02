@@ -38,6 +38,10 @@
       "id": "BrandMenu",
       "file": "BrandMenu.json",
       "mobileFile": "BrandMenu.mobile.json"
+    },
+    {
+      "id": "EndGame",
+      "file": "EndGame.json"
     }
   ]
 }

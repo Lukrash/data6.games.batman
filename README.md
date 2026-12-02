@@ -663,11 +663,14 @@ ejemplo:
     "pushable": { "resistance": 0.5 }
 ```
 - `portal`: carga otro nivel cuando una entidad con `navigation` colisiona con él. Configura `level` y el nombre de la instancia `Portal_*` de destino en `door`; el jugador aparece delante de ese portal, hacia el interior del nivel y mirando en esa dirección.
+  Para abrir un menú al colisionar con el jugador, usa `menu` en lugar de `level` y especifica su identificador del manifiesto. Con `type: 'endgame'` (valor predeterminado) termina la partida y descarga las entidades y los recursos de los niveles activos y precargados.
 
 ejemplo:
 ```js
 { type: 'Portal', x: 3, y: 0, z: 0, width: 1, depth: 1, height: 2,
     portal: { level: 'Level2', door: 'Portal_Oeste_X-3.25_Z0.5' } }
+{ type: 'Portal', x: 0, y: 0, z: 0, width: 1, depth: 1, height: 2,
+    portal: { menu: 'Credits', type: 'endgame' } }
 ```
 - `view3d`: carga un modelo 3D mediante los loaders locales de Three.js. `path` es la ruta al fichero `.obj`, `.glb` o `.gltf`; `texture` permite sustituir dinámicamente la textura y `scale` es opcional y por defecto vale `1`. La orientación se configura en cada instancia del nivel con `rotation` en grados sobre los ejes `x`, `y` y `z`.
 ejemplo:

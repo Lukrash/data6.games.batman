@@ -225,3 +225,138 @@ test('startGame queda registrado en todos los menús, incluida IntroP0104', func
   handlers.startGame({ level: 'P01R001' });
   assert.equal(game.startedLevel, 'P01R001');
 });
+
+test('el portal detiene la partida, abre el menú y permite empezar otra partida', function(){
+  function Game(){}
+  const menus = new Map(['main-menu', 'game-over', 'Credits'].map(function(id){
+    return [id, {
+      visible:false,
+      show:function(){ this.visible = true; },
+      hide:function(){ this.visible = false; }
+    }];
+  }));
+  const managerSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
+    .replace("import { Menu } from './Menu.js';", '')
+    .replace('export class MenuManager', 'class MenuManager');
+  const context = vm.createContext({ window:{ Game }, console });
+  const MenuManager = vm.runInContext(managerSource + '\nMenuManager', context);
+  const manager = new MenuManager();
+  for(const [id, menu] of menus) manager.register(id, menu);
+  context.window.MenuManager = manager;
+  context.CheckpointCharacteristic = { startNewGame:function(){} };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLifecycle.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Portal.js'), 'utf8'), context);
+  context.CollisionCharacteristic = { overlapsAny:function(){ return true; } };
+  const player = {
+    has:function(name){ return name === 'navigation'; },
+    resetLife:function(){}
+  };
+  const level = { name:'Start' };
+  const characteristic = new context.window.PortalCharacteristic({ menu:'Credits', type:'endgame' });
+  const portal = {
+    collision:true,
+    group:{ position:{ x:0, y:0, z:0 } },
+    has:function(name){ return name === 'portal'; },
+    getCharacteristic:function(){ return characteristic; },
+    getCollisionBoundsAt:function(){ return [{}]; },
+    resetLife:function(){}
+  };
+  const game = Object.assign(new Game(), {
+    started:true,
+    gameOver:false,
+    entities:[player, portal],
+    controlledEntity:player,
+    level,
+    startLevelName:'Start',
+    mainMenu:menus.get('main-menu'),
+    gameOverMenu:menus.get('game-over'),
+    cameraManager:{ controls:{ enabled:true } },
+    levelManager:{
+      getLevel:function(name){ return name === 'Start' ? level : null; },
+      unloadAllLevels:function(){ game.entities = []; game.controlledEntity = null; }
+    },
+    loadLevel:function(name){ this.loadedLevel = name; },
+    _setNavigationEnabled:function(enabled){ this.navigationEnabled = enabled; },
+    _scheduleTick:function(){}
+  });
+  assert.equal(context.window.PortalCharacteristic.checkEntry(game, player, [{}]), true);
+  assert.equal(menus.get('Credits').visible, true);
+  assert.equal(game.started, false);
+  assert.equal(game.navigationEnabled, false);
+  assert.equal(game.cameraManager.controls.enabled, false);
+  assert.equal(game.levelTransitioned, true);
+  assert.equal(game.entities.length, 0);
+  assert.equal(game.controlledEntity, null);
+
+  game.start();
+  assert.equal(game.started, true);
+  assert.equal(game.loadedLevel, 'Start');
+  assert.equal(menus.get('Credits').visible, false);
+  assert.equal(game.navigationEnabled, true);
+});
+
+test('un menú destino inexistente no detiene la partida', function(){
+  function Game(){}
+  const context = vm.createContext({ window:{
+    Game,
+    MenuManager:{ goToMenu:function(){ throw new Error('Menú no encontrado: Missing'); } }
+  } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLifecycle.js'), 'utf8'), context);
+  const game = Object.assign(new Game(), { started:true });
+  assert.throws(function(){ game.goToMenu('Missing'); }, /Menú no encontrado/);
+  assert.equal(game.started, true);
+});
+
+test('el frame termina si un conveyor activa un portal', function(){
+  function Game(){}
+  let repulsionUpdates = 0;
+  const context = vm.createContext({
+    window:{ Game },
+    ConveyorCharacteristic:{ updateAll:function(game){ game.levelTransitioned = true; game.controlledEntity = null; } },
+    RepulsionTrapCharacteristic:{ updateAll:function(){ repulsionUpdates += 1; } }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLoop.js'), 'utf8'), context);
+  const game = Object.assign(new Game(), {
+    started:true,
+    controlledEntity:{ has:function(name){ return name === 'elevator'; } },
+    debugger:{ update:function(){} },
+    _updateHud:function(){},
+    _updateAnimations:function(){},
+    _updateSmoke:function(){},
+    _updatePickupSmokes:function(){},
+    _snapshotEntitySupports:function(){ return {}; },
+    _updateNavigatedEntities:function(){},
+    _continueAfterLevelTransition:function(){ this.continued = true; },
+    _last:0
+  });
+  game._tick(16);
+  assert.equal(game.continued, true);
+  assert.equal(repulsionUpdates, 0);
+});
+
+test('un tipo de portal desconocido produce un error', function(){
+  function Game(){}
+  const context = vm.createContext({ window:{ Game } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Portal.js'), 'utf8'), context);
+  assert.throws(function(){ new context.window.PortalCharacteristic({ menu:'Pause', type:'invalid' }); }, /Tipo de portal no válido/);
+  assert.throws(function(){ new context.window.PortalCharacteristic({ menu:'Pause', type:'pause' }); }, /Tipo de portal no válido/);
+});
+
+test('navegar al menú principal oculta el menú anterior', function(){
+  function Game(){}
+  let selected;
+  const manager = { goToMenu:function(name){ selected = name; } };
+  const context = vm.createContext({ window:{ Game, MenuManager:manager } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLifecycle.js'), 'utf8'), context);
+  const game = Object.assign(new Game(), {
+    started:true,
+    entities:[],
+    cameraManager:{ controls:{} },
+    _setNavigationEnabled:function(){},
+    resetLevel:function(){}
+  });
+  game.goToMenu('main-menu');
+  assert.equal(selected, 'main-menu');
+  assert.equal(game.started, false);
+  assert.equal(game.levelTransitioned, true);
+});

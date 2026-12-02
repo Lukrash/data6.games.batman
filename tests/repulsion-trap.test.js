@@ -135,3 +135,13 @@ test('las colisiones bloquean el desplazamiento de repulsión', function(){
 
   assert.equal(rider.getPosition().x, -0.1);
 });
+
+test('la repulsión termina al entrar en un portal', function(){
+  const { rider, game } = fixture('southeast', 1);
+  let collisions = 0;
+  game._entityCollides = function(){ collisions += 1; this.levelTransitioned = true; return false; };
+  RepulsionTrapCharacteristic.updateAll(game, 1);
+  assert.equal(collisions, 1);
+  assert.equal(rider.getPosition().x, -0.1);
+  assert.equal(rider.getPosition().z, 0);
+});

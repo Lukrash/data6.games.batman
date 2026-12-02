@@ -103,3 +103,16 @@ test('las colisiones bloquean el transporte en el eje correspondiente', function
   assert.equal(rider.getPosition().x, 0);
 });
 
+test('el transporte termina al entrar en un portal', function(){
+  const { rider, game } = fixture('southeast');
+  const second = makeEntity(0, 1, 0, 0.5, 0.5);
+  game.entities.push(second);
+  let collisions = 0;
+  game._entityCollides = function(){ collisions += 1; this.levelTransitioned = true; return false; };
+  ConveyorCharacteristic.updateAll(game, 1);
+  assert.equal(collisions, 1);
+  assert.equal(rider.getPosition().x, 0);
+  assert.equal(rider.getPosition().z, 0);
+  assert.equal(second.getPosition().x, 0);
+});
+

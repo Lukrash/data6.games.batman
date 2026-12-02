@@ -52,7 +52,9 @@
       this._updateNavigatedEntities(dt);
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(typeof ConveyorCharacteristic !== 'undefined') ConveyorCharacteristic.updateAll(this, dt);
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(typeof RepulsionTrapCharacteristic !== 'undefined') RepulsionTrapCharacteristic.updateAll(this, dt);
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(typeof SubsidenceTrapCharacteristic !== 'undefined') SubsidenceTrapCharacteristic.updateAll(this, dt);
       this._updateShields(dt);
       this._collectDisappearTraps(dt);
@@ -61,6 +63,7 @@
       this._updateEntities(dt, true);
       if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt, true);
       GravityCharacteristic.updateAll(this, dt);
+      if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(supportSnapshot) this._syncEntitySupports(supportSnapshot);
       if(typeof ElevatorCharacteristic !== 'undefined') ElevatorCharacteristic.updateAll(this, dt);
       if(this._hasNavigationEntityFallen()) this.onControlledEntityHit();

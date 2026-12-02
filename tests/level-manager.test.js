@@ -82,6 +82,8 @@ test('el reinicio del nivel vuelve a mostrar las trampas desaparecidas', functio
 
 test('descarta precargas no enlazadas y descarga las entidades de todos los niveles', async function(){
   const { game, manager } = fixture();
+  let lightConfig;
+  game.lightManager.applyLevelConfig = function(config){ lightConfig = config; };
   manager.preloadLinkedLevels();
   const stale = makeEntity({});
   let staleDisposed = false;
@@ -106,4 +108,80 @@ test('descarta precargas no enlazadas y descarga las entidades de todos los nive
   assert.equal(game.entities.length, 0);
   assert.equal(manager.preloadedLevels.size, 0);
   assert.equal(game.controlledEntity, null);
+  assert.equal(lightConfig.lights.length, 0);
+});
+
+test('descargar una carga pendiente no reconstruye ni precarga el nivel y permite cargar otro', async function(){
+  const { game, manager } = fixture();
+  let finishOld;
+  let finishNew;
+  let builds = 0;
+  game.staticGeometryBatch.build = function(){ builds += 1; };
+  game.entityFactory.create = function(definition){
+    const entity = makeEntity(definition);
+    entity.ready = new Promise(function(resolve){
+      if(definition.pending === 'old') finishOld = resolve;
+      else if(definition.pending === 'new') finishNew = resolve;
+      else resolve();
+    });
+    return entity;
+  };
+  window.Levels.B.entities = [{ pending:'old', destination:'A' }];
+  window.Levels.C = { name:'C', entities:[{ pending:'new' }] };
+  manager.loadLevel('B');
+  manager.unloadAllLevels();
+  assert.equal(game.levelLoading, false);
+  assert.equal(game.loadingOverlay.hidden, true);
+
+  manager.loadLevel('C');
+  finishOld();
+  await new Promise(setImmediate);
+  assert.equal(game.levelLoading, true);
+  assert.equal(game.loadingOverlay.hidden, false);
+  assert.equal(builds, 0);
+  assert.equal(manager.preloadedLevels.size, 0);
+
+  finishNew();
+  await new Promise(setImmediate);
+  assert.equal(game.levelLoading, false);
+  assert.equal(game.currentLevelName, 'C');
+  assert.equal(builds, 1);
+});
+
+test('el portal endgame descarga el nivel activo y las precargas y permite volver a cargar', async function(){
+  const { game, manager } = fixture();
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Portal.js'), 'utf8'), context);
+  context.CollisionCharacteristic = { overlapsAny:function(){ return true; } };
+  manager.preloadLinkedLevels();
+  const player = game.controlledEntity;
+  const characteristic = new window.PortalCharacteristic({ menu:'EndGame', type:'endgame' });
+  const portal = makeEntity({});
+  portal.collision = true;
+  portal.has = function(name){ return name === 'portal'; };
+  portal.getCharacteristic = function(){ return characteristic; };
+  portal.getCollisionBoundsAt = function(){ return [{}]; };
+  game.entities.push(portal);
+  game.scene.add(portal.group);
+  game.levelManager = manager;
+  game.goToMenu = function(name){ this.selectedMenu = name; this.started = false; this.levelTransitioned = true; };
+  let disposed = 0;
+  for(const entity of [player, portal, manager.preloadedLevels.get('B')[0]]){
+    const geometry = new THREE.BoxGeometry();
+    geometry.addEventListener('dispose', function(){ disposed += 1; });
+    entity.group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+  }
+
+  assert.equal(window.PortalCharacteristic.checkEntry(game, player, [{}]), true);
+  assert.equal(game.selectedMenu, 'EndGame');
+  assert.equal(game.entities.length, 0);
+  assert.equal(manager.preloadedLevels.size, 0);
+  assert.equal(game.scene.children.length, 0);
+  await new Promise(setImmediate);
+  assert.equal(disposed, 3);
+
+  manager.loadLevel('A');
+  await new Promise(setImmediate);
+  assert.ok(game.controlledEntity);
+  assert.equal(game.currentLevelName, 'A');
+  assert.equal(manager.preloadedLevels.has('B'), true);
 });
