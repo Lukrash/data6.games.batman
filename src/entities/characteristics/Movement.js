@@ -6,6 +6,10 @@
   }
   MovementCharacteristic.prototype.getAirDirection = function(){ return this.airDirection; };
   MovementCharacteristic.prototype.getSpeed = function(entity){
+    const jump = entity.getCharacteristic('jump');
+    if(jump && jump.getPhase(entity) === 'ascending' && jump.horizontalSpeed !== null){
+      return jump.horizontalSpeed;
+    }
     return this.speed * (window.SpeedCharacteristic ? window.SpeedCharacteristic.getMultiplier(entity) : 1);
   };
   MovementCharacteristic.prototype.resetState = function(){ this.airDirection.set(0, 0, 0); };

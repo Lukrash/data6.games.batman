@@ -574,6 +574,55 @@ test('sin planning el salto avanza solo mientras se mantiene una direccion duran
   assert.equal(jumper.resolveMovementDirection(new THREE.Vector3(1, 0, 0)).lengthSq(), 0);
 });
 
+test('el angulo de jump configura el avance horizontal automatico durante la subida', function(){
+  const jumper = player(0, {
+    gravity: { acceleration: 18 },
+    jump: { height: 2, angle: 45 }
+  });
+  jumper.characteristics.view3d = {};
+  jumper.perform('jump');
+
+  const jump = jumper.getCharacteristic('jump');
+  assert.equal(jump.angle, 45);
+  assert.ok(Math.abs(jump.horizontalSpeed - jumper.velocityY) < 1e-10);
+  const direction = jumper.resolveMovementDirection(new THREE.Vector3());
+  assert.equal(direction.z, 1);
+  jumper.update(direction, 0.1, null);
+  assert.ok(Math.abs(jumper.getPosition().z - jumper.velocityY * 0.1) < 1e-10);
+
+  const verticalJumper = player(0, { jump: { height: 2, angle: 90 } });
+  verticalJumper.perform('jump');
+  assert.equal(verticalJumper.getCharacteristic('jump').horizontalSpeed, 0);
+});
+
+test('planning con jumpAngle sustituye el angulo del salto mientras esta activo', function(){
+  const carrier = player(0, { gravity: { acceleration: 18 }, jump: { height: 2, angle: 45 } });
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null, jumpAngle: 30 }));
+  assert.equal(carrier.getCharacteristic('planning').jumpAngle, 30);
+  carrier.perform('jump');
+  const jump = carrier.getCharacteristic('jump');
+  assert.ok(Math.abs(jump.horizontalSpeed - carrier.velocityY / Math.tan(Math.PI / 6)) < 1e-9);
+
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'planning' }));
+  carrier.isGrounded = true;
+  carrier.perform('jump');
+  assert.ok(Math.abs(jump.horizontalSpeed - carrier.velocityY) < 1e-9);
+
+  assert.throws(function(){ new context.PlanningCharacteristic({ jumpAngle: 0 }); }, /Angulo invalido/);
+  assert.throws(function(){
+    new context.PowerUpCharacteristic({ characteristic: 'jump', steps: null, jumpAngle: 30 });
+  }, /jumpAngle/);
+});
+
+test('jump valida el angulo en grados y conserva el movimiento anterior si no se configura', function(){
+  assert.throws(function(){ new context.JumpCharacteristic({ angle: 0 }); }, /Angulo invalido/);
+  assert.throws(function(){ new context.JumpCharacteristic({ angle: 91 }); }, /Angulo invalido/);
+  assert.equal(new context.JumpCharacteristic({ force: 6 }).angle, null);
+  const jumper = player(0, { movement: { speed: 2 }, jump: { height: 2 } });
+  jumper.perform('jump');
+  assert.equal(jumper.getCharacteristic('movement').getSpeed(jumper), 2);
+});
+
 test('el salto usa la direccion actual de navegacion aunque no haya transcurrido un fotograma', function(){
   const jumper = player(0, { jump: { force: 6 }, planning: false });
   const navigation = jumper.getCharacteristic('navigation');

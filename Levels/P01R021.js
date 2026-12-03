@@ -135,7 +135,7 @@ const P01R021 = {
     // Ladrillos
     { type: 'Bricks', name: 'Bricks_Norte_X4_Z1', x: -2, y: 0.5, z: 2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //BatThruster
-    { type: 'BatThruster', name: 'BatThruster_X0_Z0', x: -3, y: 0.5, z: 2, width: 1, depth: 1, height: 1,rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'planning', steps: null }}
+    { type: 'BatThruster', name: 'BatThruster_X0_Z0', x: -3, y: 0.5, z: 2, width: 1, depth: 1, height: 1,rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'planning', steps: null, jumpAngle: 70 }}
   
   ]
 };

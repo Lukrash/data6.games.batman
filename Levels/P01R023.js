@@ -67,8 +67,6 @@ const P01R023 = {
     { type: 'BatPowerUp', name: 'PowerUp_X1_Y1_Z1', x: 3, y: 0.5, z: 1, width: 1, depth: 1, height: 1 , powerUp: { characteristic: 'speed', steps: 99 }},
     //ElephantFoot
     { type: 'ElephantFoot', name: 'ElephantFoot_X0_Z0', x: 0, y: 0.6, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 45, z: 0 } },
-    //BatBelt
-    { type: 'BatBelt', name: 'BatBelt_X2_Y1_Z1', x: -2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, powerUp: { characteristic: 'gravity', acceleration: 5, steps: null } },
     ]
 };
 

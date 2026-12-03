@@ -4,14 +4,24 @@
     const hasHeight = options.height !== undefined;
     this.height = hasHeight ? Number(options.height) : null;
     this.force = hasHeight ? null : (options.force === undefined ? 6.2 : Number(options.force));
+    this.angle = options.angle === undefined ? null : Number(options.angle);
     if(hasHeight && (!Number.isFinite(this.height) || this.height <= 0))
       throw new Error('Altura invalida para jump: ' + options.height);
     if(!hasHeight && (!Number.isFinite(this.force) || this.force <= 0))
       throw new Error('Fuerza invalida para jump: ' + options.force);
+    if(this.angle !== null && !JumpCharacteristic.isValidAngle(this.angle))
+      throw new Error('Angulo invalido para jump: ' + options.angle);
     this.phase = null;
     this.direction = null;
+    this.horizontalSpeed = null;
   }
   JumpCharacteristic.isEnabled = function(value){ return value !== false; };
+  JumpCharacteristic.isValidAngle = function(angle){ return Number.isFinite(angle) && angle > 0 && angle <= 90; };
+  // Planning con jumpAngle sustituye al ángulo base mientras está activa.
+  JumpCharacteristic.prototype.getAngle = function(entity){
+    const planning = entity.getCharacteristic('planning');
+    return planning && planning.jumpAngle !== null && planning.jumpAngle !== undefined ? planning.jumpAngle : this.angle;
+  };
   JumpCharacteristic.prototype.jump = function(entity, direction, game){
     if(!entity.isGrounded) return;
     const gravity = entity.getCharacteristic('gravity');
@@ -25,6 +35,11 @@
       ? window.BoostCharacteristic.getExtraHeight(game, entity)
       : 0;
     entity.velocityY = Math.sqrt(2 * acceleration * (jumpHeight + boostHeight));
+    const angle = this.getAngle(entity);
+    this.horizontalSpeed = angle === null
+      ? null
+      : angle === 90 ? 0
+      : entity.velocityY / Math.tan(THREE.MathUtils.degToRad(angle));
     const movement = entity.getCharacteristic('movement');
     if(direction && direction.lengthSq() > 0) this.direction = direction.clone();
     else if(entity.has('view3d')){
@@ -49,6 +64,7 @@
   JumpCharacteristic.prototype.resetState = function(){
     this.phase = null;
     this.direction = null;
+    this.horizontalSpeed = null;
   };
   window.JumpCharacteristic = JumpCharacteristic;
 })();

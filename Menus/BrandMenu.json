@@ -3,7 +3,7 @@
   "type": "timer",
   "timer": {
     "duration": 1000,
-    "action": { "name": "goToMenu", "menu": "main-menu" }
+    "action": { "name": "startGame", "level": "P01R022" }
   },
   "position": { "x": "0", "y": "0" },
   "background": {

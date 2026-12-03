@@ -10,8 +10,8 @@
       "collision": [
         { "boundingBox": { "width": 0.9, "height": 1.95, "depth": 0.9 } }
       ],
-      "jump": { "height": 1.5 },
       "carry": true,
+      "jump": { "height": 1.2, "angle": 70 },
       "planning": true,
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
@@ -311,7 +311,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.5, "height": 1, "depth": 1  } }
+        { "boundingBox": { "width": 0.4, "height": 1, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }
@@ -370,7 +370,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.90, "height": 0.90, "depth": 0.90  } }
+        { "boundingBox": { "width": 1, "height": 1, "depth": 1  } }
       ]
     },
     "visual": { "shape": "model" }
@@ -562,7 +562,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
       ]
     },
     "visual": { "shape": "model" }

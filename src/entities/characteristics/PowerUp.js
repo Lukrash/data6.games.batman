@@ -30,6 +30,12 @@
     this.options = options.options || (options.acceleration !== undefined
       ? { acceleration: options.acceleration }
       : {});
+    if(options.jumpAngle !== undefined){
+      if(options.characteristic !== 'planning' || action !== 'add'){
+        throw new Error('jumpAngle solo se admite en PowerUp add de planning');
+      }
+      this.options = Object.assign({}, this.options, { jumpAngle: options.jumpAngle });
+    }
     if(action === 'add' && this.characteristic === 'gravity') getGravityAcceleration(this.options);
     this.steps = options.steps;
   }
