@@ -58,6 +58,17 @@ test('boost suma su altura al salto solo cuando la entidad está encima', functi
   assert.equal(player.velocityY, 6);
 });
 
+test('boost recalcula la duracion del salto sin aumentar su distancia maxima', function(){
+  const jumper = makeEntity(0, 0, 0, 1, 1, 2);
+  const player = makeEntity(0, 1, 0, 0.8, 2);
+  player.characteristics.gravity = { accelerationUp:8, accelerationDown:18 };
+  const jump = new JumpCharacteristic({ height:2, distance:5 });
+  jump.jump(player, null, { entities:[player, jumper] });
+  const duration = Math.sqrt(8 / 8) + Math.sqrt(8 / 18);
+  assert.ok(Math.abs(player.velocityY - 8) < 1e-10);
+  assert.ok(Math.abs(jump.horizontalSpeed - 5 / duration) < 1e-10);
+});
+
 test('boost no se aplica en el aire, desde un costado o desde debajo', function(){
   const jumper = makeEntity(0, 0, 0, 1, 1, 4);
   const player = makeEntity(0.9, 0.4, 0, 0.8, 2);

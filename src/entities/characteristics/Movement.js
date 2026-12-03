@@ -5,8 +5,12 @@
     this.airDirection = new THREE.Vector3();
   }
   MovementCharacteristic.prototype.getAirDirection = function(){ return this.airDirection; };
-  MovementCharacteristic.prototype.getSpeed = function(entity){
+  MovementCharacteristic.prototype.getSpeed = function(entity, dt){
     const jump = entity.getCharacteristic('jump');
+    if(jump && !entity.isGrounded && jump.getPhase(entity) !== null && jump.distance !== null){
+      const remaining = Math.max(0, jump.distance - jump.distanceTravelled);
+      return dt > 0 ? Math.min(jump.horizontalSpeed, remaining / dt) : jump.horizontalSpeed;
+    }
     if(jump && jump.getPhase(entity) === 'ascending' && jump.horizontalSpeed !== null){
       return jump.horizontalSpeed;
     }
@@ -17,9 +21,13 @@
     if(entity.isGrounded) this.airDirection.copy(direction);
     const turnDirection = facing && facing.lengthSq() > 0 ? facing : direction;
     if(direction.lengthSq() > 0){
-      const movement = direction.clone().normalize().multiplyScalar(this.getSpeed(entity) * dt);
+      const movement = direction.clone().normalize().multiplyScalar(this.getSpeed(entity, dt) * dt);
       entity.group.position.x += movement.x;
       entity.group.position.z += movement.z;
+      const jump = entity.getCharacteristic('jump');
+      if(jump && !entity.isGrounded && jump.getPhase(entity) !== null && jump.distance !== null){
+        jump.distanceTravelled += movement.length();
+      }
     }
     if(turnDirection.lengthSq() > 0) this.turn(entity, turnDirection, dt);
   };

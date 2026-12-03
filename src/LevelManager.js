@@ -3,6 +3,7 @@
   function LevelManager(game){
     this.game = game;
     this.preloadedLevels = new Map();
+    this.preloadStatuses = new Map();
     this.originLevelName = null;
     this.entryPoint = null;
     this.loadGeneration = 0;
@@ -54,12 +55,13 @@
         const carry = entity.getCharacteristic('carry');
         if(carry) carry.storedEntities.length = 0;
       }
-      manager.preloadedLevels.set(previousName, game.entities);
+      manager.trackPreloadedLevel(previousName, game.entities);
     }
     manager.originLevelName = previousName;
     game.currentLevelName = levelName;
     const preloaded = manager.preloadedLevels.get(levelName);
     if(preloaded) manager.preloadedLevels.delete(levelName);
+    manager.preloadStatuses.delete(levelName);
     game.entities = preloaded || definitions.map(function(definition){ return self.entityFactory.create(definition); });
     game.controlledEntity = game.entities.find(function(entity){ return entity.has('navigation') && entity.has('movement'); });
     game.navigationEntity = game.entities.find(function(entity){ return entity.has('navigation'); });
@@ -91,6 +93,19 @@
       if(self.loadingOverlay) self.loadingOverlay.hidden = true;
     });
   };
+  LevelManager.prototype.trackPreloadedLevel = function(name, entities){
+    const manager = this;
+    const record = { status:'loading...' };
+    manager.preloadedLevels.set(name, entities);
+    manager.preloadStatuses.set(name, record);
+    Promise.all(entities.map(function(entity){ return entity.ready; })).then(function(){
+      if(manager.preloadStatuses.get(name) !== record) return;
+      record.status = entities.some(function(entity){ return entity.loadFailed; }) ? 'KO' : 'OK';
+    }).catch(function(error){
+      console.error('Error precargando el nivel ' + name, error);
+      if(manager.preloadStatuses.get(name) === record) record.status = 'KO';
+    });
+  };
   // Crea en segundo plano las entidades de los niveles a los que llevan los portales del nivel activo.
   LevelManager.prototype.preloadLinkedLevels = function(){
     const game = this.game;
@@ -103,17 +118,32 @@
       if(destination && destination.level) names.add(destination.level);
     }
     names.forEach(function(name){
-      if(manager.preloadedLevels.has(name)) return;
+      if(manager.preloadedLevels.has(name) || manager.preloadStatuses.has(name)) return;
       const level = manager.getLevel(name);
-      if(!level) return;
+      if(!level){
+        console.error('Nivel no encontrado: ' + name);
+        manager.preloadStatuses.set(name, { status:'KO' });
+        return;
+      }
       const definitions = Array.isArray(level.entities) ? level.entities : [];
-      manager.preloadedLevels.set(name, definitions.map(function(definition){ return self.entityFactory.create(definition); }));
+      const entities = [];
+      try {
+        for(const definition of definitions) entities.push(self.entityFactory.create(definition));
+        manager.trackPreloadedLevel(name, entities);
+      } catch(error){
+        console.error('Error precargando el nivel ' + name, error);
+        for(const entity of entities) manager.disposeEntity(entity);
+        manager.preloadStatuses.set(name, { status:'KO' });
+      }
     });
     for(const name of Array.from(manager.preloadedLevels.keys())){
       if(!names.has(name) && name !== manager.originLevelName){
         for(const entity of manager.preloadedLevels.get(name)) manager.disposeEntity(entity);
         manager.preloadedLevels.delete(name);
       }
+    }
+    for(const name of manager.preloadStatuses.keys()){
+      if(!names.has(name) && name !== manager.originLevelName) manager.preloadStatuses.delete(name);
     }
   };
   // Libera la memoria de GPU de geometrías, materiales y texturas de una entidad descartada.
@@ -168,6 +198,7 @@
       for(const entity of entities) this.disposeEntity(entity);
     }
     this.preloadedLevels.clear();
+    this.preloadStatuses.clear();
     game.debugger.clearLevel();
     game.lightManager.applyLevelConfig({ lights: [] });
     game.entities = [];

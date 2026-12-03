@@ -258,6 +258,10 @@
       const lightText = game.lightManager.getDebugText();
       const cameraDistance = '\nCam dist: ' + game.cameraManager.getDebugDistance().toFixed(2);
       text += coordinates + lightText + cameraDistance;
+      if(game.levelManager && game.levelManager.preloadStatuses.size){
+        text += '\nPreloaded levels:';
+        for(const [name, record] of game.levelManager.preloadStatuses) text += '\n' + name + ': ' + record.status;
+      }
     }
     this.overlay.textContent = text;
     this.frameCount = 0;

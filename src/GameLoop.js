@@ -28,7 +28,7 @@
       var move = this.controlledEntity.resolveMovementDirection(this._getCameraRelativeDirection(navigation.getDirection()));
       const facing = move.clone();
       const position = this.controlledEntity.getPosition();
-      const speed = this.controlledEntity.characteristics.movement.getSpeed(this.controlledEntity);
+      const speed = this.controlledEntity.characteristics.movement.getSpeed(this.controlledEntity, dt);
       const startX = position.x; const startZ = position.z;
       let nextX = position.x + move.x * speed * dt; let nextZ = position.z + move.z * speed * dt;
       const doorContactThisFrame = !!this._respondToDoorEntry(nextX, nextZ, position.y, move, dt);

@@ -301,7 +301,7 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 - `Z`: activar o desactivar el modo Debug.
 - `R`: reiniciar la cámara.
 
-Al pulsar `Z`, el panel muestra FPS y `Polys`: el total de triángulos de las geometrías de las entidades del nivel cargado, incluidas las ocultas o almacenadas. No incluye contornos ni pasadas de sombras; se actualiza cada 250 ms.
+Al pulsar `Z`, el panel muestra FPS y `Polys`: el total de triángulos de las geometrías de las entidades del nivel cargado, incluidas las ocultas o almacenadas. No incluye contornos ni pasadas de sombras; se actualiza cada 250 ms. Al pulsar `Z` de nuevo, el Debug completo también muestra los niveles precargados y su estado: `loading...`, `OK` o `KO`.
 
 Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman comienza sin `carry` ni `jump`; sus iconos en el HUD permanecen grises hasta adquirirlas.
 
@@ -599,11 +599,12 @@ ejemplo:
         "accelerationDown": 15
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura que debe alcanzar el salto sobre el punto de despegue; la velocidad inicial se calcula a partir de la gravedad de subida de la entidad. Sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Si se salta sin pulsar ninguna dirección, se avanza hacia donde mira la entidad. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura sobre el punto de despegue y `distance` la distancia horizontal máxima recorrida durante todo el salto. Ambas se calculan con las aceleraciones de subida y caída de `gravity` (por defecto, `18`) y suponen un aterrizaje a la altura de despegue. La simulación por fotogramas aproxima la altura y el alcance calculados. Con `distance`, se avanza automáticamente en la dirección del despegue durante la subida y la caída; `planning` permite cambiar esa dirección. El límite se aplica al desplazamiento propio, no al causado por elementos externos. Obstáculos, superficies a otra altura o variaciones de gravedad pueden reducir el alcance. `boost` aumenta la altura y se tiene en cuenta al calcular la velocidad horizontal. Si se configura `distance`, esta prevalece sobre `angle` y `planning.jumpAngle`. Sin `distance`, se conserva el comportamiento anterior: sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 
-        "height": 1.2
+        "height": 1.2,
+        "distance": 3
     }
 ```
 - `boost`: añade altura al salto de una entidad que está apoyada encima. `height` usa las mismas unidades que `jump`; al saltar se suman ambas alturas antes de calcular la velocidad inicial. Solo se aplica desde encima de la entidad.
@@ -613,7 +614,7 @@ ejemplo:
         "height": 2
     }
 ```
-- `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos avanzan durante la subida solo mientras se pulsa una dirección, sin cambiar de rumbo, y descienden verticalmente; los demás vuelos conservan en el aire la dirección del despegue. No tiene parámetros.
+- `planning`: permite cambiar de dirección durante la subida y la caída de un salto iniciado con `jump`. También permite cambiar de dirección durante el salto y la caída en vuelos que no proceden de `jump`. Sin `planning`, los saltos con `distance` mantienen el rumbo de despegue; los demás avanzan durante la subida solo mientras se pulsa una dirección y descienden verticalmente. Los vuelos que no proceden de `jump` conservan en el aire la dirección del despegue. `jumpAngle`, opcional, sustituye al ángulo de `jump`, salvo que este configure `distance`.
 ejemplo:
 ```json
     "planning": true

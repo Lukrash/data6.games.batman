@@ -52,7 +52,7 @@
   };
   // Devuelve el movimiento del frame: sigue recto y cambia de dirección al colisionar; los Pushable cuentan como paredes.
   ChaseCharacteristic.prototype.getMove = function(game, entity, dt){
-    const speed = entity.characteristics.movement.getSpeed(entity);
+    const speed = entity.characteristics.movement.getSpeed(entity, dt);
     const position = entity.group.position;
     const nextOf = function(dir){ return { x: position.x + dir.x * speed * dt, z: position.z + dir.z * speed * dt }; };
     const isFree = function(dir){

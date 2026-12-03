@@ -30,7 +30,7 @@
   };
   // Devuelve el movimiento del frame; gira mientras la dirección actual esté bloqueada (máximo una vuelta completa).
   PatrolCharacteristic.prototype.getMove = function(game, entity, dt){
-    const speed = entity.characteristics.movement.getSpeed(entity);
+    const speed = entity.characteristics.movement.getSpeed(entity, dt);
     const position = entity.group.position;
     const isFree = function(dir){
       return !entity.collision || !game._entityCollides(position.x + dir.x * speed * dt, position.z + dir.z * speed * dt, entity, undefined, false);

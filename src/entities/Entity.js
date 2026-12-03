@@ -46,8 +46,10 @@
     this.radius = this.collision ? this.characteristics.collision.radius : 0;
     this._createVisual();
     if(this.has('portal')) this.group.visible = false;
+    this.loadFailed = false;
+    const entity = this;
     this.ready = this.has('view3d')
-      ? this.characteristics.view3d.load(this).catch(function(error){ console.error(error); })
+      ? this.characteristics.view3d.load(this).catch(function(error){ entity.loadFailed = true; console.error(error); })
       : Promise.resolve();
     this.setPosition(this.instance.x || 0, this.instance.z || 0, this.instance.y || 0);
   }

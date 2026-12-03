@@ -48,7 +48,7 @@
     let move = entity.resolveMovementDirection(this.getDirection());
     const facing = move.clone();
     const position = entity.getPosition();
-    const speed = entity.characteristics.movement.getSpeed(entity);
+    const speed = entity.characteristics.movement.getSpeed(entity, dt);
     const nextX = position.x + move.x * speed * dt;
     const nextZ = position.z + move.z * speed * dt;
     if(game._entityCollides(nextX, position.z, entity, undefined, 'apply')) move.x = 0;

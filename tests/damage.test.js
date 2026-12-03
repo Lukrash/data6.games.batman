@@ -53,6 +53,18 @@ function gameWith(player, other){
   return game;
 }
 
+test('una entidad conserva el fallo de carga de su modelo sin rechazar ready', async function(){
+  const originalLoad = context.View3dCharacteristic.prototype.load;
+  context.View3dCharacteristic.prototype.load = function(){ return Promise.reject(new Error('modelo no disponible')); };
+  try {
+    const instance = new context.Entity({ characteristics:{ view3d:true } });
+    await instance.ready;
+    assert.equal(instance.loadFailed, true);
+  } finally {
+    context.View3dCharacteristic.prototype.load = originalLoad;
+  }
+});
+
 test('chase comprueba colisiones con el jugador tenga o no damage', function(){
   const player = entity({ navigation: true, movement: { speed: 1 }, life: { lives: 3 } });
   player.setPosition(0, -1, 0);

@@ -211,3 +211,28 @@ test('el contador Polys muestra los triángulos del nivel sin duplicar contornos
   debug.update(500);
   assert.equal(debug.overlay.textContent, 'FPS: 4 [Next]\nPolys: 1');
 });
+
+test('el Debug completo muestra los estados de los niveles precargados', function(){
+  const debug = Object.create(context.window.Debug.prototype);
+  debug.game = {
+    entities: [],
+    level: { name:'Test' },
+    lightManager: { getDebugText:function(){ return ''; } },
+    cameraManager: { getDebugDistance:function(){ return 1; } },
+    levelManager: { preloadStatuses:new Map([
+      ['A', { status:'loading...' }], ['B', { status:'OK' }], ['C', { status:'KO' }]
+    ]) }
+  };
+  debug.mode = 2;
+  debug.enabled = true;
+  debug.bounds = [];
+  debug.trapTriggerBounds = [];
+  debug.overlay = { textContent:'' };
+  debug.frameCount = 0;
+  debug.lastUpdate = 0;
+  debug.update(250);
+  assert.match(debug.overlay.textContent, /\nPreloaded levels:\nA: loading\.\.\.\nB: OK\nC: KO$/);
+  debug.game.levelManager.preloadStatuses.clear();
+  debug.update(500);
+  assert.doesNotMatch(debug.overlay.textContent, /Preloaded levels/);
+});

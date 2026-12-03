@@ -595,6 +595,74 @@ test('el angulo de jump configura el avance horizontal automatico durante la sub
   assert.equal(verticalJumper.getCharacteristic('jump').horizontalSpeed, 0);
 });
 
+test('height y distance definen el salto completo con gravedades diferentes', function(){
+  const jumper = player(0, {
+    gravity: { accelerationUp: 8, accelerationDown: 18 },
+    jump: { height: 2, distance: 5 }
+  });
+  const direction = new THREE.Vector3(1, 0, 0);
+  jumper.perform('jump', direction);
+  const jump = jumper.getCharacteristic('jump');
+  const gravity = jumper.getCharacteristic('gravity');
+  const flightTime = Math.sqrt(4 / 8) + Math.sqrt(4 / 18);
+  assert.ok(Math.abs(jump.horizontalSpeed - 5 / flightTime) < 1e-10);
+  let maxHeight = 0;
+  let fallingDistance = 0;
+  while(!jumper.isGrounded){
+    const before = jumper.getPosition().x;
+    jumper.update(jumper.resolveMovementDirection(new THREE.Vector3()), 0.016, null);
+    if(jump.getPhase(jumper) === 'falling') fallingDistance += jumper.getPosition().x - before;
+    gravity.update(jumper, 0.016, 0);
+    maxHeight = Math.max(maxHeight, jumper.getPosition().y);
+  }
+  assert.ok(Math.abs(maxHeight - 2) < 0.08);
+  assert.ok(jumper.getPosition().x <= 5 + 1e-10);
+  assert.ok(jumper.getPosition().x > 4.85);
+  assert.ok(fallingDistance > 1);
+});
+
+test('distance limita el recorrido con planning y permite un salto vertical', function(){
+  const jumper = player(0, {
+    gravity: { acceleration: 18 },
+    jump: { height: 2, distance: 3, angle: 45 }
+  });
+  jumper.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null, jumpAngle: 30 }));
+  jumper.perform('jump', new THREE.Vector3(1, 0, 0));
+  const jump = jumper.getCharacteristic('jump');
+  const direction = jumper.resolveMovementDirection(new THREE.Vector3(0, 0, 1));
+  jumper.update(direction, 10, null);
+  assert.ok(Math.abs(jumper.getPosition().z - 3) < 1e-10);
+  assert.equal(jumper.getPosition().x, 0);
+  jumper.velocityY = -1;
+  jumper.update(jumper.resolveMovementDirection(new THREE.Vector3(-1, 0, 0)), 1, null);
+  assert.ok(Math.abs(jump.distanceTravelled - 3) < 1e-10);
+  assert.equal(jumper.getPosition().x, 0);
+
+  const vertical = player(0, { jump: { height: 2, distance: 0 } });
+  vertical.perform('jump', new THREE.Vector3(1, 0, 0));
+  vertical.update(vertical.resolveMovementDirection(new THREE.Vector3()), 1, null);
+  assert.equal(vertical.getPosition().x, 0);
+  assert.throws(function(){ new context.JumpCharacteristic({ height: 2, distance: -1 }); }, /Distancia invalida/);
+  assert.throws(function(){ new context.JumpCharacteristic({ height: 2, distance: Infinity }); }, /Distancia invalida/);
+});
+
+test('un PowerUp de jump calcula distance con la gravedad activa en cada salto', function(){
+  const jumper = player(0, { gravity: { accelerationUp: 8, accelerationDown: 18 } });
+  jumper.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'jump', steps: null, options: { height: 2, distance: 4 }
+  }));
+  jumper.addPowerUp(new context.PowerUpCharacteristic({
+    characteristic: 'gravity', steps: null, options: { acceleration: 2 }
+  }));
+  jumper.perform('jump', new THREE.Vector3(1, 0, 0));
+  const jump = jumper.getCharacteristic('jump');
+  assert.ok(Math.abs(jump.horizontalSpeed - 4 / (Math.sqrt(4 / 8) + Math.sqrt(4 / 2))) < 1e-10);
+  jumper.isGrounded = true;
+  jumper.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'gravity' }));
+  jumper.perform('jump', new THREE.Vector3(1, 0, 0));
+  assert.ok(Math.abs(jump.horizontalSpeed - 4 / (Math.sqrt(4 / 8) + Math.sqrt(4 / 18))) < 1e-10);
+});
+
 test('planning con jumpAngle sustituye el angulo del salto mientras esta activo', function(){
   const carrier = player(0, { gravity: { acceleration: 18 }, jump: { height: 2, angle: 45 } });
   carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null, jumpAngle: 30 }));

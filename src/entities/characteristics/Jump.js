@@ -4,16 +4,20 @@
     const hasHeight = options.height !== undefined;
     this.height = hasHeight ? Number(options.height) : null;
     this.force = hasHeight ? null : (options.force === undefined ? 6.2 : Number(options.force));
+    this.distance = options.distance === undefined ? null : Number(options.distance);
     this.angle = options.angle === undefined ? null : Number(options.angle);
     if(hasHeight && (!Number.isFinite(this.height) || this.height <= 0))
       throw new Error('Altura invalida para jump: ' + options.height);
     if(!hasHeight && (!Number.isFinite(this.force) || this.force <= 0))
       throw new Error('Fuerza invalida para jump: ' + options.force);
+    if(this.distance !== null && (!Number.isFinite(this.distance) || this.distance < 0))
+      throw new Error('Distancia invalida para jump: ' + options.distance);
     if(this.angle !== null && !JumpCharacteristic.isValidAngle(this.angle))
       throw new Error('Angulo invalido para jump: ' + options.angle);
     this.phase = null;
     this.direction = null;
     this.horizontalSpeed = null;
+    this.distanceTravelled = 0;
   }
   JumpCharacteristic.isEnabled = function(value){ return value !== false; };
   JumpCharacteristic.isValidAngle = function(angle){ return Number.isFinite(angle) && angle > 0 && angle <= 90; };
@@ -36,10 +40,18 @@
       : 0;
     entity.velocityY = Math.sqrt(2 * acceleration * (jumpHeight + boostHeight));
     const angle = this.getAngle(entity);
-    this.horizontalSpeed = angle === null
+    const accelerationDown = gravity
+      ? (gravity.accelerationDown === undefined ? gravity.acceleration : gravity.accelerationDown)
+      : 18;
+    const flightTime = entity.velocityY / acceleration
+      + Math.sqrt(2 * (jumpHeight + boostHeight) / accelerationDown);
+    this.horizontalSpeed = this.distance !== null
+      ? this.distance / flightTime
+      : angle === null
       ? null
       : angle === 90 ? 0
       : entity.velocityY / Math.tan(THREE.MathUtils.degToRad(angle));
+    this.distanceTravelled = 0;
     const movement = entity.getCharacteristic('movement');
     if(direction && direction.lengthSq() > 0) this.direction = direction.clone();
     else if(entity.has('view3d')){
@@ -65,6 +77,7 @@
     this.phase = null;
     this.direction = null;
     this.horizontalSpeed = null;
+    this.distanceTravelled = 0;
   };
   window.JumpCharacteristic = JumpCharacteristic;
 })();

@@ -169,6 +169,10 @@ import { GLTFLoader } from '../../../thirdParty/three.js/loaders/GLTFLoader.js';
       const definitionRotationOffset = this.rotationOffset;
       // With an explicit texture configured, don't fetch the texture referenced inside the model.
       const manager = new THREE.LoadingManager();
+      manager.onError = function(url){
+        entity.loadFailed = true;
+        console.error('Error cargando recurso 3D: ' + url);
+      };
       if(isGltf && this.texture){
         const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
         manager.setURLModifier(function(url){

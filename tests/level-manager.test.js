@@ -67,6 +67,87 @@ test('precarga niveles enlazados, coloca al jugador y reinicia en el punto de en
   assert.throws(function(){ manager.loadLevel('missing'); }, /Nivel no encontrado: missing/);
 });
 
+test('la precarga refleja carga, éxito y fallo de entidades y limpia los estados obsoletos', async function(){
+  const { game, manager } = fixture();
+  let finish;
+  game.entityFactory.create = function(definition){
+    const entity = makeEntity(definition);
+    entity.ready = new Promise(function(resolve){ finish = resolve; });
+    return entity;
+  };
+  manager.preloadLinkedLevels();
+  assert.equal(manager.preloadStatuses.get('B').status, 'loading...');
+  finish();
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.get('B').status, 'OK');
+
+  const failed = makeEntity({});
+  failed.loadFailed = true;
+  manager.trackPreloadedLevel('B', [failed]);
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.get('B').status, 'KO');
+
+  game.entities = [];
+  manager.preloadLinkedLevels();
+  assert.equal(manager.preloadStatuses.size, 0);
+  assert.equal(manager.preloadedLevels.size, 0);
+});
+
+test('los estados de precarga antiguos no reaparecen al descargar o reemplazar un nivel', async function(){
+  const { manager } = fixture();
+  let finish;
+  const old = makeEntity({});
+  old.ready = new Promise(function(resolve){ finish = resolve; });
+  manager.trackPreloadedLevel('B', [old]);
+  manager.trackPreloadedLevel('B', [makeEntity({})]);
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.get('B').status, 'OK');
+  finish();
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.get('B').status, 'OK');
+  manager.trackPreloadedLevel('B', [makeEntity({})]);
+  manager.unloadAllLevels();
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.size, 0);
+});
+
+test('un destino inexistente o una excepción al crear entidades se muestran como KO', function(){
+  const { game, manager } = fixture();
+  const errors = [];
+  const originalError = console.error;
+  console.error = function(){ errors.push(Array.from(arguments)); };
+  try {
+    game.entities.push(makeEntity({ destination:'missing' }));
+    game.entityFactory.create = function(){ throw new Error('fallo de creación'); };
+    manager.preloadLinkedLevels();
+    assert.equal(manager.preloadStatuses.get('B').status, 'KO');
+    assert.equal(manager.preloadStatuses.get('missing').status, 'KO');
+    assert.equal(errors.length, 2);
+    game.entities = [];
+    manager.preloadLinkedLevels();
+    assert.equal(manager.preloadStatuses.size, 0);
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test('una promesa de precarga rechazada se registra y muestra KO', async function(){
+  const { manager } = fixture();
+  const errors = [];
+  const originalError = console.error;
+  console.error = function(){ errors.push(Array.from(arguments)); };
+  try {
+    const entity = makeEntity({});
+    entity.ready = Promise.reject(new Error('fallo de carga'));
+    manager.trackPreloadedLevel('B', [entity]);
+    await new Promise(setImmediate);
+    assert.equal(manager.preloadStatuses.get('B').status, 'KO');
+    assert.equal(errors.length, 1);
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test('el reinicio del nivel vuelve a mostrar las trampas desaparecidas', function(){
   const { game, manager } = fixture();
   const trap = game.entities[0];
