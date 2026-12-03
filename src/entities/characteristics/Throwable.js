@@ -6,28 +6,28 @@
     this.speed = speed;
     this.directionX = 0;
     this.directionZ = 0;
-    this.active = false;
+    this.moving = false;
   }
   ThrowableCharacteristic.prototype.validateEntity = function(entity){
     if(!entity.collision) throw new Error('Throwable necesita collision');
   };
   ThrowableCharacteristic.prototype.receiveImpact = function(source, dx, dz){
-    if(this.active || dx === 0 && dz === 0) return false;
+    if(this.moving || dx === 0 && dz === 0) return false;
     const length = Math.hypot(dx, dz);
     this.directionX = dx / length;
     this.directionZ = dz / length;
-    this.active = true;
+    this.moving = true;
     return true;
   };
   ThrowableCharacteristic.prototype.hit = ThrowableCharacteristic.prototype.receiveImpact;
   ThrowableCharacteristic.prototype.update = function(game, entity, dt, skipGravity){
     if(dt <= 0 || entity.stored || entity.alive === false || entity.has('elevator')) return;
     const position = entity.getPosition();
-    if(this.active){
+    if(this.moving){
       const moveX = this.directionX * this.speed * dt;
       const moveZ = this.directionZ * this.speed * dt;
       if(game._entityCollides(position.x + moveX, position.z + moveZ, entity, undefined, false)){
-        this.active = false;
+        this.moving = false;
         this.directionX = 0;
         this.directionZ = 0;
       } else {
@@ -42,7 +42,7 @@
     }
   };
   ThrowableCharacteristic.prototype.resetState = function(){
-    this.active = false;
+    this.moving = false;
     this.directionX = 0;
     this.directionZ = 0;
   };

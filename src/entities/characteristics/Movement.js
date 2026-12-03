@@ -8,6 +8,7 @@
   MovementCharacteristic.prototype.getSpeed = function(entity, dt){
     const jump = entity.getCharacteristic('jump');
     if(jump && !entity.isGrounded && jump.getPhase(entity) !== null && jump.distance !== null){
+      if(entity.has('planning')) return jump.horizontalSpeed;
       const remaining = Math.max(0, jump.distance - jump.distanceTravelled);
       return dt > 0 ? Math.min(jump.horizontalSpeed, remaining / dt) : jump.horizontalSpeed;
     }

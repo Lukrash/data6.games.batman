@@ -33,6 +33,7 @@
     this.lightManager = new LightManager(this.scene, this.level);
 
     this.entityFactory = new EntityFactory(window.EntityDefinitions, this);
+    this.levelPrewarmer = new LevelPrewarmer(this);
     this.levelManager = new LevelManager(this);
     this.levelManager.initialize();
     this.debugger = new Debug(this);

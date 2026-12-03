@@ -52,7 +52,7 @@ const P01R016 = {
     { type: 'CaveWall', name: 'CaveWall_Sur_X3_Z1.5', x: 3, y: 0, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Sur_X4_Z1.5', x: 4, y: 0, z: 1.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //BatPowerUp
-    { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 0, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'speed', steps: 10 } }
+    { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 0, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { hudId: 'hud-thunder-count', fixed: false, steps: 99, characteristics: [{ name: 'movement', active: true, speed: 2.4 }] } }
   ]
 };
 

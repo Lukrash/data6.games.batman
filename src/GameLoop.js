@@ -86,9 +86,9 @@
   };
   Game.prototype._updateShields = function(dt){
     for(const entity of this.entities){
-      if(entity.alive === false || entity.stored || !entity.has('shield')) continue;
-      entity.getCharacteristic('shield').update(dt);
-      entity.expireTimedPowerUps(this);
+      if(entity.alive === false || entity.stored) continue;
+      if(entity.has('shield')) entity.getCharacteristic('shield').update(dt);
+      entity.expireTimedPowerUps(this, dt);
     }
   };
   // Actualiza el movimiento de persecución y el contacto con los enemigos.

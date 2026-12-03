@@ -76,9 +76,7 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
   carrier.group.rotation.set(0.1, 0.2, 0.3);
   carrier.getCharacteristic('life').currentLives = 2;
   carrier.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'jump',
-    options: { force: 10 },
-    steps: 6
+    entries: [{ characteristic: 'jump', fixed: false, force: 10, steps: 6 }]
   }));
   const savePoint = checkpoint();
   savePoint.setPosition(2, 4, 3);
@@ -112,7 +110,7 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
     entryPoint: { direction: { x: 0, z: -1 } },
     rotation: { x: 0.1, y: 0.2, z: 0.3 },
     lives: 2,
-    powerUps: [{ characteristic: 'jump', options: { force: 10 }, remaining: 6 }],
+    powerUps: [{ characteristic: 'jump', active: true, fixed: false, unit: 'steps', options: { force: 10 }, remaining: 6 }],
     consumedPowerUps: []
   });
   assert.equal(savePoint.stored, true);
@@ -130,7 +128,7 @@ test('checkpoint no guarda equipo provisional recogido en el nivel actual', func
     type: 'equipment',
     characteristics: { powerUp: true, collision: box },
     visual: {}
-  }, { powerUp: { characteristic: 'jump', steps: null } });
+  }, { powerUp: [{ characteristic: 'jump', fixed: true }] });
   const savePoint = checkpoint();
   const game = Object.create(context.Game.prototype);
   Object.assign(game, {
@@ -160,7 +158,7 @@ test('al recoger un PowerUp aparece humo en su ubicacion', function(){
     characteristics: { powerUp: true, collision: box },
     visual: {}
   }, {
-    powerUp: { characteristic: 'jump', steps: null, options: { force: 8 } }
+    powerUp: [{ characteristic: 'jump', fixed: true, force: 8 }]
   });
   const game = Object.create(context.Game.prototype);
   Object.assign(game, {
@@ -181,9 +179,10 @@ test('al recoger un PowerUp aparece humo en su ubicacion', function(){
 test('checkpoint guarda y restaura el tiempo restante del shield adquirido', function(){
   const carrier = player();
   carrier.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'shield', options: { seconds: 99 }, steps: null
+    entries: [{ characteristic: 'shield', fixed: false, segs: 99 }]
   }));
   carrier.getCharacteristic('shield').update(25);
+  carrier.expireTimedPowerUps(null, 25);
   const savePoint = checkpoint();
   const game = Object.create(context.Game.prototype);
   Object.assign(game, {
@@ -195,7 +194,7 @@ test('checkpoint guarda y restaura el tiempo restante del shield adquirido', fun
   });
   game.scene.add(carrier.group, savePoint.group);
   context.CheckpointCharacteristic.collect(game);
-  assert.equal(game.checkpoint.powerUps[0].options.seconds, 74);
+  assert.equal(game.checkpoint.powerUps[0].remaining, 74);
   const restored = player();
   restored.restorePowerUps(game.checkpoint.powerUps);
   assert.equal(restored.getCharacteristic('shield').remaining, 74);
@@ -208,7 +207,7 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
     entryPoint: { direction: { x: 0, z: -1 } },
     rotation: { x: 0.1, y: 0.2, z: 0.3 },
     lives: 2,
-    powerUps: [{ characteristic: 'jump', options: { force: 10 }, remaining: 6 }],
+    powerUps: [{ characteristic: 'jump', active: true, fixed: false, unit: 'steps', options: { force: 10 }, remaining: 6 }],
     consumedPowerUps: [JSON.stringify(['P01R010', 1])]
   };
   const resumedPlayer = player();
@@ -216,7 +215,7 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
     characteristics: { powerUp: true, collision: box },
     visual: {}
   }, {
-    powerUp: { characteristic: 'jump', steps: null, options: { force: 8 } }
+    powerUp: [{ characteristic: 'jump', fixed: true, force: 8 }]
   });
   const game = Object.create(context.Game.prototype);
   let loadedLevel;
@@ -262,7 +261,7 @@ test('el menu ofrece continuar solo si existe un checkpoint y ejecuta su restaur
     entryPoint: null,
     rotation: { x: 0, y: 0.4, z: 0 },
     lives: 2,
-    powerUps: [{ characteristic: 'jump', options: { force: 9 }, remaining: null }],
+    powerUps: [{ characteristic: 'jump', active: true, fixed: true, unit: null, options: { force: 9 }, remaining: null }],
     consumedPowerUps: [JSON.stringify(['P01R010', 2])]
   };
   savedCookies.set('batman-checkpoint', saved);
@@ -294,7 +293,7 @@ test('el menu ofrece continuar solo si existe un checkpoint y ejecuta su restaur
   assert.equal(game.started, true);
   assert.equal(resumedPlayer.getCharacteristic('life').currentLives, 2);
   assert.equal(resumedPlayer.getCharacteristic('jump').force, 9);
-  assert.equal(resumedPlayer.powerUpEffects.get('jump').remaining, null);
+  assert.equal(resumedPlayer.powerUpEffects.get('fixed:jump').remaining, null);
   assert.deepEqual(Array.from(resumedPlayer.getPosition().toArray()), [1, 0.5, 2]);
   assert.equal(resumedPlayer.group.rotation.y, 0.4);
   assert.equal(game._consumedPowerUps.has(JSON.stringify(['P01R010', 2])), true);

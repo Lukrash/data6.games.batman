@@ -93,6 +93,45 @@ test('la precarga refleja carga, éxito y fallo de entidades y limpia los estado
   assert.equal(manager.preloadedLevels.size, 0);
 });
 
+test('el estado permanece cargando mientras se prepara la GPU y se cancela al entrar', async function(){
+  const { game, manager } = fixture();
+  let finish;
+  const cancelled = [];
+  game.levelPrewarmer = {
+    cancel:function(name){ cancelled.push(name); },
+    prepare:function(){ return new Promise(function(resolve){ finish = resolve; }); },
+    whenSafeToDispose:function(){ return Promise.resolve(); },
+    cancelAll:function(){}
+  };
+  manager.preloadLinkedLevels();
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.get('B').status, 'loading...');
+  manager.loadLevel('B');
+  assert.ok(cancelled.includes('B'));
+  finish();
+  await new Promise(setImmediate);
+  assert.equal(manager.preloadStatuses.has('B'), false);
+});
+
+test('un fallo de preparación gráfica se registra y se refleja como KO', async function(){
+  const { game, manager } = fixture();
+  const errors = [];
+  const originalError = console.error;
+  console.error = function(){ errors.push(Array.from(arguments)); };
+  game.levelPrewarmer = {
+    cancel:function(){},
+    prepare:function(){ return Promise.reject(new Error('fallo de GPU')); }
+  };
+  try {
+    manager.preloadLinkedLevels();
+    await new Promise(setImmediate);
+    assert.equal(manager.preloadStatuses.get('B').status, 'KO');
+    assert.equal(errors.length, 1);
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test('los estados de precarga antiguos no reaparecen al descargar o reemplazar un nivel', async function(){
   const { manager } = fixture();
   let finish;

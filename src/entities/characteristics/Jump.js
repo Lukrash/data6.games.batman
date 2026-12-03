@@ -5,27 +5,18 @@
     this.height = hasHeight ? Number(options.height) : null;
     this.force = hasHeight ? null : (options.force === undefined ? 6.2 : Number(options.force));
     this.distance = options.distance === undefined ? null : Number(options.distance);
-    this.angle = options.angle === undefined ? null : Number(options.angle);
     if(hasHeight && (!Number.isFinite(this.height) || this.height <= 0))
       throw new Error('Altura invalida para jump: ' + options.height);
     if(!hasHeight && (!Number.isFinite(this.force) || this.force <= 0))
       throw new Error('Fuerza invalida para jump: ' + options.force);
     if(this.distance !== null && (!Number.isFinite(this.distance) || this.distance < 0))
       throw new Error('Distancia invalida para jump: ' + options.distance);
-    if(this.angle !== null && !JumpCharacteristic.isValidAngle(this.angle))
-      throw new Error('Angulo invalido para jump: ' + options.angle);
     this.phase = null;
     this.direction = null;
     this.horizontalSpeed = null;
     this.distanceTravelled = 0;
   }
   JumpCharacteristic.isEnabled = function(value){ return value !== false; };
-  JumpCharacteristic.isValidAngle = function(angle){ return Number.isFinite(angle) && angle > 0 && angle <= 90; };
-  // Planning con jumpAngle sustituye al ángulo base mientras está activa.
-  JumpCharacteristic.prototype.getAngle = function(entity){
-    const planning = entity.getCharacteristic('planning');
-    return planning && planning.jumpAngle !== null && planning.jumpAngle !== undefined ? planning.jumpAngle : this.angle;
-  };
   JumpCharacteristic.prototype.jump = function(entity, direction, game){
     if(!entity.isGrounded) return;
     const gravity = entity.getCharacteristic('gravity');
@@ -39,7 +30,10 @@
       ? window.BoostCharacteristic.getExtraHeight(game, entity)
       : 0;
     entity.velocityY = Math.sqrt(2 * acceleration * (jumpHeight + boostHeight));
-    const angle = this.getAngle(entity);
+    const planning = entity.has('planning') ? entity.getCharacteristic('planning') : null;
+    const angle = planning && planning.jumpAngle !== null && planning.jumpAngle !== undefined
+      ? planning.jumpAngle
+      : null;
     const accelerationDown = gravity
       ? (gravity.accelerationDown === undefined ? gravity.acceleration : gravity.accelerationDown)
       : 18;

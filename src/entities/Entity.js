@@ -63,6 +63,7 @@
       let options = definitions[name] === true ? {} : definitions[name];
       if(Characteristic.getOptions) options = Characteristic.getOptions(options, this.instance);
       this.characteristics[name] = new Characteristic(options || {});
+      if(options && options.active === false) this.characteristics[name].active = false;
     }
     const Conveyor = characteristicTypes.conveyor;
     if(Conveyor && !this.characteristics.conveyor && Conveyor.isEnabled(this.instance.conveyor)){
@@ -137,57 +138,34 @@
   Entity.prototype.setPosition = function(x, z, y){ this.group.position.set(x, y || 0, z); };
   Entity.prototype.getPosition = function(){ return this.group.position; };
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
+  // Devuelve los efectos creados (uno por caracteristica del PowerUp).
   Entity.prototype.addPowerUp = function(powerUp, game){
-    PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes, game);
+    return PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes, game);
   };
-  Entity.prototype.getPowerUpSnapshot = function(){
-    return Array.from(this.powerUpEffects, function(entry){
-      return {
-        characteristic: entry[0],
-        options: entry[1].characteristic.getPowerUpOptions
-          ? entry[1].characteristic.getPowerUpOptions()
-          : Object.assign({}, entry[1].options),
-        remaining: entry[1].remaining
-      };
-    });
+  Entity.prototype.removePowerUpEffect = function(effect, game){
+    PowerUpCharacteristic.removeEffect(this, effect, characteristicTypes, game);
+  };
+  Entity.prototype.getPowerUpSnapshot = function(exclude){
+    return PowerUpCharacteristic.getSnapshot(this, exclude);
   };
   Entity.prototype.restorePowerUps = function(powerUps){
-    for(const [name, effect] of this.powerUpEffects){
-      PowerUpCharacteristic.removeFrom(this, name, effect, null, false);
-    }
-    this.powerUpEffects.clear();
     for(const powerUp of powerUps){
-      if(!powerUp || !Number.isFinite(powerUp.remaining) && powerUp.remaining !== null){
+      if(!powerUp || typeof powerUp.fixed !== 'boolean' || !powerUp.options || typeof powerUp.options !== 'object'
+        || !powerUp.fixed && !Number.isFinite(powerUp.remaining)){
         throw new Error('Checkpoint contiene un PowerUp no valido');
       }
-      PowerUpCharacteristic.addTo(this, {
-        characteristic: powerUp.characteristic,
-        options: powerUp.options,
-        steps: powerUp.remaining
-      }, characteristicTypes);
     }
+    PowerUpCharacteristic.restore(this, powerUps, characteristicTypes);
   };
   Entity.prototype.transferPowerUpsTo = function(target){
-    for(const [name, effect] of this.powerUpEffects){
-      PowerUpCharacteristic.removeFrom(this, name, effect, null, false);
-      if(!target) continue;
-      if(target.powerUpEffects.has(name)) continue;
-      effect.originalCharacteristic = target.has(name) && name === 'gravity'
-        ? target.getCharacteristic(name)
-        : null;
-      if(name === 'gravity') effect.characteristic.accelerationUp = effect.originalCharacteristic
-        ? effect.originalCharacteristic.accelerationUp
-        : 18;
-      if(!target.has(name) || name === 'gravity') target.characteristics[name] = effect.characteristic;
-      target.powerUpEffects.set(name, effect);
-    }
-    this.powerUpEffects.clear();
+    PowerUpCharacteristic.transfer(this, target, characteristicTypes);
   };
   Entity.prototype.advancePowerUps = function(distance, game){
-    PowerUpCharacteristic.advance(this, distance, game);
+    PowerUpCharacteristic.consume(this, 'steps', distance, game, characteristicTypes);
+    PowerUpCharacteristic.expireDue(this, game, characteristicTypes);
   };
-  Entity.prototype.expireTimedPowerUps = function(game){
-    PowerUpCharacteristic.expireTimed(this, game);
+  Entity.prototype.expireTimedPowerUps = function(game, dt){
+    PowerUpCharacteristic.consume(this, 'segs', dt, game, characteristicTypes);
   };
   Entity.prototype.getCollisionBoundsAt = function(x, y, z){
     if(!this.collision) return null;
@@ -198,20 +176,26 @@
     this.velocityY = 0;
     this.isGrounded = true;
     for(const [name, characteristic] of Object.entries(this.characteristics)){
-      if(characteristic.preservePowerUpStateOnReset && this.powerUpEffects.has(name)) continue;
+      if(characteristic.preservePowerUpStateOnReset && PowerUpCharacteristic.hasEffect(this, name)) continue;
       if(characteristic.resetState) characteristic.resetState();
     }
     this.alive = true;
     if(this.has('chase')) this.getCharacteristic('chase').reset();
   };
   Entity.prototype.resetLife = function(){ if(this.has('life')) this.getCharacteristic('life').reset(); };
-  Entity.prototype.has = function(name){ return !!this.characteristics[name]; };
+  Entity.prototype.has = function(name){
+    const characteristic = this.characteristics[name];
+    return !!characteristic && characteristic.active !== false;
+  };
   Entity.prototype.resolveMovementDirection = function(direction){ return PlanningCharacteristic.resolveMovementDirection(this, direction); };
   Entity.prototype.can = function(action){ return action === 'move' ? this.has('movement') : action === 'jump' ? this.has('jump') : false; };
   Entity.prototype.perform = function(action, value, dt, facing, game){
     if(this.has('elevator') && (action === 'move' || action === 'jump')) return;
     if(action === 'move' && this.can(action)) this.characteristics.movement.move(this, value, dt, facing);
-    if(action === 'jump' && this.can(action) && this.isGrounded) this.characteristics.jump.jump(this, value, game || this.game);
+    if(action === 'jump' && this.can(action) && this.isGrounded){
+      this.characteristics.jump.jump(this, value, game || this.game);
+      PowerUpCharacteristic.consume(this, 'jumps', 1, game || this.game, characteristicTypes);
+    }
   };
   Entity.prototype.update = function(move, dt, groundY, facing){
     const resolvedFacing = PlanningCharacteristic.resolveFacing(this, move, facing);

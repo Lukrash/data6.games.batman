@@ -79,7 +79,7 @@ const P01R011 = {
     { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 1, y: 0.5, z: 0, width: 1, depth: 1, height: 1 },
     { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 0, y: 0.5, z: 1, width: 1, depth: 1, height: 1 },
     //BatPowerUp
-    { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 3, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { characteristic: 'shield', options: { seconds: 10 }, steps: null } }
+    { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 3, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { hudId: 'hud-shield-count', fixed: false, segs: 10, characteristics: [{ name: 'shield', active: true }] } }
   ]
 };
 

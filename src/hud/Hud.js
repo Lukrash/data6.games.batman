@@ -7,6 +7,8 @@ export class Hud {
     this.elements = [];
     this.element = null;
     this.visible = false;
+    this.powerUpImages = new Set();
+    this.powerUpCounters = new Set();
   }
   async load() {
     const response = await fetch(this.configUrl);
@@ -59,6 +61,29 @@ export class Hud {
   setImageState(id, active) {
     const item = this.elements.find(function(entry){ return entry.element.id === id; });
     if(item) item.element.classList.toggle('active', !!active);
+  }
+  updatePowerUps(effects) {
+    const images = new Set();
+    const counters = new Map();
+    for(const effect of effects){
+      const id = effect.entry.hudId;
+      if(!id) continue;
+      if(effect.fixed){
+        this.powerUpImages.add(id);
+        images.add(id);
+      } else {
+        this.powerUpCounters.add(id);
+        const remaining = Math.max(0, Math.ceil(effect.remaining - 1e-9));
+        counters.set(id, Math.max(counters.get(id) || 0, remaining));
+      }
+    }
+    for(const id of this.powerUpImages) this.setImageState(id, images.has(id));
+    for(const id of this.powerUpCounters){
+      const item = this.elements.find(function(entry){ return entry.element.id === id && entry.template !== null; });
+      if(!item) continue;
+      const text = String(counters.get(id) || 0);
+      if(item.last !== text){ item.element.textContent = text; item.last = text; }
+    }
   }
   setVisible(visible) {
     if(!this.element || visible === this.visible) return;

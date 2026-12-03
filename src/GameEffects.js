@@ -40,21 +40,30 @@
     hud.setVisible(visible);
     if(!visible) return;
     const life = this.controlledEntity && this.controlledEntity.getCharacteristic('life');
-    const shield = this.controlledEntity && this.controlledEntity.getCharacteristic('shield');
-    const speedEffect = this.controlledEntity && this.controlledEntity.powerUpEffects.get('speed');
-    hud.setImageState('hud-batbag', !!(this.controlledEntity && this.controlledEntity.has('carry')));
-    hud.setImageState('hud-batboots', !!(this.controlledEntity && this.controlledEntity.has('jump')));
-    hud.setImageState('hud-batthruster', !!(this.controlledEntity && this.controlledEntity.has('planning')));
-    hud.setImageState('hud-batbelt', !!(this.controlledEntity && this.controlledEntity.powerUpEffects.has('gravity')));
+    const shield = this.controlledEntity && this.controlledEntity.has('shield')
+      ? this.controlledEntity.getCharacteristic('shield') : null;
+    const player = this.controlledEntity;
+    const fixedActive = function(name){
+      const effect = player && PowerUpCharacteristic.getEffect(player, name, true);
+      return !!effect && !effect.entry.hudId && player.has(name);
+    };
+    const counter = function(name){
+      const effect = player && PowerUpCharacteristic.getEffect(player, name, false);
+      return effect && !effect.entry.hudId ? Math.max(0, Math.ceil(effect.remaining - 1e-9)) : 0;
+    };
+    hud.setImageState('hud-batbag', fixedActive('carry'));
+    hud.setImageState('hud-batboots', fixedActive('jump'));
+    hud.setImageState('hud-batthruster', fixedActive('planning'));
+    hud.setImageState('hud-batbelt', fixedActive('gravity'));
     hud.update({
       lives: life ? life.currentLives : '-',
       maxLives: life ? life.maxLives : '-',
       shield: shield ? (shield.remaining === -1 ? '∞' : Math.max(0, Math.ceil(shield.remaining - 1e-9))) : 0,
-      speed: speedEffect
-        ? (speedEffect.remaining === null ? '∞' : Math.max(0, Math.ceil(speedEffect.remaining - 1e-9)))
-        : 0,
+      speed: counter('movement'),
+      jump: counter('jump'),
       level: this.currentLevelName || (this.level && this.level.name) || '-'
     });
+    hud.updatePowerUps(player ? player.powerUpEffects.values() : []);
   };
   // Avanza el humo de muerte y, al terminar, ejecuta la acción pendiente.
   Game.prototype._updateSmoke = function(dt){

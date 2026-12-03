@@ -54,7 +54,7 @@ test('Throwable comienza a moverse en la direccion del impacto', function(){
   assert.equal(hitter.getCharacteristic('collision').collidesAt(
     game, hitter, 0.3, 0, undefined, false
   ), true);
-  assert.equal(throwable.active, true);
+  assert.equal(throwable.moving, true);
   assert.equal(throwable.directionX, 1);
   assert.equal(throwable.directionZ, 0);
 });
@@ -69,7 +69,7 @@ test('las pruebas de empuje no activan Throwable', function(){
     game, hitter, 0.3, 0, undefined, 'test'
   );
 
-  assert.equal(throwable.active, false);
+  assert.equal(throwable.moving, false);
 });
 
 test('Throwable cae por gravedad y aterriza aunque no tenga movement', function(){
@@ -117,11 +117,11 @@ test('Throwable avanza hasta que su siguiente posicion colisiona', function(){
 
   throwable.update(game, target, 0.1);
   assert.ok(Math.abs(target.getPosition().x - 0.5) < 1e-12);
-  assert.equal(throwable.active, true);
+  assert.equal(throwable.moving, true);
 
   throwable.update(game, target, 0.1);
   assert.ok(Math.abs(target.getPosition().x - 0.5) < 1e-12);
-  assert.equal(throwable.active, false);
+  assert.equal(throwable.moving, false);
 });
 
 test('Throwable valida velocidad y exige una colision', function(){

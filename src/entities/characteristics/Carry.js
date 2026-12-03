@@ -1,6 +1,6 @@
 (function(){
   function CarryCharacteristic(){ this.storedEntities = []; }
-  CarryCharacteristic.isEnabled = function(value){ return value === true; };
+  CarryCharacteristic.isEnabled = function(value){ return value === true || !!value && typeof value === 'object'; };
   CarryCharacteristic.prototype.store = function(game, entity){
     if(!entity || !entity.has('storable') || entity.has('elevator') || entity.stored) return false;
     entity.stored = true;

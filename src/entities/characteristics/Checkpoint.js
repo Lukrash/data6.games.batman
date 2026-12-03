@@ -18,8 +18,9 @@
       if(direction && (!isNumber(direction.x) || !isNumber(direction.z))) return false;
     }
     return checkpoint.powerUps.every(function(powerUp){
-      return powerUp && typeof powerUp.characteristic === 'string'
-        && (powerUp.remaining === null || isNumber(powerUp.remaining));
+      return powerUp && typeof powerUp.characteristic === 'string' && typeof powerUp.fixed === 'boolean'
+        && !!powerUp.options && typeof powerUp.options === 'object'
+        && (powerUp.fixed ? powerUp.remaining === null : isNumber(powerUp.remaining));
     }) && checkpoint.consumedPowerUps.every(function(key){ return typeof key === 'string'; });
   };
   CheckpointCharacteristic.readSaved = function(){

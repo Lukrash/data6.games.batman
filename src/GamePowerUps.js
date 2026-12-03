@@ -22,30 +22,21 @@
   };
   Game.prototype._rollbackPendingEquipment = function(){
     if(!this._pendingEquipmentPowerUps) return;
-    for(const [key, pending] of this._pendingEquipmentPowerUps){
-      const effect = pending.carrier.powerUpEffects.get(pending.characteristic);
-      if(pending.effect && effect === pending.effect){
-        pending.carrier.addPowerUp(new PowerUpCharacteristic({
-          action: 'remove',
-          characteristic: pending.characteristic
-        }), this);
-      }
+    for(const pending of this._pendingEquipmentPowerUps.values()){
+      for(const effect of pending.effects) pending.carrier.removePowerUpEffect(effect, this);
       pending.item.stored = false;
       if(pending.item.group.parent !== this.scene) this.scene.add(pending.item.group);
     }
     this._pendingEquipmentPowerUps.clear();
   };
   Game.prototype._getCheckpointPowerUpSnapshot = function(entity){
-    const snapshot = entity.getPowerUpSnapshot();
-    if(!this._pendingEquipmentPowerUps) return snapshot;
-    return snapshot.filter(function(powerUp){
+    const pendingEntries = new Set();
+    if(this._pendingEquipmentPowerUps){
       for(const pending of this._pendingEquipmentPowerUps.values()){
-        if(pending.carrier === entity && pending.effect
-          && pending.characteristic === powerUp.characteristic
-          && entity.powerUpEffects.get(pending.characteristic) === pending.effect) return false;
+        if(pending.carrier === entity) pending.effects.forEach(function(effect){ pendingEntries.add(effect.entry); });
       }
-      return true;
-    }, this);
+    }
+    return entity.getPowerUpSnapshot(pendingEntries);
   };
   Game.prototype._collectPowerUps = function(){
     const levelName = this.currentLevelName || (this.level && this.level.name);
@@ -67,19 +58,12 @@
         if(!touches) continue;
         if(!levelName) throw new Error('No se puede guardar el PowerUp sin nombre de nivel');
         const powerUp = item.getCharacteristic('powerUp');
-        const previousEffect = entity.powerUpEffects.get(powerUp.characteristic);
-        entity.addPowerUp(powerUp, this);
+        const effects = entity.addPowerUp(powerUp, this);
         if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
         const key = this._powerUpKey(levelName, index);
-        if(item.definition && item.definition.type === 'equipment'){
+        if(powerUp.legacy && item.definition && item.definition.type === 'equipment'){
           if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
-          const effect = entity.powerUpEffects.get(powerUp.characteristic);
-          this._pendingEquipmentPowerUps.set(key, {
-            item: item,
-            carrier: entity,
-            characteristic: powerUp.characteristic,
-            effect: effect !== previousEffect ? effect : null
-          });
+          this._pendingEquipmentPowerUps.set(key, { item: item, carrier: entity, effects: effects });
         } else {
           this._consumedPowerUps.add(key);
         }

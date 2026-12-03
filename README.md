@@ -205,7 +205,7 @@ Si el descenso proyectado colisiona con otra entidad, la trampa no se mueve. La 
     - `Animation.js` — `AnimationCharacteristic.updateState`
       - `Animation.js` — `AnimationCharacteristic.setState`
   - `Entity.js` — `Entity.advancePowerUps`
-    - `PowerUp.js` — `PowerUpCharacteristic.advance`
+    - `PowerUp.js` — `PowerUpCharacteristic.consume`
       - `Jump.js` — `JumpCharacteristic.canExpire`
         - `Jump.js` — `JumpCharacteristic.getPhase`
       - `Carry.js` — `CarryCharacteristic.onExpire`
@@ -303,30 +303,38 @@ Proyecto de ejemplo de un juego isométrico minimal con Three.js.
 
 Al pulsar `Z`, el panel muestra FPS y `Polys`: el total de triángulos de las geometrías de las entidades del nivel cargado, incluidas las ocultas o almacenadas. No incluye contornos ni pasadas de sombras; se actualiza cada 250 ms. Al pulsar `Z` de nuevo, el Debug completo también muestra los niveles precargados y su estado: `loading...`, `OK` o `KO`.
 
+La preparación gráfica de niveles enlazados se reparte entre momentos libres del navegador. Se cancela al entrar en la sala o descartarla; según el dispositivo, alguna operación de GPU puede superar el tiempo libre disponible. Sin `requestIdleCallback` se omite esta preparación y sin `KHR_parallel_shader_compile` se omite la precompilación de shaders.
+
 Las entidades con la característica `carry` pueden guardar entidades con `storable` al pulsar `Ctrl` mientras están apoyadas encima. Al volver a pulsar `Ctrl`, si el portador está apoyado en otra entidad, la última entidad guardada aparece en su posición y este queda encima, incluso si hay obstáculos en esa posición. Si el portador tiene `jump`, también salta al reaparecer la entidad. Al salir del nivel, las entidades guardadas se devuelven a su posición inicial y dejan de estar almacenadas. Batman comienza sin `carry` ni `jump`; sus iconos en el HUD permanecen grises hasta adquirirlas.
 
 ### PowerUp
 
-Una entidad con `powerUp` y `collision` concede una característica al entrar en contacto con una entidad con `navigation`. Se configura en la instancia del nivel:
+Una entidad con `powerUp` y `collision` modifica características de la entidad con `navigation` que la toque. Se configura en la instancia del nivel:
 
 ```js
-{ type: 'BatBag', x: 0, y: 0.5, z: -2,
-  powerUp: { characteristic: 'jump', options: { height: 2 }, steps: 10 } }
+{ type: 'BatThruster', x: 0, y: 0.5, z: -2,
+  powerUp: { hudId: 'hud-batthruster', fixed: true, characteristics: [
+    { name: 'planning', active: true },
+    { name: 'jump', active: true, height: 1.2, distance: 1 }
+  ] } }
 ```
 
-`characteristic` admite `jump`, `carry`, `pushable`, `planning`, `shield`, `speed` y `gravity`; `options` es opcional y utiliza las opciones habituales de esa característica. `steps` debe ser un entero positivo o `null` para duración indefinida. Un paso equivale a una unidad de distancia horizontal efectivamente recorrida; estar parado, saltar en vertical o intentar atravesar una pared no consume pasos. Si la entidad ya tiene esa característica, mantiene la original, excepto `gravity`, que sustituye solo la aceleración de caída durante el efecto y la restaura al terminar. En el caso de `shield`, su duración en segundos también limita el efecto: usa `steps: null` para que solo dependa del tiempo.
-
-Para quitar una característica adquirida mediante PowerUp, configura `action: 'remove'` sin `steps` ni `options`:
+- `hudId`: identificador de la imagen del HUD para un efecto fijo o del texto del contador para uno temporal.
+- `fixed`: `true` mantiene los cambios hasta el final de la partida e ignora la duración; `false` los mantiene mientras dure el efecto y después restaura los valores anteriores.
+- Si `fixed` es `false`, indica una duración positiva con exactamente una de estas propiedades: `segs` (segundos de simulación), `steps` (cada 0.5 unidades de distancia horizontal recorrida) o `jumps` (saltos realizados). El contador muestra la cantidad restante redondeada hacia arriba. Un efecto de `jump` espera a que la entidad aterrice antes de expirar.
+- `characteristics` contiene los cambios que comparten esa duración. Cada objeto identifica con `name` una característica registrada, como `jump`, `carry`, `planning`, `shield`, `movement` o `gravity`. `active` la activa (`true`, por defecto) o desactiva (`false`); las demás propiedades (por ejemplo `height`, `distance`, `speed`, `accelerationDown`, `jumpAngle`) actualizan sus campos homónimos. Las propiedades omitidas no se modifican.
 
 ```js
-{ type: 'BatPowerUp', x: 0, y: 0.5, z: -2,
-  powerUp: { action: 'remove', characteristic: 'shield' } }
+{ type: 'BatPowerUp', powerUp: { hudId: 'hud-shield-count', fixed: false, segs: 99, characteristics: [{ name: 'shield', active: true }] } }
+{ type: 'BatPowerUp', powerUp: { hudId: 'hud-thunder-count', fixed: false, steps: 99, characteristics: [{ name: 'movement', speed: 2.4 }] } }
+{ type: 'BatPowerUp', powerUp: { hudId: 'hud-spring-count', fixed: false, jumps: 10, characteristics: [{ name: 'jump', height: 1.2, distance: 0.5 }] } }
 ```
 
-La pérdida dura hasta adquirirla de nuevo; no elimina características originales. Si se elimina `carry`, los objetos almacenados vuelven a su posición inicial. Tanto al conceder como al quitar la característica, la recogida desaparece y aparece humo, incluso si la entidad ya tenía o no tenía la característica.
+Un efecto temporal puede superponerse a uno fijo de la misma característica y, al terminar, se vuelve a los valores del fijo. Recoger otro efecto temporal de la misma característica sustituye al anterior. Si se desactiva `carry`, los objetos almacenados vuelven a su posición inicial.
 
-El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. El efecto y los pasos restantes se conservan al perder una vida y atravesar portales; para `shield` también se conservan los segundos restantes y se guardan en los checkpoints. La BatBag de P01R004 concede `carry` indefinidamente, las BatBoots de P01R012 conceden `jump` indefinidamente, la BatBelt de P01R023 sustituye la gravedad mediante su `acceleration` configurado en el nivel y el BatPowerUp de P01R011 concede `shield` durante 99 segundos.
+El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. Los efectos y lo que les queda de duración se conservan al perder una vida, atravesar portales y en los checkpoints.
 
+El HUD activa el elemento indicado por `hudId` para los efectos fijos y escribe el contador en el elemento de texto indicado para los temporales. Las definiciones antiguas como array siguen siendo compatibles: sus `steps` cuentan unidades completas de distancia y su HUD se determina por característica.
 ### Damage
 
 Una entidad con `"damage": true` causa daño al jugador al tocarlo y le resta una vida. Al tocar una entidad con `hurt`, le resta una unidad de aguante. Para configurar cuánto aguante quita por contacto, indica `stamina` en `damage`:
@@ -599,7 +607,7 @@ ejemplo:
         "accelerationDown": 15
     }
 ```
-- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura sobre el punto de despegue y `distance` la distancia horizontal máxima recorrida durante todo el salto. Ambas se calculan con las aceleraciones de subida y caída de `gravity` (por defecto, `18`) y suponen un aterrizaje a la altura de despegue. La simulación por fotogramas aproxima la altura y el alcance calculados. Con `distance`, se avanza automáticamente en la dirección del despegue durante la subida y la caída; `planning` permite cambiar esa dirección. El límite se aplica al desplazamiento propio, no al causado por elementos externos. Obstáculos, superficies a otra altura o variaciones de gravedad pueden reducir el alcance. `boost` aumenta la altura y se tiene en cuenta al calcular la velocidad horizontal. Si se configura `distance`, esta prevalece sobre `angle` y `planning.jumpAngle`. Sin `distance`, se conserva el comportamiento anterior: sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
+- `jump`: permite saltar con la barra espaciadora cuando la entidad está controlada. `height` indica la altura sobre el punto de despegue y `distance` la distancia horizontal prevista para un aterrizaje a la misma altura. Ambas se calculan con las aceleraciones de subida y caída de `gravity` (por defecto, `18`). La simulación por fotogramas aproxima la altura y el alcance calculados. Con `distance`, se avanza automáticamente en la dirección del despegue durante la subida y la caída; `planning` permite cambiar esa dirección y mantiene la velocidad horizontal si la caída continúa por debajo del punto de despegue. Sin `planning`, el desplazamiento propio está limitado a `distance`, sin contar el causado por elementos externos. Obstáculos, superficies a otra altura o variaciones de gravedad pueden alterar el alcance. `boost` aumenta la altura y se tiene en cuenta al calcular la velocidad horizontal. Si se configura `distance`, esta prevalece sobre `angle` y `planning.jumpAngle`. Sin `distance`, se conserva el comportamiento anterior: sin `planning`, durante la subida solo se avanza mientras se pulsa una dirección, sin cambiar el rumbo del despegue; al soltarla se sube verticalmente y al caer no hay movimiento horizontal. Con `planning`, se puede cambiar de dirección tanto al subir como al caer.
 ejemplo:
 ```json
     "jump": { 

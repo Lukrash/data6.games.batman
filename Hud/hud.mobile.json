@@ -60,7 +60,7 @@
     {
       "id": "hud-spring-count",
       "type": "text",
-      "text": "0",
+      "text": "{jump}",
       "fontSize": "28px",
       "fontWeight": "bold",
       "position": { "x": "30%", "y": "87%", "anchorX": 50, "anchorY": 0 }

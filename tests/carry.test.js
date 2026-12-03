@@ -116,6 +116,7 @@ test('Ctrl activa la interacción una vez por pulsación y Alt no la activa', fu
     CameraManager: function(){},
     LightManager: function(){},
     StaticGeometryBatch: function(){ this.clear = function(){}; this.build = function(){}; },
+    LevelPrewarmer: function(){},
     LevelManager: context.window.LevelManager,
     Debug: function(){ this.initializeLevel = function(){}; },
     document: { createElement: function(){ return {}; }, body: { appendChild: function(){} }, getElementById: function(){ return null; } },

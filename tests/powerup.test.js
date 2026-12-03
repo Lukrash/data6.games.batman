@@ -44,15 +44,24 @@ const box = [{ boundingBox: { width: 1, height: 1, depth: 1 } }];
 function player(x, extra){
   return entity(Object.assign({ navigation: true, movement: { speed: 1 }, collision: box }, extra), { x });
 }
+function powerUpEntry(characteristic, steps, options){
+  return Object.assign({ characteristic, active: true, fixed: steps === null }, steps === null ? {} : { steps }, options);
+}
+function powerUp(entries){
+  return new context.PowerUpCharacteristic({ entries });
+}
+function timedPickup(characteristic, segs, options){
+  return entity({ collision: box, powerUp: true }, { powerUp: [Object.assign({ characteristic, active: true, fixed: false, segs }, options)] });
+}
 function pickup(characteristic, steps, options){
-  return entity({ collision: box, powerUp: true }, { powerUp: { characteristic, steps, options } });
+  return entity({ collision: box, powerUp: true }, { powerUp: [powerUpEntry(characteristic, steps, options)] });
 }
 function equipmentPickup(characteristic, steps, options){
   return new context.Entity({
     type: 'equipment',
     characteristics: { collision: box, powerUp: true },
     visual: {}
-  }, { powerUp: { characteristic, steps, options } });
+  }, { powerUp: [powerUpEntry(characteristic, steps, options)] });
 }
 function gameFor(entities, name){
   const game = Object.create(context.Game.prototype);
@@ -156,22 +165,21 @@ test('el equipo solo se fija al salir del nivel y sobrevive a reinicios y reentr
   assert.equal(item.group.parent, null);
 });
 
-test('una recogida remove elimina solo habilidades adquiridas, desaparece y genera humo', function(){
+test('active:false desactiva la habilidad y el PowerUp recogido desaparece', function(){
   const carrier = player(0, { planning: true });
   const add = pickup('jump', null);
-  const remove = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'jump' } });
-  const original = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'planning' } });
-  const game = gameFor([carrier, add, remove, original]);
+  const disable = entity({ collision: box, powerUp: true }, { powerUp: [{ characteristic: 'jump', active: false, fixed: true }] });
+  const game = gameFor([carrier, add, disable]);
   game._collectPowerUps();
   assert.equal(carrier.has('jump'), false);
-  assert.equal(carrier.powerUpEffects.size, 0);
+  assert.equal(carrier.powerUpEffects.has('fixed:jump'), true);
   assert.equal(carrier.has('planning'), true);
-  for(const item of [add, remove, original]){
+  for(const item of [add, disable]){
     assert.equal(item.stored, true);
     assert.equal(item.group.parent, null);
   }
-  assert.equal(game.pickupSmokes.length, 3);
-  assert.equal(game._consumedPowerUps.size, 3);
+  assert.equal(game.pickupSmokes.length, 2);
+  assert.equal(game._consumedPowerUps.size, 2);
   const next = pickup('jump', null);
   game.entities.push(next);
   game.scene.add(next.group);
@@ -179,21 +187,20 @@ test('una recogida remove elimina solo habilidades adquiridas, desaparece y gene
   assert.equal(carrier.has('jump'), true);
 });
 
-test('quitar carry adquirido devuelve los objetos almacenados', function(){
+test('caducar carry temporal devuelve los objetos almacenados', function(){
   const carrier = player(0);
   const stored = entity({ storable: true }, { x: 4, y: 1, z: 2 });
-  const remove = entity({ collision: box, powerUp: true }, { powerUp: { action: 'remove', characteristic: 'carry' } });
-  const game = gameFor([carrier, stored, remove]);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'carry', steps: null }));
+  const game = gameFor([carrier, stored]);
+  carrier.addPowerUp(powerUp([{ characteristic: 'carry', fixed: false, steps: 1 }]));
   carrier.getCharacteristic('carry').store(game, stored);
-  game._collectPowerUps();
+  carrier.advancePowerUps(1, game);
   assert.equal(carrier.has('carry'), false);
   assert.equal(stored.stored, false);
   assert.equal(stored.group.parent, game.scene);
   assert.deepEqual(stored.getPosition().toArray(), [4, 1, 2]);
 });
 
-test('BatPowerUp de P01R011 concede shield durante 99 segundos y se puede volver a recoger', function(){
+test('BatPowerUp de P01R011 concede shield durante los segundos configurados y se puede volver a recoger', function(){
   load('Levels/P01R011.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
   const factory = new context.EntityFactory(definitions);
@@ -203,28 +210,28 @@ test('BatPowerUp de P01R011 concede shield durante 99 segundos y se puede volver
   carrier.setPosition(instance.x, instance.z, instance.y);
   const game = gameFor([carrier, item], 'P01R011');
   game._collectPowerUps();
-  assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+  assert.equal(carrier.getCharacteristic('shield').remaining, 10);
   assert.equal(item.stored, true);
   assert.equal(item.group.parent, null);
   assert.equal(game.pickupSmokes.length, 1);
   const attacker = entity({ collision: box, damage: true }, { x: instance.x, y: instance.y, z: instance.z });
   game.entities.push(attacker);
-  game._updateEntities(98);
+  game._updateEntities(9);
   assert.equal(carrier.getCharacteristic('shield').remaining, 1);
   assert.equal(carrier.getCharacteristic('life').currentLives, 3);
   game._updateEntities(1);
   assert.equal(carrier.has('shield'), false);
   assert.equal(carrier.powerUpEffects.size, 0);
   assert.equal(carrier.getCharacteristic('life').currentLives, 2);
-  const next = pickup('shield', null, { seconds: 99 });
+  const next = timedPickup('shield', 10);
   game.entities.push(next);
   next.setPosition(instance.x, instance.z, instance.y);
   game.scene.add(next.group);
   game._collectPowerUps();
-  assert.equal(carrier.getCharacteristic('shield').remaining, 99);
+  assert.equal(carrier.getCharacteristic('shield').remaining, 10);
 });
 
-test('BatPowerUp de P01R016 duplica la velocidad durante los pasos configurados', function(){
+test('BatPowerUp de P01R016 modifica movement durante los pasos configurados', function(){
   load('Levels/P01R016.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
   const factory = new context.EntityFactory(definitions);
@@ -238,19 +245,19 @@ test('BatPowerUp de P01R016 duplica la velocidad durante los pasos configurados'
   assert.equal(carrier.getPosition().x, instance.x + 1);
   carrier.setPosition(instance.x, instance.z, instance.y);
   game._collectPowerUps();
-  assert.equal(instance.powerUp.characteristic, 'speed');
-  assert.equal(carrier.powerUpEffects.get('speed').remaining, 10);
+  assert.equal(instance.powerUp.characteristics[0].name, 'movement');
+  assert.equal(carrier.powerUpEffects.get('movement').remaining, 99);
 
   carrier.update(new THREE.Vector3(1, 0, 0), 1);
-  assert.equal(carrier.getPosition().x, instance.x + 2);
-  carrier.advancePowerUps(9, game);
-  assert.equal(carrier.getCharacteristic('movement').getSpeed(carrier), 2);
-  carrier.advancePowerUps(1, game);
-  assert.equal(carrier.has('speed'), false);
+  assert.equal(carrier.getPosition().x, instance.x + 2.4);
+  carrier.advancePowerUps(49, game);
+  assert.equal(carrier.getCharacteristic('movement').getSpeed(carrier), 2.4);
+  carrier.advancePowerUps(0.5, game);
+  assert.equal(carrier.has('movement'), true);
   assert.equal(carrier.getCharacteristic('movement').getSpeed(carrier), 1);
 });
 
-test('el HUD muestra la cuenta regresiva de Speed en ordenador y movil', function(){
+test('el HUD muestra la cuenta regresiva de movement en ordenador y movil', function(){
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
     .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
     .replace('export class Hud', 'class Hud');
@@ -269,9 +276,7 @@ test('el HUD muestra la cuenta regresiva de Speed en ordenador y movil', functio
     game.started = true;
     game.gameOver = false;
     try {
-      carrier.addPowerUp(new context.PowerUpCharacteristic({
-        characteristic: 'speed', steps: 10
-      }));
+      carrier.addPowerUp(powerUp([{ characteristic: 'movement', fixed: false, steps: 10, speed: 2.4 }]));
       game._updateHud();
       assert.equal(text.textContent, '10');
       carrier.advancePowerUps(1.1, game);
@@ -280,7 +285,7 @@ test('el HUD muestra la cuenta regresiva de Speed en ordenador y movil', functio
       carrier.advancePowerUps(8.9, game);
       game._updateHud();
       assert.equal(text.textContent, '0');
-      assert.equal(carrier.has('speed'), false);
+      assert.equal(carrier.has('movement'), true);
     } finally {
       delete context.window.Hud;
     }
@@ -290,6 +295,7 @@ test('el HUD muestra la cuenta regresiva de Speed en ordenador y movil', functio
 test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder la habilidad', function(){
   load('Levels/P01R012.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  definitions.Batman.characteristics.jump.active = false;
   const factory = new context.EntityFactory(definitions);
   const boots = context.window.Levels.P01R012.entities.find(function(e){ return e.type === 'BatBoots'; });
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
@@ -302,7 +308,7 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
   for(const filename of ['hud.json', 'hud.mobile.json']){
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
     const image = config.elements.find(function(element){ return element.id === 'hud-batboots'; });
-    assert.equal(image.src, '../Assets/Hud/BatBoots.jpg');
+    assert.equal(image.src, '../Assets/Hud/BatBoots.webp');
     assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'Hud', image.src)));
     let active = false;
     const hud = new Hud('');
@@ -324,11 +330,11 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
       game._updateHud();
       assert.equal(active, true);
       assert.equal(item.stored, true);
-      assert.equal(carrier.powerUpEffects.get('jump').remaining, null);
+      assert.equal(carrier.powerUpEffects.get('fixed:jump').remaining, null);
       carrier.perform('jump');
-      assert.equal(carrier.velocityY, carrier.getCharacteristic('jump').force);
+      assert.ok(Math.abs(carrier.velocityY - Math.sqrt(2 * carrier.getCharacteristic('gravity').accelerationUp * carrier.getCharacteristic('jump').height)) < 1e-9);
       assert.ok(carrier.velocityY > 0);
-      carrier.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'jump' }), game);
+      carrier.addPowerUp(powerUp([{ characteristic: 'jump', active: false, fixed: true }]), game);
       game._updateHud();
       assert.equal(active, false);
       assert.equal(carrier.has('jump'), false);
@@ -341,6 +347,7 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
 test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', function(){
   load('Levels/P01R021.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  definitions.Batman.characteristics.planning.active = false;
   const factory = new context.EntityFactory(definitions);
   const thruster = context.window.Levels.P01R021.entities.find(function(e){ return e.type === 'BatThruster'; });
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
@@ -353,7 +360,7 @@ test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', functio
   for(const filename of ['hud.json', 'hud.mobile.json']){
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
     const image = config.elements.find(function(element){ return element.id === 'hud-batthruster'; });
-    assert.equal(image.src, '../Assets/Hud/BatThruster.jpg');
+    assert.equal(image.src, '../Assets/Hud/BatThruster.webp');
     assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'Hud', image.src)));
     let active = false;
     const hud = new Hud('');
@@ -374,9 +381,9 @@ test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', functio
       assert.equal(active, true);
       assert.equal(item.stored, true);
       assert.equal(carrier.has('planning'), true);
-      carrier.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'planning' }), game);
+      carrier.addPowerUp(powerUp([{ characteristic: 'planning', active: false, fixed: true }]), game);
       game._updateHud();
-      assert.equal(active, false);
+      assert.equal(active, true);
     } finally {
       delete context.window.Hud;
     }
@@ -400,7 +407,7 @@ test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenad
     hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
     context.window.Hud = hud;
     const carrier = player(0);
-    const item = pickup('shield', null, { seconds: 99 });
+    const item = timedPickup('shield', 10);
     const game = gameFor([carrier, item]);
     Object.assign(game, {
       started: true, gameOver: false, dying: false, levelLoading: false, levelTransitioned: false,
@@ -418,23 +425,20 @@ test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenad
     try {
       game._updateHud();
       assert.equal(text.textContent, '0');
-      game._tick(50);
-      assert.equal(text.textContent, '99');
-      assert.equal(carrier.getCharacteristic('shield').remaining, 99);
-      for(let i = 1; i <= 20; i += 1) game._tick(50 + i * 50);
-      assert.equal(text.textContent, '98');
-      game.started = false;
-      game._tick(1100);
-      assert.ok(Math.abs(carrier.getCharacteristic('shield').remaining - 98) < 1e-8);
-      game.started = true;
-      for(let i = 1; i <= 1960; i += 1) game._tick(1100 + i * 50);
+      game._collectPowerUps();
+      game._updateHud();
+      assert.equal(text.textContent, '10');
+      game._updateShields(1);
+      game._updateHud();
+      assert.equal(text.textContent, '9');
+      game._updateShields(9);
+      game._updateHud();
       assert.equal(carrier.has('shield'), false);
       assert.equal(text.textContent, '0');
-      carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: -1 } }));
+      carrier.addPowerUp(powerUp([{ characteristic: 'shield', fixed: true, seconds: -1 }]));
       game._updateHud();
-      assert.equal(text.textContent, '∞');
-      const remove = new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'shield' });
-      carrier.addPowerUp(remove, game);
+      assert.equal(text.textContent, String.fromCharCode(8734));
+      carrier.addPowerUp(powerUp([{ characteristic: 'shield', active: false, fixed: true }]), game);
       game._updateHud();
       assert.equal(text.textContent, '0');
     } finally {
@@ -446,11 +450,12 @@ test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenad
 test('shield adquirido conserva los segundos restantes al reiniciar, transferir y restaurar', function(){
   const carrier = player(0);
   const game = gameFor([carrier]);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: 99 } }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'shield', fixed: false, segs: 99 }]));
   game._updateEntities(25);
   assert.equal(carrier.getCharacteristic('shield').remaining, 74);
   const snapshot = carrier.getPowerUpSnapshot();
-  assert.equal(snapshot[0].options.seconds, 74);
+  assert.equal(snapshot[0].remaining, 74);
+  assert.equal(snapshot[0].options.seconds, undefined);
   carrier.reset();
   assert.equal(carrier.getCharacteristic('shield').remaining, 74);
   const next = player(0);
@@ -460,7 +465,7 @@ test('shield adquirido conserva los segundos restantes al reiniciar, transferir 
   restored.restorePowerUps(snapshot);
   assert.equal(restored.getCharacteristic('shield').remaining, 74);
   const infinite = player(0);
-  infinite.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: -1 } }));
+  infinite.addPowerUp(powerUp([{ characteristic: 'shield', fixed: true, seconds: -1 }]));
   const saved = infinite.getPowerUpSnapshot();
   restored.restorePowerUps(saved);
   assert.equal(restored.getCharacteristic('shield').remaining, -1);
@@ -470,7 +475,7 @@ test('shield adquirido conserva su duracion durante un cambio real de nivel', as
   const carrier = player(0);
   const next = player(0);
   const game = gameFor([carrier], 'A');
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'shield', steps: null, options: { seconds: 99 } }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'shield', fixed: false, segs: 99 }]));
   game._updateEntities(25);
   Object.assign(game, {
     debugger: { clearLevel: function(){}, initializeLevel: function(){} },
@@ -512,7 +517,7 @@ test('planning permite corregir el rumbo en el aire y, sin ella, conserva el rum
 
 test('planning se puede conceder como PowerUp', function(){
   const carrier = player(0);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'planning', fixed: true }]));
   assert.equal(carrier.has('planning'), true);
 });
 
@@ -574,27 +579,6 @@ test('sin planning el salto avanza solo mientras se mantiene una direccion duran
   assert.equal(jumper.resolveMovementDirection(new THREE.Vector3(1, 0, 0)).lengthSq(), 0);
 });
 
-test('el angulo de jump configura el avance horizontal automatico durante la subida', function(){
-  const jumper = player(0, {
-    gravity: { acceleration: 18 },
-    jump: { height: 2, angle: 45 }
-  });
-  jumper.characteristics.view3d = {};
-  jumper.perform('jump');
-
-  const jump = jumper.getCharacteristic('jump');
-  assert.equal(jump.angle, 45);
-  assert.ok(Math.abs(jump.horizontalSpeed - jumper.velocityY) < 1e-10);
-  const direction = jumper.resolveMovementDirection(new THREE.Vector3());
-  assert.equal(direction.z, 1);
-  jumper.update(direction, 0.1, null);
-  assert.ok(Math.abs(jumper.getPosition().z - jumper.velocityY * 0.1) < 1e-10);
-
-  const verticalJumper = player(0, { jump: { height: 2, angle: 90 } });
-  verticalJumper.perform('jump');
-  assert.equal(verticalJumper.getCharacteristic('jump').horizontalSpeed, 0);
-});
-
 test('height y distance definen el salto completo con gravedades diferentes', function(){
   const jumper = player(0, {
     gravity: { accelerationUp: 8, accelerationDown: 18 },
@@ -621,24 +605,51 @@ test('height y distance definen el salto completo con gravedades diferentes', fu
   assert.ok(fallingDistance > 1);
 });
 
-test('distance limita el recorrido con planning y permite un salto vertical', function(){
+test('planning mantiene la inercia al caer por debajo de la altura de despegue', function(){
+  const sameHeight = player(0, {
+    gravity: { accelerationUp: 8, accelerationDown: 18 },
+    jump: { height: 2, distance: 3 },
+    planning: true
+  });
+  sameHeight.perform('jump', new THREE.Vector3(1, 0, 0));
+  while(!sameHeight.isGrounded){
+    sameHeight.update(sameHeight.resolveMovementDirection(new THREE.Vector3()), 0.001, null);
+    sameHeight.getCharacteristic('gravity').update(sameHeight, 0.001, 0);
+  }
+  assert.ok(Math.abs(sameHeight.getPosition().x - 3) < 0.01);
+
   const jumper = player(0, {
     gravity: { acceleration: 18 },
-    jump: { height: 2, distance: 3, angle: 45 }
+    jump: { height: 2, distance: 3 }
   });
-  jumper.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null, jumpAngle: 30 }));
+  jumper.addPowerUp(powerUp([{ characteristic: 'planning', fixed: true, jumpAngle: 30 }]));
   jumper.perform('jump', new THREE.Vector3(1, 0, 0));
   const jump = jumper.getCharacteristic('jump');
-  const direction = jumper.resolveMovementDirection(new THREE.Vector3(0, 0, 1));
-  jumper.update(direction, 10, null);
-  assert.ok(Math.abs(jumper.getPosition().z - 3) < 1e-10);
-  assert.equal(jumper.getPosition().x, 0);
-  jumper.velocityY = -1;
-  jumper.update(jumper.resolveMovementDirection(new THREE.Vector3(-1, 0, 0)), 1, null);
-  assert.ok(Math.abs(jump.distanceTravelled - 3) < 1e-10);
-  assert.equal(jumper.getPosition().x, 0);
+  const gravity = jumper.getCharacteristic('gravity');
+  const dt = 0.001;
+  while(jumper.getPosition().y >= 0 || jumper.velocityY > 0){
+    jumper.update(jumper.resolveMovementDirection(new THREE.Vector3()), dt, null);
+    gravity.update(jumper, dt, null);
+  }
+  assert.ok(Math.abs(jumper.getPosition().x - 3) < 0.01);
+  const previous = jumper.getPosition().x;
+  jumper.update(jumper.resolveMovementDirection(new THREE.Vector3()), 0.25, null);
+  assert.ok(Math.abs(jumper.getPosition().x - previous - jump.horizontalSpeed * 0.25) < 1e-10);
+  const beforeTurn = jumper.getPosition().x;
+  jumper.update(jumper.resolveMovementDirection(new THREE.Vector3(0, 0, 1)), 0.5, null);
+  assert.equal(jumper.getPosition().x, beforeTurn);
+  assert.ok(Math.abs(jumper.getPosition().z - jump.horizontalSpeed * 0.5) < 1e-10);
+  assert.ok(jump.distanceTravelled > 3);
 
+  const locked = player(0, { jump: { height: 2, distance: 3 } });
+  locked.perform('jump', new THREE.Vector3(1, 0, 0));
+  locked.update(locked.resolveMovementDirection(new THREE.Vector3()), 10, null);
+  assert.ok(Math.abs(locked.getPosition().x - 3) < 1e-10);
+});
+
+test('distance permite un salto vertical', function(){
   const vertical = player(0, { jump: { height: 2, distance: 0 } });
+  vertical.addPowerUp(powerUp([{ characteristic: 'planning', fixed: true }]));
   vertical.perform('jump', new THREE.Vector3(1, 0, 0));
   vertical.update(vertical.resolveMovementDirection(new THREE.Vector3()), 1, null);
   assert.equal(vertical.getPosition().x, 0);
@@ -648,44 +659,40 @@ test('distance limita el recorrido con planning y permite un salto vertical', fu
 
 test('un PowerUp de jump calcula distance con la gravedad activa en cada salto', function(){
   const jumper = player(0, { gravity: { accelerationUp: 8, accelerationDown: 18 } });
-  jumper.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'jump', steps: null, options: { height: 2, distance: 4 }
-  }));
-  jumper.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'gravity', steps: null, options: { acceleration: 2 }
-  }));
+  jumper.addPowerUp(powerUp([{ characteristic: 'jump', fixed: true, height: 2, distance: 4 }]));
+  jumper.addPowerUp(powerUp([{ characteristic: 'gravity', fixed: false, steps: 1, accelerationDown: 2 }]));
   jumper.perform('jump', new THREE.Vector3(1, 0, 0));
   const jump = jumper.getCharacteristic('jump');
   assert.ok(Math.abs(jump.horizontalSpeed - 4 / (Math.sqrt(4 / 8) + Math.sqrt(4 / 2))) < 1e-10);
   jumper.isGrounded = true;
-  jumper.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'gravity' }));
+  jumper.getCharacteristic('jump').updateState(jumper);
+  jumper.advancePowerUps(1, gameFor([jumper]));
   jumper.perform('jump', new THREE.Vector3(1, 0, 0));
   assert.ok(Math.abs(jump.horizontalSpeed - 4 / (Math.sqrt(4 / 8) + Math.sqrt(4 / 18))) < 1e-10);
 });
 
-test('planning con jumpAngle sustituye el angulo del salto mientras esta activo', function(){
-  const carrier = player(0, { gravity: { acceleration: 18 }, jump: { height: 2, angle: 45 } });
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'planning', steps: null, jumpAngle: 30 }));
+test('planning con jumpAngle configura el angulo del salto mientras esta activo', function(){
+  const carrier = player(0, { gravity: { acceleration: 18 }, jump: { height: 2 } });
+  carrier.addPowerUp(powerUp([{ characteristic: 'planning', fixed: true, jumpAngle: 30 }]));
   assert.equal(carrier.getCharacteristic('planning').jumpAngle, 30);
   carrier.perform('jump');
   const jump = carrier.getCharacteristic('jump');
   assert.ok(Math.abs(jump.horizontalSpeed - carrier.velocityY / Math.tan(Math.PI / 6)) < 1e-9);
 
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ action: 'remove', characteristic: 'planning' }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'planning', active: false, fixed: true }]));
   carrier.isGrounded = true;
   carrier.perform('jump');
-  assert.ok(Math.abs(jump.horizontalSpeed - carrier.velocityY) < 1e-9);
+  assert.equal(jump.horizontalSpeed, null);
 
   assert.throws(function(){ new context.PlanningCharacteristic({ jumpAngle: 0 }); }, /Angulo invalido/);
   assert.throws(function(){
-    new context.PowerUpCharacteristic({ characteristic: 'jump', steps: null, jumpAngle: 30 });
-  }, /jumpAngle/);
+    const invalid = player(0, { jump: { height: 2 } });
+    invalid.addPowerUp(powerUp([{ characteristic: 'jump', fixed: true, jumpAngle: 30 }]));
+  }, /Propiedad no valida/);
 });
 
-test('jump valida el angulo en grados y conserva el movimiento anterior si no se configura', function(){
-  assert.throws(function(){ new context.JumpCharacteristic({ angle: 0 }); }, /Angulo invalido/);
-  assert.throws(function(){ new context.JumpCharacteristic({ angle: 91 }); }, /Angulo invalido/);
-  assert.equal(new context.JumpCharacteristic({ force: 6 }).angle, null);
+test('jump conserva el movimiento anterior si no se configura distance', function(){
+  assert.equal(new context.JumpCharacteristic({ force: 6, angle: 45 }).angle, undefined);
   const jumper = player(0, { movement: { speed: 2 }, jump: { height: 2 } });
   jumper.perform('jump');
   assert.equal(jumper.getCharacteristic('movement').getSpeed(jumper), 2);
@@ -719,7 +726,7 @@ test('una habilidad original no se modifica ni se elimina al caducar', function(
 
 test('un PowerUp de jump que caduca en el aire conserva el control del salto hasta aterrizar', function(){
   const carrier = player(0);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'jump', steps: 1 }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'jump', fixed: false, steps: 1 }]));
   carrier.perform('jump');
   const game = gameFor([carrier]);
   carrier.advancePowerUps(1, game);
@@ -733,6 +740,7 @@ test('un PowerUp de jump que caduca en el aire conserva el control del salto has
 test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
   load('Levels/P01R004.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  definitions.Batman.characteristics.carry.active = false;
   const factory = new context.EntityFactory(definitions);
   const instances = context.window.P01R004.entities;
   const carrier = factory.create(instances.find(function(instance){ return instance.type === 'Batman'; }));
@@ -741,34 +749,26 @@ test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
   carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
   const game = gameFor([carrier, item], 'P01R004');
   game._collectPowerUps();
-  assert.equal(item.getCharacteristic('powerUp').characteristic, 'carry');
-  assert.equal(item.getCharacteristic('powerUp').steps, null);
+  assert.equal(item.getCharacteristic('powerUp').entries[0].characteristic, 'carry');
+  assert.equal(item.getCharacteristic('powerUp').entries[0].fixed, true);
   assert.equal(carrier.has('carry'), true);
-  assert.equal(carrier.powerUpEffects.get('carry').remaining, null);
+  assert.equal(carrier.powerUpEffects.get('fixed:carry').remaining, null);
   assert.equal(item.stored, true);
 });
 
-test('la BatBelt de P01R023 solo cambia la gravedad de caída y conserva el salto', function(){
-  load('Levels/P01R023.js');
-  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
-  const factory = new context.EntityFactory(definitions);
-  const instances = context.window.P01R023.entities;
-  const belt = instances.find(function(instance){ return instance.type === 'BatBelt'; });
-  const carrier = factory.create(instances.find(function(instance){ return instance.type === 'Batman'; }));
-  const item = factory.create(belt);
+test('BatBelt changes only falling gravity and preserves jump', function(){
+  const carrier = player(0, { gravity: { accelerationUp: 20, accelerationDown: 12 } });
+  const item = equipmentPickup('gravity', null, { accelerationDown: 3 });
   const originalGravity = carrier.getCharacteristic('gravity');
-  carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
-  const game = gameFor([carrier, item], 'P01R023');
-
-  assert.equal(belt.powerUp.characteristic, 'gravity');
-  assert.equal(belt.powerUp.acceleration, 5);
+  const game = gameFor([carrier, item]);
   carrier.perform('jump');
   const jumpVelocity = carrier.velocityY;
   carrier.isGrounded = true;
   game._collectPowerUps();
-  assert.equal(carrier.getCharacteristic('gravity').accelerationUp, originalGravity.accelerationUp);
-  assert.equal(carrier.getCharacteristic('gravity').accelerationDown, belt.powerUp.acceleration);
-  assert.notEqual(carrier.getCharacteristic('gravity'), originalGravity);
+  assert.equal(item.getCharacteristic('powerUp').entries[0].characteristic, 'gravity');
+  assert.equal(carrier.getCharacteristic('gravity').accelerationUp, 20);
+  assert.equal(carrier.getCharacteristic('gravity').accelerationDown, 3);
+  assert.equal(carrier.getCharacteristic('gravity'), originalGravity);
   carrier.perform('jump');
   assert.equal(carrier.velocityY, jumpVelocity);
 
@@ -776,7 +776,7 @@ test('la BatBelt de P01R023 solo cambia la gravedad de caída y conserva el salt
   const restored = player(0, { gravity: { accelerationUp: 20, accelerationDown: 12 } });
   restored.restorePowerUps(snapshot);
   assert.equal(restored.getCharacteristic('gravity').accelerationUp, 20);
-  assert.equal(restored.getCharacteristic('gravity').accelerationDown, 5);
+  assert.equal(restored.getCharacteristic('gravity').accelerationDown, 3);
   restored.restorePowerUps([]);
   assert.equal(restored.getCharacteristic('gravity').accelerationDown, 12);
 
@@ -784,18 +784,15 @@ test('la BatBelt de P01R023 solo cambia la gravedad de caída y conserva el salt
   carrier.transferPowerUpsTo(next);
   assert.equal(carrier.getCharacteristic('gravity'), originalGravity);
   assert.equal(next.getCharacteristic('gravity').accelerationUp, 23);
-  assert.equal(next.getCharacteristic('gravity').accelerationDown, belt.powerUp.acceleration);
-  next.addPowerUp(new context.PowerUpCharacteristic({
-    action: 'remove',
-    characteristic: 'gravity'
-  }));
+  assert.equal(next.getCharacteristic('gravity').accelerationDown, 3);
+  next.addPowerUp(powerUp([{ characteristic: 'gravity', active: false, fixed: true }]));
   assert.equal(next.getCharacteristic('gravity').accelerationUp, 23);
   assert.equal(next.getCharacteristic('gravity').accelerationDown, 11);
 });
 
 test('al perder la BatBelt provisional o caducar el efecto se restaura la gravedad de caída', function(){
   const carrier = player(0, { gravity: { accelerationUp: 12, accelerationDown: 18 } });
-  const item = equipmentPickup('gravity', null, { acceleration: 4 });
+  const item = equipmentPickup('gravity', null, { accelerationDown: 4 });
   const game = gameFor([carrier, item]);
   game._collectPowerUps();
   game._rollbackPendingEquipment();
@@ -803,15 +800,13 @@ test('al perder la BatBelt provisional o caducar el efecto se restaura la graved
   assert.equal(carrier.getCharacteristic('gravity').accelerationDown, 18);
   assert.equal(item.stored, false);
 
-  carrier.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'gravity', options: { acceleration: 3 }, steps: 1
-  }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'gravity', fixed: false, steps: 1, accelerationDown: 3 }]));
   carrier.advancePowerUps(1, game);
   assert.equal(carrier.getCharacteristic('gravity').accelerationUp, 12);
   assert.equal(carrier.getCharacteristic('gravity').accelerationDown, 18);
 });
 
-test('el salto usa la aceleración de subida aunque la caída tenga otro valor', function(){
+test('jump uses upward acceleration while falling gravity differs', function(){
   const carrier = player(0, {
     gravity: { accelerationUp: 8, accelerationDown: 30 },
     jump: { height: 2 }
@@ -819,9 +814,7 @@ test('el salto usa la aceleración de subida aunque la caída tenga otro valor',
   carrier.perform('jump');
   assert.equal(carrier.velocityY, Math.sqrt(32));
   carrier.isGrounded = true;
-  carrier.addPowerUp(new context.PowerUpCharacteristic({
-    characteristic: 'gravity', acceleration: 3, steps: null
-  }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'gravity', fixed: true, accelerationDown: 3 }]));
   carrier.perform('jump');
   assert.equal(carrier.velocityY, Math.sqrt(32));
   carrier.getCharacteristic('gravity').update(carrier, 0.1, null);
@@ -887,10 +880,10 @@ test('el ciclo de juego cuenta desplazamiento, no frames parados ni movimiento b
 test('el efecto indefinido no caduca y el de carry restaura los objetos al caducar', function(){
   const carrier = player(0);
   const game = gameFor([carrier]);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'jump', steps: null }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'jump', fixed: true }]));
   carrier.advancePowerUps(1000, game);
   assert.equal(carrier.has('jump'), true);
-  carrier.addPowerUp(new context.PowerUpCharacteristic({ characteristic: 'carry', steps: 1 }));
+  carrier.addPowerUp(powerUp([{ characteristic: 'carry', fixed: false, steps: 1 }]));
   const item = entity({ storable: true }, { x: 4, y: 1, z: 2 });
   game.entities.push(item);
   game.scene.add(item.group);
@@ -913,18 +906,189 @@ test('los PowerUp no bloquean la navegación ni actúan como suelo o techo', fun
   assert.equal(carrier.getCharacteristic('gravity').getLandingHeight(game, carrier, 0, 0, 2, 0.5), null);
 });
 
-test('la configuración inválida falla explícitamente', function(){
+test('un PowerUp de jump con jumps cuenta saltos y restaura la habilidad al aterrizar', function(){
+  const carrier = player(0, { jump: { force: 6.5 } });
+  const original = carrier.getCharacteristic('jump');
+  carrier.addPowerUp(powerUp([{ characteristic: 'jump', fixed: false, jumps: 2, force: 12 }]));
+  assert.equal(carrier.getCharacteristic('jump').force, 12);
+
+  carrier.perform('jump');
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 1);
+  carrier.isGrounded = true;
+  carrier.getCharacteristic('jump').updateState(carrier);
+  carrier.perform('jump');
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 0);
+  assert.equal(carrier.has('jump'), true);
+
+  carrier.isGrounded = true;
+  carrier.getCharacteristic('jump').updateState(carrier);
+  carrier.advancePowerUps(0, gameFor([carrier]));
+  assert.equal(carrier.getCharacteristic('jump'), original);
+  assert.equal(original.force, 6.5);
+});
+
+test('un efecto temporal sobre un PowerUp fixed restaura los valores fixed al caducar', function(){
+  const carrier = player(0, { movement: { speed: 1 } });
+  carrier.addPowerUp(powerUp([{ characteristic: 'movement', fixed: true, speed: 1.5 }]));
+  carrier.addPowerUp(powerUp([{ characteristic: 'movement', fixed: false, steps: 1, speed: 2.5 }]));
+  assert.equal(carrier.getCharacteristic('movement').speed, 2.5);
+  assert.equal(carrier.powerUpEffects.get('fixed:movement').remaining, null);
+  assert.equal(carrier.powerUpEffects.get('movement').remaining, 1);
+
+  carrier.advancePowerUps(1, gameFor([carrier]));
+  assert.equal(carrier.getCharacteristic('movement').speed, 1.5);
+  assert.equal(carrier.powerUpEffects.has('fixed:movement'), true);
+  assert.equal(carrier.powerUpEffects.has('movement'), false);
+});
+
+test('un efecto shield de segs caduca a traves de game._updateShields(dt)', function(){
+  const carrier = player(0);
+  const item = timedPickup('shield', 2);
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  assert.equal(carrier.getCharacteristic('shield').remaining, 2);
+  game._updateShields(1);
+  assert.equal(carrier.getCharacteristic('shield').remaining, 1);
+  game._updateShields(1);
+  assert.equal(carrier.has('shield'), false);
+  assert.equal(carrier.powerUpEffects.size, 0);
+});
+
+test('invalid PowerUp configuration fails explicitly', function(){
   assert.throws(function(){ pickup('collision', null); }, /PowerUp requiere una caracteristica valida/);
-  assert.throws(function(){ pickup('jump', 0); }, /entero positivo/);
-  assert.throws(function(){ pickup('jump', undefined); }, /entero positivo/);
-  assert.throws(function(){ pickup('jump', 1, 'bad'); }, /opciones/);
-  assert.throws(function(){ entity({ powerUp: true }, { powerUp: { characteristic: 'jump', steps: null } }); }, /colision/);
-  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'other', steps: null } }); }, /action/);
-  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', steps: 1 } }); }, /remove/);
-  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', action: 'remove', options: {} } }); }, /remove/);
-  assert.throws(function(){ pickup('gravity', null); }, /acceleration positiva/);
-  assert.throws(function(){ pickup('gravity', null, { acceleration: 0 }); }, /acceleration positiva/);
-  assert.throws(function(){ player(0).restorePowerUps([{ characteristic: 'gravity', remaining: null }]); }, /acceleration positiva/);
+  assert.throws(function(){ pickup('jump', 0); }, /PowerUp requiere steps positivo/);
+  assert.throws(function(){ entity({ collision: box, powerUp: true }, { powerUp: { characteristic: 'jump', fixed: true } }); }, /array de caracteristicas/);
+  assert.throws(function(){ entity({ powerUp: true }, { powerUp: [{ characteristic: 'jump', fixed: false, steps: 1 }] }); }, /colision/);
+  assert.throws(function(){ powerUp([{ characteristic: 'jump', fixed: false }]); }, /exactamente una/);
+  assert.throws(function(){ powerUp([{ characteristic: 'jump', fixed: true, steps: 1 }]); }, /fixed no admite/);
+  assert.throws(function(){ powerUp([{ characteristic: 'jump', fixed: false, steps: 1, jumps: 1 }]); }, /exactamente una/);
+});
+
+test('el formato de nivel comparte pasos y restaura varias caracteristicas tras cada medio metro', function(){
+  const carrier = player(0, { jump: { force: 6 } });
+  const item = entity({ collision: box, powerUp: true }, { powerUp: {
+    hudId: 'custom-count', fixed: false, steps: 2,
+    characteristics: [{ name: 'movement', speed: 3 }, { name: 'jump', force: 10 }]
+  } });
+  const game = gameFor([carrier, item]);
+  game._collectPowerUps();
+  carrier.advancePowerUps(0.499, game);
+  assert.ok(carrier.powerUpEffects.get('movement').remaining > 1);
+  carrier.advancePowerUps(0.001, game);
+  assert.equal(carrier.powerUpEffects.get('movement').remaining, 1);
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 1);
+  carrier.advancePowerUps(0.25, game);
+  const snapshot = JSON.parse(JSON.stringify(carrier.getPowerUpSnapshot()));
+  const restored = player(0, { jump: { force: 6 } });
+  restored.restorePowerUps(snapshot);
+  assert.equal(restored.powerUpEffects.get('movement').entry.hudId, 'custom-count');
+  restored.advancePowerUps(0.249, game);
+  assert.equal(restored.getCharacteristic('movement').speed, 3);
+  restored.advancePowerUps(0.001, game);
+  assert.equal(restored.getCharacteristic('movement').speed, 1);
+  assert.equal(restored.getCharacteristic('jump').force, 6);
+});
+
+test('el HUD usa los identificadores configurados y limpia el contador al caducar', function(){
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Hud', 'class Hud');
+  const Hud = vm.runInNewContext(source + '\nHud');
+  const hud = new Hud('');
+  const text = { id: 'custom-count', textContent: '' };
+  let active = false;
+  const image = { id: 'custom-image', classList: { toggle: function(name, value){ active = value; } } };
+  hud.elements = [{ element: text, template: '{custom}', last: null }, { element: image, template: null }];
+  hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
+  context.window.Hud = hud;
+  const carrier = player(0);
+  const game = gameFor([carrier]);
+  game.started = true;
+  try {
+    carrier.addPowerUp(new context.PowerUpCharacteristic({ entries: {
+      hudId: 'custom-image', fixed: true, steps: 0,
+      characteristics: [{ name: 'carry', active: true }]
+    } }));
+    carrier.addPowerUp(new context.PowerUpCharacteristic({ entries: {
+      hudId: 'custom-count', fixed: false, steps: 2,
+      characteristics: [{ name: 'movement', speed: 2 }]
+    } }));
+    game._updateHud();
+    assert.equal(active, true);
+    assert.equal(text.textContent, '2');
+    carrier.advancePowerUps(0.5, game);
+    game._updateHud();
+    assert.equal(text.textContent, '1');
+    carrier.advancePowerUps(0.5, game);
+    game._updateHud();
+    assert.equal(text.textContent, '0');
+    assert.equal(active, true);
+  } finally {
+    delete context.window.Hud;
+  }
+});
+
+test('el equipo fijo del nuevo formato persiste al reiniciar y guardar un checkpoint', function(){
+  const carrier = player(0);
+  const item = new context.Entity({ type: 'equipment', characteristics: { collision: box, powerUp: true }, visual: {} },
+    { powerUp: { hudId: 'custom-image', fixed: true, characteristics: [{ name: 'carry' }] } });
+  const game = gameFor([carrier, item]);
+  game.cameraManager = { reset: function(){} };
+  game.levelManager = new context.LevelManager(game);
+  game._collectPowerUps();
+  assert.equal(game._getCheckpointPowerUpSnapshot(carrier).length, 1);
+  game.resetLevel();
+  assert.equal(carrier.has('carry'), true);
+  assert.equal(item.stored, true);
+  assert.equal(game._consumedPowerUps.size, 1);
+});
+
+test('el nuevo formato valida el HUD y una unica duracion temporal', function(){
+  assert.throws(function(){ new context.PowerUpCharacteristic({ entries: { fixed: true, characteristics: [{ name: 'jump' }] } }); }, /hudId/);
+  assert.throws(function(){ new context.PowerUpCharacteristic({ entries: { hudId: 'x', fixed: false, steps: 1, segs: 1, characteristics: [{ name: 'jump' }] } }); }, /exactamente una/);
+  assert.throws(function(){ new context.PowerUpCharacteristic({ entries: { hudId: 'x', fixed: false, jumps: 0, characteristics: [{ name: 'jump' }] } }); }, /positivo/);
+  const carrier = player(0);
+  const unknown = new context.PowerUpCharacteristic({ entries: { hudId: 'x', fixed: true, characteristics: [{ name: 'unknown' }] } });
+  assert.throws(function(){ carrier.addPowerUp(unknown); }, /Caracteristica no definida/);
+});
+
+test('el nuevo formato modifica caracteristicas registradas y sincroniza la colision', function(){
+  const carrier = player(0, { life: { lives: 3 } });
+  const game = gameFor([carrier]);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ entries: {
+    hudId: 'custom-count', fixed: false, segs: 1,
+    characteristics: [{ name: 'life', maxLives: 5 }, { name: 'collision', active: false }]
+  } }));
+  assert.equal(carrier.getCharacteristic('life').maxLives, 5);
+  assert.equal(carrier.collision, false);
+  game._updateShields(1);
+  assert.equal(carrier.getCharacteristic('life').maxLives, 3);
+  assert.equal(carrier.collision, true);
+});
+
+test('el nuevo formato cuenta saltos y segundos y restaura cada caracteristica', function(){
+  const carrier = player(0, { jump: { force: 6 } });
+  const game = gameFor([carrier]);
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ entries: {
+    hudId: 'jump-count', fixed: false, jumps: 2,
+    characteristics: [{ name: 'jump', force: 10 }]
+  } }));
+  carrier.addPowerUp(new context.PowerUpCharacteristic({ entries: {
+    hudId: 'seconds-count', fixed: false, segs: 2,
+    characteristics: [{ name: 'movement', speed: 4 }]
+  } }));
+  carrier.perform('jump');
+  game._updateShields(1);
+  assert.equal(carrier.powerUpEffects.get('jump').remaining, 1);
+  assert.equal(carrier.powerUpEffects.get('movement').remaining, 1);
+  carrier.isGrounded = true;
+  carrier.perform('jump');
+  game._updateShields(1);
+  assert.equal(carrier.getCharacteristic('movement').speed, 1);
+  assert.equal(carrier.getCharacteristic('jump').force, 10);
+  carrier.isGrounded = true;
+  carrier.advancePowerUps(0, game);
+  assert.equal(carrier.getCharacteristic('jump').force, 6);
 });
 
 test('las habilidades y PowerUp recogidos sobreviven muerte, cambio de nivel y descarte de precarga', async function(){

@@ -6,13 +6,14 @@
       "life": { "lives": 3 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
       "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
-      "hurt": { "stamina": 1 },
+      "hurt": { "stamina": 1 }, 
       "collision": [
         { "boundingBox": { "width": 0.9, "height": 1.95, "depth": 0.9 } }
       ],
-      "carry": true,
-      "jump": { "height": 1.2, "distance": 0.5 },
-      "planning": false,
+      "carry": { "active": false  },
+      "jump": { "active": false},
+      "planning": { "active": false}, 
+      "shield": { "active": false }, 
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
         "walk": { "clip": "Walk", "speed": 1, "loop": true },

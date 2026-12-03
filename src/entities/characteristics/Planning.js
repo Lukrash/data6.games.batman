@@ -2,11 +2,11 @@
   function PlanningCharacteristic(options){
     options = options || {};
     this.jumpAngle = options.jumpAngle === undefined ? null : Number(options.jumpAngle);
-    if(this.jumpAngle !== null && !window.JumpCharacteristic.isValidAngle(this.jumpAngle)){
+    if(this.jumpAngle !== null && (!Number.isFinite(this.jumpAngle) || this.jumpAngle <= 0 || this.jumpAngle > 90)){
       throw new Error('Angulo invalido para planning: ' + options.jumpAngle);
     }
   }
-  PlanningCharacteristic.isEnabled = function(value){ return value === true; };
+  PlanningCharacteristic.isEnabled = function(value){ return value === true || !!value && typeof value === 'object'; };
   PlanningCharacteristic.resolveMovementDirection = function(entity, direction){
     const jump = entity.getCharacteristic('jump');
     const phase = jump && jump.getPhase(entity);

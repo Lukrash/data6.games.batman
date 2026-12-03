@@ -10,7 +10,7 @@
   }
   ShieldCharacteristic.isEnabled = function(value){ return value !== false; };
   ShieldCharacteristic.isProtecting = function(entity){
-    const shield = entity.getCharacteristic('shield');
+    const shield = entity.has('shield') ? entity.getCharacteristic('shield') : null;
     return !!shield && (shield.remaining === -1 || shield.remaining > 0);
   };
   ShieldCharacteristic.prototype.update = function(dt){
@@ -19,8 +19,6 @@
       if(this.remaining < 1e-9) this.remaining = 0;
     }
   };
-  ShieldCharacteristic.prototype.isExpired = function(){ return this.remaining === 0; };
-  ShieldCharacteristic.prototype.getPowerUpOptions = function(){ return { seconds: this.remaining }; };
   ShieldCharacteristic.prototype.preservePowerUpStateOnReset = true;
   ShieldCharacteristic.prototype.resetState = function(){ this.remaining = this.seconds; };
   window.ShieldCharacteristic = ShieldCharacteristic;
