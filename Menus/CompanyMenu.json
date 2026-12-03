@@ -1,0 +1,29 @@
+{
+  "id": "CompanyMenu",
+  "type": "timer",
+  "timer": {
+    "duration": 4000,
+    "action": { "name": "goToMenu", "menu": "BrandOldMenu" }
+  },
+  "visibleInitially": true,
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/Data6Background.webp",
+    "fit": "cover",
+    "objectPosition": "center"
+  },
+  "entities": [
+    {
+      "id": "year",
+      "type": "text",
+      "text": "presented...",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "90%", "anchorX": 50, "anchorY": 50 }
+    }
+  ]
+}

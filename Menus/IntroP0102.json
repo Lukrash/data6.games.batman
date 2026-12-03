@@ -1,6 +1,11 @@
 {
   "id": "IntroP0102",
+  "type": "timer",
   "position": { "x": "0", "y": "0" },
+  "timer": {
+    "duration": 10000,
+    "action": { "name": "goToMenu", "menu": "IntroP0103" }
+  },
   "background": {
     "src": "../Assets/Menus/BatmanBackground.webp",
     "fit": "cover",
@@ -8,46 +13,47 @@
   },
   "entities": [
     {
-      "id": "title",
+      "id": "Title",
       "type": "text",
-      "text": "Batman se esta preparando",
-      "fontFamily": "PressStart2P-Regular",
+      "text": "Batman is on the hunt!",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
       "textAlign": "center",
-      "position": { "x": "50%", "y": "14%", "anchorX": 50, "anchorY": 50 }
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "15%", "anchorX": 50, "anchorY": 50 }
+    }, 
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "220px",
+      "zIndex": 1,
+      "position": { "x": "50%", "y": "15%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "Intro02",
+      "id": "IntroP0102",
       "type": "image",
       "src": "../Assets/Menus/Intro02.webp",
       "alt": "Intro02",
-      "width": "600px",
-      "zIndex": 2,
+      "width": "500px",
+      "zIndex": 0,
       "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "story",
       "type": "text",
-      "text": "El Joker y Riddler harán todo lo que puedan por impedir que Batman recupere las piezas del Batcraft.\nPara ello pondrán en tu camino varios matones y obstáculos.",
-      "fontSize": "20px",
-      "fontFamily": "PressStart2P-Regular",
+      "text": "Batman follows the trail of the villains through Gotham's dark alleys and hidden passages.",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "zIndex": 2,
       "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "previous",
-      "type": "button",
-      "label": "Anterior",
-      "action": { "name": "goToMenu", "menu": "IntroP0101" },
-      "position": { "x": "28%", "y": "82%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "next",
-      "type": "button",
-      "label": "Siguiente",
-      "action": { "name": "goToMenu", "menu": "IntroP0103" },
-      "position": { "x": "65%", "y": "82%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

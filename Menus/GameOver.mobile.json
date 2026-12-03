@@ -26,7 +26,7 @@
       "id": "main-menu",
       "type": "button",
       "label": "Menú principal",
-      "action": { "name": "goToMenu", "menu": "main-menu" },
+      "action": { "name": "goToMenu", "menu": "MainMenu" },
       "position": { "x": "50%", "y": "78%", "anchorX": 50, "anchorY": 50 }
     }
   ]

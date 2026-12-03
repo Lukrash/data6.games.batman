@@ -183,7 +183,7 @@ test('los nuevos menús forman una ruta navegable desde el menú principal', fun
     if(timerAction && timerAction.name === 'goToMenu') assert.ok(configs.has(timerAction.menu), timerAction.menu);
   }
 
-  const mainMenuTargets = configs.get('main-menu').entities
+  const mainMenuTargets = configs.get('MainMenu').entities
     .filter(function(entity){ return entity.action && entity.action.name === 'goToMenu'; })
     .map(function(entity){ return entity.action.menu; });
   assert.ok(mainMenuTargets.includes('Controls'));
@@ -195,8 +195,8 @@ test('los nuevos menús forman una ruta navegable desde el menú principal', fun
     const targets = config.entities
       .filter(function(entity){ return entity.action && entity.action.name === 'goToMenu'; })
       .map(function(entity){ return entity.action.menu; });
+    if(config.type === 'timer' && config.timer.action.name === 'goToMenu') targets.push(config.timer.action.menu);
     if(page < 4) assert.ok(targets.includes('IntroP010' + (page + 1)));
-    if(page > 1) assert.ok(targets.includes('IntroP010' + (page - 1)));
   }
 });
 
@@ -206,7 +206,7 @@ test('startGame queda registrado en todos los menús, incluida IntroP0104', func
   const mainMenu = { setAction: function(){} };
   const gameOverMenu = { setAction: function(){} };
   const manager = {
-    get: function(id){ return id === 'main-menu' ? mainMenu : gameOverMenu; },
+    get: function(id){ return id === 'MainMenu' ? mainMenu : id === 'GameOver' ? gameOverMenu : undefined; },
     setAction: function(name, handler){ handlers[name] = handler; }
   };
   const context = vm.createContext({
@@ -226,9 +226,61 @@ test('startGame queda registrado en todos los menús, incluida IntroP0104', func
   assert.equal(game.startedLevel, 'P01R001');
 });
 
+for(const mobile of [false, true]){
+  test('la introducción inicia la partida con los menús reales' + (mobile ? ' en móvil' : ' en escritorio'), function(){
+    const scheduled = [];
+    const Menu = loadMenu([], {
+      setTimeout:function(handler){ scheduled.push(handler); return scheduled.length; },
+      clearTimeout:function(){}
+    });
+    const managerSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
+      .replace("import { Menu } from './Menu.js';", '')
+      .replace('export class MenuManager', 'class MenuManager');
+    function Game(){}
+    const helper = { getCookie:function(){ return null; }, deleteCookie:function(){} };
+    const context = vm.createContext({ Menu, window:{ Game, Helper:helper }, console });
+    const MenuManager = vm.runInContext(managerSource + '\nMenuManager', context);
+    const manager = new MenuManager();
+    const manifest = readJson(path.join(__dirname, '..', 'Menus', 'menus.json'));
+    for(const entry of manifest.menus){
+      const filename = mobile && entry.mobileFile ? entry.mobileFile : entry.file;
+      manager.register(entry.id, new Menu(readJson(path.join(__dirname, '..', 'Menus', filename))));
+    }
+    context.window.MenuManager = manager;
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'GameLifecycle.js'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Checkpoint.js'), 'utf8'), context);
+    context.CheckpointCharacteristic = context.window.CheckpointCharacteristic;
+    const level = { name:'P01R001' };
+    const game = Object.assign(new Game(), {
+      started:false,
+      gameOver:false,
+      entities:[],
+      levelManager:{ getLevel:function(name){ return name === level.name ? level : null; } },
+      cameraManager:{ controls:{} },
+      loadLevel:function(name){ this.loadedLevel = name; },
+      _setNavigationEnabled:function(enabled){ this.navigationEnabled = enabled; },
+      _scheduleTick:function(){ this.tickScheduled = true; }
+    });
+    game._initializeMenus();
+    context.CheckpointCharacteristic.initialize(game);
+    assert.equal(game.mainMenu.entityElements.get('continue-checkpoint').hidden, true);
+
+    manager.goToMenu('IntroP0101');
+    for(let page = 1; page <= 3; page++) scheduled.shift()();
+    assert.equal(manager.get('IntroP0104').element['aria-hidden'], 'false');
+    manager.get('IntroP0104').entityElements.get('Play').click();
+
+    assert.equal(game.loadedLevel, 'P01R001');
+    assert.equal(game.started, true);
+    assert.equal(game.navigationEnabled, true);
+    assert.equal(game.tickScheduled, true);
+    assert.equal(manager.get('IntroP0104').element['aria-hidden'], 'true');
+  });
+}
+
 test('el portal detiene la partida, abre el menú y permite empezar otra partida', function(){
   function Game(){}
-  const menus = new Map(['main-menu', 'game-over', 'Credits'].map(function(id){
+  const menus = new Map(['MainMenu', 'GameOver', 'Credits'].map(function(id){
     return [id, {
       visible:false,
       show:function(){ this.visible = true; },
@@ -268,8 +320,8 @@ test('el portal detiene la partida, abre el menú y permite empezar otra partida
     controlledEntity:player,
     level,
     startLevelName:'Start',
-    mainMenu:menus.get('main-menu'),
-    gameOverMenu:menus.get('game-over'),
+    mainMenu:menus.get('MainMenu'),
+    gameOverMenu:menus.get('GameOver'),
     cameraManager:{ controls:{ enabled:true } },
     levelManager:{
       getLevel:function(name){ return name === 'Start' ? level : null; },
@@ -355,8 +407,8 @@ test('navegar al menú principal oculta el menú anterior', function(){
     _setNavigationEnabled:function(){},
     resetLevel:function(){}
   });
-  game.goToMenu('main-menu');
-  assert.equal(selected, 'main-menu');
+  game.goToMenu('MainMenu');
+  assert.equal(selected, 'MainMenu');
   assert.equal(game.started, false);
   assert.equal(game.levelTransitioned, true);
 });

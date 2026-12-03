@@ -1,96 +1,86 @@
 {
-  "id": "main-menu",
+  "id": "MainMenu",
   "position": { "x": "0", "y": "0" },
   "background": {
     "src": "../Assets/Menus/BatmanBackground.webp",
     "fit": "cover",
     "objectPosition": "center"
   },
-  "visibleInitially": true,
   "entities": [
     {
-      "id": "authors",
+      "id": "PlayTheGame",
       "type": "text",
-      "text": "Created by",
-      "fontSize": "20px",
+      "text": "Play the game",
+      "fontSize": "50px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "10%", "y": "5%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "IntroP0101" }
     },
     {
-      "id": "author-name-Ritman",
+      "id": "Controls",
       "type": "text",
-      "text": "Jon Ritman",
-      "fontSize": "30px",
+      "text": "Controls",
+      "fontSize": "50px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "15%", "y": "10%", "anchorX": 50, "anchorY": 50 },
-      "action": { "name": "startGame", "level": "P01R023" }
-    },
+      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "Controls" }
+    },  
     {
-      "id": "author-name-Drummond",
+      "id": "Credits",
       "type": "text",
-      "text": "Bernie Drummond",
-      "fontSize": "30px",
+      "text": "Credits",
+      "fontSize": "50px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "20%", "y": "20%", "anchorX": 50, "anchorY": 50 }
-    },
+      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "Credits" }
+    },  
+    {
+      "id": "continue-checkpoint",
+      "type": "text",
+      "text": "Continue",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "hiddenInitially": true,
+      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 },
+      "action": "continueCheckpoint"
+    }, 
+    {
+      "id": "Title",
+      "type": "text",
+      "text": "BATMAN",
+      "fontSize": "100px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "zIndex": 1,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    }, 
     {
       "id": "logo",
       "type": "image",
       "src": "../Assets/Hud/logoBatman.webp",
       "alt": "Batman",
-      "width": "320px",
-      "zIndex": 2,
-      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 },
-      "action": { "name": "startGame", "level": "P01R027" }
-    },
-    {
-      "id": "start",
-      "type": "button",
-      "label": "Empezar juego",
-      "action": { "name": "startGame", "level": "P01R027" },
-      "position": { "x": "50%", "y": "42%", "anchorX": 50, "anchorY": 50 },
-      "src": "../Assets/Hud/logoBatman.webp"
-    },
-    {
-      "id": "intro",
-      "type": "button",
-      "label": "Introducción",
-      "action": { "name": "goToMenu", "menu": "IntroP0101" },
-      "position": { "x": "50%", "y": "54%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "controls",
-      "type": "button",
-      "label": "Controles",
-      "action": { "name": "goToMenu", "menu": "Controls" },
-      "position": { "x": "50%", "y": "66%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "credits",
-      "type": "button",
-      "label": "Créditos",
-      "action": { "name": "goToMenu", "menu": "Credits" },
-      "position": { "x": "50%", "y": "78%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "continue-checkpoint",
-      "type": "button",
-      "label": "Continuar",
-      "action": "continueCheckpoint",
-      "hiddenInitially": true,
-      "position": { "x": "50%", "y": "90%", "anchorX": 50, "anchorY": 50 }
+      "width": "420px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

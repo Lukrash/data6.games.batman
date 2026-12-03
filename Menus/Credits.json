@@ -8,27 +8,88 @@
   },
   "entities": [
     {
-      "id": "title",
+      "id": "Title",
       "type": "text",
-      "text": "Créditos",
-      "position": { "x": "50%", "y": "25%", "anchorX": 50, "anchorY": 50 }
-    },
-    {
-      "id": "credits-text",
-      "type": "text",
-      "text": "data6.games.batman\n\nGracias por jugar",
-      "fontSize": "26px",
-      "lineHeight": 1.6,
+      "text": "CREDITS",
+      "fontSize": "80px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
-      "position": { "x": "50%", "y": "52%", "anchorX": 50, "anchorY": 50 }
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "back",
-      "type": "button",
-      "label": "Volver",
-      "action": { "name": "goToMenu", "menu": "main-menu" },
-      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 }
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "420px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "DEV & DESIGN 3D",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "LUCAS CHICHARRO",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "45%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool1",
+      "type": "text",
+      "text": "TOOLS",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "GITHUB COPILOT",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Volver",
+      "type": "text",
+      "text": "Back",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "MainMenu" }
     }
   ]
 }

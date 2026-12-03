@@ -27,7 +27,7 @@
       "id": "back",
       "type": "button",
       "label": "Volver",
-      "action": { "name": "goToMenu", "menu": "main-menu" },
+      "action": { "name": "goToMenu", "menu": "MainMenu" },
       "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 }
     }
   ]

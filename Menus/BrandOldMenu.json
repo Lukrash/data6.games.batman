@@ -1,0 +1,53 @@
+{
+  "id": "BrandOldMenu",
+  "type": "timer",
+  "timer": {
+    "duration": 5000,
+    "action": { "name": "goToMenu", "menu": "BrandNewMenu" }
+  },
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/OldCover.webp",
+    "fit": "cover",
+    "objectPosition": "center"
+  },
+  "entities": [
+    {
+      "id": "Idea",
+      "type": "text",
+      "text": "original idea by",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "20%", "y": "5%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Idea1",
+      "type": "text",
+      "text": "Jon Ritman\n&\nBernie Drummond",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "20%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Idea2",
+      "type": "text",
+      "text": "- 1989 -",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "20%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    }
+  ]
+}

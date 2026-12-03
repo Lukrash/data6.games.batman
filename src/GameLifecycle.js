@@ -4,12 +4,12 @@
   if(!Game) throw new Error('Game no encontrado para GameLifecycle');
   Game.prototype._initializeMenus = function(){
     const self = this;
-    this.gameOverMenu = window.MenuManager && window.MenuManager.get('game-over');
-    if(!this.gameOverMenu) throw new Error('Men? game-over no encontrado');
+    this.gameOverMenu = window.MenuManager && window.MenuManager.get('GameOver');
+    if(!this.gameOverMenu) throw new Error('Menú GameOver no encontrado');
     this.gameOverMenu.setAction('restartGame', function(){ self.restartGame(); });
     this.gameOverMenu.setAction('goToMainMenu', function(){ self.goToMainMenu(); });
-    this.mainMenu = window.MenuManager && window.MenuManager.get('main-menu');
-    if(!this.mainMenu) throw new Error('Men? principal no encontrado');
+    this.mainMenu = window.MenuManager && window.MenuManager.get('MainMenu');
+    if(!this.mainMenu) throw new Error('Menú principal no encontrado');
     window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
     window.MenuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
   };
@@ -40,11 +40,11 @@
     this._setNavigationEnabled(false);
     for(const entity of this.entities) entity.resetLife();
     this.resetLevel();
-    window.MenuManager.goToMenu('main-menu');
+    window.MenuManager.goToMenu('MainMenu');
   };
   // Navega a otro menú y reinicia el estado al volver al menú principal.
   Game.prototype.goToMenu = function(menuName){
-    if(menuName === 'main-menu'){
+    if(menuName === 'MainMenu'){
       const wasStarted = this.started;
       this.goToMainMenu();
       if(wasStarted){
