@@ -26,14 +26,57 @@
       "type": "image",
       "src": "../Assets/Hud/logoBatman.webp",
       "alt": "Batman",
-      "width": "320px",
+      "width": "420px",
       "zIndex": 1,
       "position": { "x": "50%", "y": "15%", "anchorX": 50, "anchorY": 50 }
     },
     {
+      "id": "Tool1",
+      "type": "text",
+      "text": "MISSION: recovery Batman's equipment",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/BatBag.webp",
+      "alt": "BatBag",
+      "width": "50px",
+      "zIndex": 1,
+      "position": { "x": "40%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
       "id": "story",
       "type": "text",
-      "text": "first of all, recovery the missing pieces of Batman's equipment",
+      "text": "BAT-BAG",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "zIndex": 2,  
+      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/BatBoots.webp",
+      "alt": "BatBoots",
+      "width": "50px",
+      "zIndex": 1,
+      "position": { "x": "40%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "story",
+      "type": "text",
+      "text": "BAT-BOOTS",
       "fontSize": "40px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
@@ -43,9 +86,51 @@
       "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
     },
     {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/BatThruster.webp",
+      "alt": "BatThruster",
+      "width": "50px",
+      "zIndex": 1,
+      "position": { "x": "40%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "story",
+      "type": "text",
+      "text": "BAT-THRUSTERS",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "zIndex": 2,  
+      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/BatBelt.webp",
+      "alt": "BatBelt",
+      "width": "50px",
+      "zIndex": 1,
+      "position": { "x": "40%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "story",
+      "type": "text",
+      "text": "BAT-BELT",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "zIndex": 2,  
+      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
       "id": "Play",
       "type": "text",
-      "text": "push here to play!",
+      "text": "LET'S GO!",
       "fontSize": "70px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,

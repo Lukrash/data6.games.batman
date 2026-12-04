@@ -32,14 +32,15 @@
     {
       "id": "story",
       "type": "text",
-      "text": "Congratulations! You have completed chapter one.",
+      "text": "Congratulations! You have completed the mission.",
       "fontSize": "40px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
+      "color": "#ffd400",
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "25%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "statRooms",
