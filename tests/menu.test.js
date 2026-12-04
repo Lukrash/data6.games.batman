@@ -20,7 +20,7 @@ function createElement(tagName){
   };
 }
 
-function loadMenu(bodyElements, timers){
+function loadMenu(bodyElements, timers, documentEvents){
   const deviceConfigSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'DeviceConfig.js'), 'utf8')
     .replace('export function resolveDeviceConfig', 'function resolveDeviceConfig');
   const menuSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'Menu.js'), 'utf8')
@@ -29,7 +29,9 @@ function loadMenu(bodyElements, timers){
   return vm.runInNewContext(deviceConfigSource + '\n' + menuSource + '\nMenu', {
     document: {
       createElement,
-      body: { appendChild: function(element){ bodyElements.push(element); } }
+      body: { appendChild: function(element){ bodyElements.push(element); } },
+      addEventListener: function(type, handler){ if(documentEvents) documentEvents.add(type, handler); },
+      removeEventListener: function(type, handler){ if(documentEvents) documentEvents.remove(type, handler); }
     },
     window: {
       IsMobileDevice: false,
@@ -148,6 +150,65 @@ test('un menú timer navega al terminar y cancela el temporizador al ocultarse',
   assert.equal(scheduled.length, 2);
   menu.hide();
   assert.deepEqual(cancelled, [2]);
+});
+
+test('los menús timer avanzan con clic o espacio y limpian sus controles al ocultarse', function(){
+  const scheduled = [];
+  const cancelled = [];
+  const listeners = new Set();
+  const Menu = loadMenu([], {
+    setTimeout: function(handler){ scheduled.push(handler); return scheduled.length; },
+    clearTimeout: function(id){ cancelled.push(id); }
+  }, {
+    add: function(type, handler){ if(type === 'keydown') listeners.add(handler); },
+    remove: function(type, handler){ if(type === 'keydown') listeners.delete(handler); }
+  });
+  const menu = new Menu({
+    id: 'timed-menu',
+    type: 'timer',
+    timer: { duration: 2500, action: { name: 'goToMenu', menu: 'next' } }
+  });
+  let transitions = 0;
+  menu.setAction('goToMenu', function(parameters){
+    assert.equal(parameters.menu, 'next');
+    transitions++;
+  });
+  function keydown(event){
+    for(const handler of [...listeners]) handler(event);
+  }
+
+  menu.show();
+  keydown({ key: 'Enter' });
+  keydown({ key: ' ', repeat: true });
+  keydown({ key: ' ', defaultPrevented: true });
+  keydown({ key: ' ', target: { closest: function(){ return {}; } } });
+  assert.equal(transitions, 0);
+  let prevented = false;
+  keydown({ key: ' ', preventDefault: function(){ prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(transitions, 1);
+  assert.deepEqual(cancelled, [1]);
+  assert.equal(listeners.size, 0);
+  menu.element.click();
+  assert.equal(transitions, 1);
+
+  menu.show();
+  menu.element.click();
+  assert.equal(transitions, 2);
+  assert.deepEqual(cancelled, [1, 2]);
+  assert.equal(listeners.size, 0);
+
+  menu.show();
+  menu.hide();
+  keydown({ key: ' ', preventDefault: function(){ throw new Error('menú oculto'); } });
+  menu.element.click();
+  assert.equal(transitions, 2);
+  assert.deepEqual(cancelled, [1, 2, 3]);
+
+  menu.show();
+  scheduled[3]();
+  assert.equal(transitions, 3);
+  assert.equal(listeners.size, 0);
 });
 
 test('todos los fondos e imágenes declarados en los menús existen', function(){

@@ -64,7 +64,7 @@
       "id": "Title",
       "type": "text",
       "text": "BATMAN",
-      "fontSize": "100px",
+      "fontSize": "200px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",

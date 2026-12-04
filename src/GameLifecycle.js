@@ -13,6 +13,21 @@
     window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
     window.MenuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
   };
+  // Pasa las estadísticas al menú; cada texto con "stat" en su JSON recibe su valor.
+  Game.prototype._showRunStats = function(menu){
+    if(!this.runStats || !menu) return;
+    const summary = this.runStats.getSummary();
+    menu.setStats({
+      rooms: summary.roomCount,
+      roomList: summary.visitedRooms.join(', '),
+      time: summary.elapsedTime,
+      seconds: Math.floor(summary.elapsedSeconds),
+      powerUps: summary.powerUpCount,
+      powerUpList: summary.powerUps.join(', '),
+      completion: summary.completionPercent,
+      summary: 'Rooms visited: ' + summary.roomCount + '\nTime: ' + summary.elapsedTime + '\nPower-ups: ' + summary.powerUpCount + '\nCompleted: ' + summary.completionPercent + '%'
+    });
+  };
   Game.prototype.loadLevel = function(levelName, position, direction, options){
     return this.levelManager.loadLevel(levelName, position, direction, options);
   };
@@ -23,6 +38,7 @@
     if(checkpoint) return CheckpointCharacteristic.restore(this, checkpoint);
     this.gameOver = false;
     this.gameOverMenu.hide();
+    if(this.runStats) this.runStats.reset();
     if(this.startLevelName) this.loadLevel(this.startLevelName);
     for(const entity of this.entities) entity.resetLife();
     this.resetLevel();
@@ -53,6 +69,7 @@
       }
       return;
     }
+    if(menuName === 'EndGame') this._showRunStats(window.MenuManager.get(menuName));
     window.MenuManager.goToMenu(menuName);
     if(this.started){
       this.started = false;
@@ -71,6 +88,7 @@
   Game.prototype.start = function(levelName){
     if(this.started || this.gameOver) return;
     CheckpointCharacteristic.startNewGame(this);
+    if(this.runStats){ this.runStats.reset(); this.runStats.visitRoom(this.currentLevelName || (this.level && this.level.name)); }
     const previousStartLevel = this.startLevelName;
     const levelToLoad = levelName || previousStartLevel;
     this.startLevelName = levelToLoad || (this.level && this.level.name);

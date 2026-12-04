@@ -67,6 +67,7 @@
         } else {
           this._consumedPowerUps.add(key);
         }
+        if(this.runStats) this.runStats.collectPowerUp((item.definition && (item.definition.name || item.definition.type)) || 'powerUp', key);
         item.stored = true;
         this.scene.remove(item.group);
         this._spawnPickupSmoke(itemPosition);

@@ -22,6 +22,7 @@
     this._doorBounceContact = null;
     this._consumedPowerUps = new Set();
     this._pendingEquipmentPowerUps = new Map();
+    this.runStats = typeof RunStats === 'undefined' ? null : new RunStats(RunStats.countContent(window.Levels, window.EntityDefinitions));
     this.pickupSmokes = [];
 
     // Configuración de las cámaras y los controles delegada en CameraManager

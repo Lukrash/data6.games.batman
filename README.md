@@ -1,4 +1,35 @@
 # Batman - Isométrico
+
+## Menús temporizados
+
+Los menús de tipo `timer` avanzan al finalizar su duración o inmediatamente al hacer clic o pulsar espacio. Ambos métodos ejecutan la acción configurada en `timer.action`.
+
+## Estadísticas de la partida en los menús
+
+`RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte) y los PowerUps recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint; al continuar desde un checkpoint no se restaura.
+
+Los menús `GameOver` y `EndGame` reciben los valores justo antes de mostrarse. Para usarlos en cualquier entidad de texto del JSON del menú, añade `"stat": "<clave>"`; el `text` actúa como plantilla y `{value}` se sustituye por el valor:
+
+```json
+{ "id": "statTime", "type": "text", "stat": "time", "text": "Time: {value}",
+  "position": { "x": "50%", "y": "37%", "anchorX": 50, "anchorY": 50 } }
+```
+
+| Clave | Valor |
+|---|---|
+| `rooms` | Número de habitaciones visitadas |
+| `roomList` | Nombres de las habitaciones, separados por comas |
+| `time` | Tiempo en formato mm:ss |
+| `seconds` | Tiempo en segundos |
+| `powerUps` | Número de PowerUps recogidos |
+| `powerUpList` | Nombres de los PowerUps, separados por comas |
+| `completion` | Porcentaje de juego completado (0-100, sin el símbolo %) |
+| `summary` | Las cuatro líneas: habitaciones, tiempo, PowerUps y porcentaje |
+
+El porcentaje es (habitaciones visitadas + PowerUps recogidos) / (total de niveles en `window.Levels` + total de PowerUps definidos en ellos); el 100 % se alcanza visitando todos los niveles y recogiendo todos los PowerUps.
+
+Ver `Menus/GameOver.json` como ejemplo. Los valores los aplica `Menu.setStats` desde `Game._showRunStats`; para mostrarlos en otro menú, llama a `_showRunStats(menu)` antes de mostrarlo.
+
 ## Llamadas del bucle principal
 
 Se muestran las llamadas principales del código del juego, incluidas las condicionales y los callbacks de transición. Las funciones compartidas se desarrollan una sola vez cuando aparecen en el árbol; no se desglosan las funciones de JavaScript, del navegador ni de Three.js.

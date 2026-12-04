@@ -27,6 +27,7 @@
       this.cameraManager.controls.enabled = false;
       this._setNavigationEnabled(false);
       this.mainMenu.hide();
+      this._showRunStats(this.gameOverMenu);
       this.gameOverMenu.show();
       return;
     }

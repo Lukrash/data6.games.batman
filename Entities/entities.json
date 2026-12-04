@@ -3,7 +3,7 @@
     "type" : "player",
     "characteristics": {
       "navigation": true,
-      "life": { "lives": 3 },
+      "life": { "lives": 7 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
       "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
       "hurt": { "stamina": 1 }, 

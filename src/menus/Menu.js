@@ -11,10 +11,20 @@ export class Menu {
     this.element.id = config.id;
     this.element.className = 'menu';
     this.element.setAttribute('aria-hidden', 'true');
+    this.element.addEventListener('click', () => {
+      if(this.timerId !== null) this.runAction(this.config.timer.action);
+    });
+    this.onTimerKeyDown = (event) => {
+      if(event.key !== ' ' || event.repeat || event.defaultPrevented) return;
+      if(event.target && event.target.closest && event.target.closest('.menu-interactive')) return;
+      event.preventDefault();
+      this.runAction(this.config.timer.action);
+    };
     this.applyPosition(this.element, config.position);
     if(config.background) this.createBackground(config.background);
     this.entities = config.entities || [];
     this.entityElements = new Map();
+    this.statElements = [];
     for(const entity of this.entities) this.createEntity(entity);
     document.body.appendChild(this.element);
     if(config.visibleInitially) this.show();
@@ -50,6 +60,14 @@ export class Menu {
     if(entity.whiteSpace !== undefined) element.style.whiteSpace = entity.whiteSpace;
     this.element.appendChild(element);
     if(entity.id) this.entityElements.set(entity.id, element);
+    if(entity.stat) this.statElements.push({ element: element, stat: entity.stat, template: entity.text || '{value}' });
+  }
+  // Rellena los textos con "stat" sustituyendo {value} en su plantilla.
+  setStats(values) {
+    for(const item of this.statElements){
+      if(values[item.stat] === undefined) continue;
+      item.element.textContent = item.template.split('{value}').join(values[item.stat]);
+    }
   }
   makeInteractive(element, action, nativeButton) {
     element.classList.add('menu-interactive');
@@ -123,10 +141,13 @@ export class Menu {
       this.timerId = null;
       this.runAction(timer.action);
     }, timer.duration);
+    document.addEventListener('keydown', this.onTimerKeyDown);
   }
   cancelTimer() {
-    if(this.timerId === null) return;
-    clearTimeout(this.timerId);
-    this.timerId = null;
+    document.removeEventListener('keydown', this.onTimerKeyDown);
+    if(this.timerId !== null){
+      clearTimeout(this.timerId);
+      this.timerId = null;
+    }
   }
 }

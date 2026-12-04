@@ -32,6 +32,54 @@
       "position": { "x": "50%", "y": "15%", "anchorX": 50, "anchorY": 50 }
     },
     {
+      "id": "statRooms",
+      "type": "text",
+      "stat": "rooms",
+      "text": "Rooms visited: {value}",
+      "fontSize": "32px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statTime",
+      "type": "text",
+      "stat": "time",
+      "text": "Time: {value}",
+      "fontSize": "32px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "37%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statPowerUps",
+      "type": "text",
+      "stat": "powerUps",
+      "text": "Power-ups: {value}",
+      "fontSize": "32px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "44%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statCompletion",
+      "type": "text",
+      "stat": "completion",
+      "text": "Completed: {value}%",
+      "fontSize": "32px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "51%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
       "id": "Main",
       "type": "text",
       "text": "main menu",

@@ -45,7 +45,7 @@
     {
       "id": "Play",
       "type": "text",
-      "text": "push to play!",
+      "text": "push here to play!",
       "fontSize": "70px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
@@ -53,7 +53,7 @@
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
       "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 },
-      "action": { "name": "startGame", "level": "P01R001" }
+      "action": { "name": "startGame", "level": "P01R027" }
     }
   ]
 }

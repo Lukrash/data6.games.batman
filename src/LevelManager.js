@@ -59,6 +59,7 @@
     }
     manager.originLevelName = previousName;
     game.currentLevelName = levelName;
+    if(game.runStats) game.runStats.visitRoom(levelName);
     if(game.levelPrewarmer) game.levelPrewarmer.cancel(levelName);
     const preloaded = manager.preloadedLevels.get(levelName);
     if(preloaded) manager.preloadedLevels.delete(levelName);

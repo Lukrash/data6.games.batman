@@ -16,6 +16,15 @@
       "position": { "x": "50%", "y": "35%", "anchorX": 50, "anchorY": 50 }
     },
     {
+      "id": "stats",
+      "type": "text",
+      "stat": "summary",
+      "text": "{value}",
+      "whiteSpace": "pre-line",
+      "textAlign": "center",
+      "position": { "x": "50%", "y": "48%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
       "id": "restart",
       "type": "button",
       "label": "Volver a jugar",
