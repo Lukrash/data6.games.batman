@@ -13,6 +13,13 @@
       || !isNumber(checkpoint.rotation.x) || !isNumber(checkpoint.rotation.y) || !isNumber(checkpoint.rotation.z)
       || !Number.isInteger(checkpoint.lives) || checkpoint.lives <= 0
       || !Array.isArray(checkpoint.powerUps) || !Array.isArray(checkpoint.consumedPowerUps)) return false;
+    if(checkpoint.runStats !== undefined){
+      const stats = checkpoint.runStats;
+      if(!stats || !Array.isArray(stats.visitedRooms) || !stats.visitedRooms.every(function(room){ return typeof room === 'string'; })
+        || !Array.isArray(stats.collectedPowerUpKeys) || !stats.collectedPowerUpKeys.every(function(key){ return typeof key === 'string'; })
+        || !Array.isArray(stats.collectedPowerUps) || !stats.collectedPowerUps.every(function(name){ return typeof name === 'string'; })
+        || !isNumber(stats.elapsedSeconds) || stats.elapsedSeconds < 0) return false;
+    }
     if(checkpoint.entryPoint !== null && checkpoint.entryPoint !== undefined){
       const direction = checkpoint.entryPoint.direction;
       if(direction && (!isNumber(direction.x) || !isNumber(direction.z))) return false;
@@ -60,6 +67,7 @@
     } else {
       game.loadLevel(checkpoint.level);
     }
+    if(game.runStats && checkpoint.runStats) game.runStats.restore(checkpoint.runStats);
     const player = game.controlledEntity;
     if(!player) throw new Error('No se pudo restaurar el jugador del checkpoint');
     const life = player.getCharacteristic('life');
@@ -133,6 +141,7 @@
           : player.getPowerUpSnapshot(),
         consumedPowerUps: Array.from(game._consumedPowerUps || [])
       };
+      if(game.runStats) game.checkpoint.runStats = game.runStats.getSnapshot();
       window.Helper.saveCookie(CHECKPOINT_COOKIE, game.checkpoint);
       if(game.mainMenu) game.mainMenu.setEntityVisible('continue-checkpoint', true);
       if(!game._consumedCheckpoints) game._consumedCheckpoints = new Set();

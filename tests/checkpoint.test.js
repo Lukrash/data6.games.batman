@@ -39,6 +39,7 @@ context.View3dCharacteristic = function(){};
 load('src/entities/Entity.js');
 load('src/entities/EntityFactory.js');
 load('src/Game.js');
+load('src/RunStats.js');
 for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 'GamePhysics', 'GameLoop']){
   load('src/' + name + '.js');
 }
@@ -78,6 +79,10 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
   carrier.addPowerUp(new context.PowerUpCharacteristic({
     entries: [{ characteristic: 'jump', fixed: false, force: 10, steps: 6 }]
   }));
+  const runStats = new context.RunStats({ rooms: 4, powerUps: 2 });
+  runStats.visitRoom('P01R010');
+  runStats.addTime(12.5);
+  runStats.collectPowerUp('BatBelt', 'batbelt-1');
   const savePoint = checkpoint();
   savePoint.setPosition(2, 4, 3);
   const game = Object.create(context.Game.prototype);
@@ -92,7 +97,8 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
       }
     },
     scene: new THREE.Scene(),
-    _consumedCheckpoints: new Set()
+    _consumedCheckpoints: new Set(),
+    runStats: runStats
   });
   game.scene.add(carrier.group, savePoint.group);
 
@@ -111,7 +117,13 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
     rotation: { x: 0.1, y: 0.2, z: 0.3 },
     lives: 2,
     powerUps: [{ characteristic: 'jump', active: true, fixed: false, unit: 'steps', options: { force: 10 }, remaining: 6 }],
-    consumedPowerUps: []
+    consumedPowerUps: [],
+    runStats: {
+      visitedRooms: ['P01R010'],
+      collectedPowerUpKeys: ['batbelt-1'],
+      collectedPowerUps: ['BatBelt'],
+      elapsedSeconds: 12.5
+    }
   });
   assert.equal(savePoint.stored, true);
   assert.equal(savePoint.group.parent, null);
@@ -208,7 +220,13 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
     rotation: { x: 0.1, y: 0.2, z: 0.3 },
     lives: 2,
     powerUps: [{ characteristic: 'jump', active: true, fixed: false, unit: 'steps', options: { force: 10 }, remaining: 6 }],
-    consumedPowerUps: [JSON.stringify(['P01R010', 1])]
+    consumedPowerUps: [JSON.stringify(['P01R010', 1])],
+    runStats: {
+      visitedRooms: ['P01R010', 'P01R011'],
+      collectedPowerUpKeys: ['batbelt-1'],
+      collectedPowerUps: ['BatBelt'],
+      elapsedSeconds: 125.75
+    }
   };
   const resumedPlayer = player();
   const resumedPowerUp = new context.Entity({
@@ -218,10 +236,14 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
     powerUp: [{ characteristic: 'jump', fixed: true, force: 8 }]
   });
   const game = Object.create(context.Game.prototype);
+  const runStats = new context.RunStats({ rooms: 4, powerUps: 2 });
+  runStats.visitRoom('stale-room');
+  runStats.addTime(9);
   let loadedLevel;
   let tickScheduled = false;
   Object.assign(game, {
     checkpoint: savePoint,
+    runStats: runStats,
     gameOver: true,
     started: false,
     gameOverMenu: { hide: function(){} },
@@ -246,6 +268,9 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
   assert.equal(resumedPlayer.getCharacteristic('jump').force, 10);
   assert.equal(resumedPlayer.powerUpEffects.get('jump').remaining, 6);
   assert.equal(game._consumedPowerUps.has(JSON.stringify(['P01R010', 1])), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(runStats.getSummary().visitedRooms)), ['P01R010', 'P01R011']);
+  assert.deepEqual(JSON.parse(JSON.stringify(runStats.getSummary().powerUps)), ['BatBelt']);
+  assert.equal(runStats.getSummary().elapsedSeconds, 125.75);
   game._applyConsumedPowerUps('P01R010');
   assert.equal(resumedPowerUp.stored, true);
   assert.equal(game.gameOver, false);
@@ -262,16 +287,26 @@ test('el menu ofrece continuar solo si existe un checkpoint y ejecuta su restaur
     rotation: { x: 0, y: 0.4, z: 0 },
     lives: 2,
     powerUps: [{ characteristic: 'jump', active: true, fixed: true, unit: null, options: { force: 9 }, remaining: null }],
-    consumedPowerUps: [JSON.stringify(['P01R010', 2])]
+    consumedPowerUps: [JSON.stringify(['P01R010', 2])],
+    runStats: {
+      visitedRooms: ['P01R010', 'P01R011'],
+      collectedPowerUpKeys: ['batbelt-1'],
+      collectedPowerUps: ['BatBelt'],
+      elapsedSeconds: 125.75
+    }
   };
   savedCookies.set('batman-checkpoint', saved);
   const actions = {};
   const visibility = {};
   const resumedPlayer = player();
   const game = Object.create(context.Game.prototype);
+  const runStats = new context.RunStats({ rooms: 4, powerUps: 2 });
+  runStats.visitRoom('stale-room');
+  runStats.addTime(9);
   Object.assign(game, {
     started: false,
     gameOver: false,
+    runStats: runStats,
     mainMenu: {
       setAction: function(name, handler){ actions[name] = handler; },
       setEntityVisible: function(name, visible){ visibility[name] = visible; },
@@ -297,6 +332,10 @@ test('el menu ofrece continuar solo si existe un checkpoint y ejecuta su restaur
   assert.deepEqual(Array.from(resumedPlayer.getPosition().toArray()), [1, 0.5, 2]);
   assert.equal(resumedPlayer.group.rotation.y, 0.4);
   assert.equal(game._consumedPowerUps.has(JSON.stringify(['P01R010', 2])), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(runStats.getSummary().visitedRooms)), ['P01R010', 'P01R011']);
+  assert.equal(runStats.getSummary().elapsedSeconds, 125.75);
+  runStats.collectPowerUp('BatBelt', 'batbelt-1');
+  assert.equal(runStats.getSummary().powerUpCount, 1);
 
   context.CheckpointCharacteristic.startNewGame(game);
   assert.equal(game.checkpoint, null);

@@ -64,7 +64,7 @@ const P01R027 = {
     { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, disappearTrap: { boundingBox: { width: 0.5, height: 0.2, depth: 1, offset: { y: 1 } } } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 3.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //BatBelt
-    { type: 'BatBelt', name: 'BatBelt_X2_Y1_Z1', x: -0.5, y: 4.5, z: 4, width: 1, depth: 1, height: 1, powerUp: { hudId: 'hud-batbelt', fixed: true, characteristics: [{ name: 'gravity', active: true, accelerationDown: 3 }] } },
+    { type: 'BatBelt', name: 'BatBelt_X2_Y1_Z1', x: -0.5, y: 4.5, z: 4, width: 1, depth: 1, height: 1, powerUp: { hudId: 'hud-batbelt', fixed: true, characteristics: [{ name: 'gravity', active: true, accelerationDown: 3 }, { name: 'jump', active: true, height: 1.2, distance: 2 }] } },
     
   ]
 };

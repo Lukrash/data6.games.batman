@@ -62,6 +62,20 @@
         completionPercent: this.getCompletionPercent()
       };
     }
+    getSnapshot(){
+      return {
+        visitedRooms: Array.from(this.visitedRooms),
+        collectedPowerUpKeys: Array.from(this.collectedPowerUpKeys),
+        collectedPowerUps: this.collectedPowerUps.slice(),
+        elapsedSeconds: this.elapsedSeconds
+      };
+    }
+    restore(snapshot){
+      this.visitedRooms = new Set(snapshot.visitedRooms);
+      this.collectedPowerUpKeys = new Set(snapshot.collectedPowerUpKeys);
+      this.collectedPowerUps = snapshot.collectedPowerUps.slice();
+      this.elapsedSeconds = snapshot.elapsedSeconds;
+    }
   }
   window.RunStats = RunStats;
 })();

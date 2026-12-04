@@ -1,12 +1,16 @@
 # Batman - Isométrico
 
+## Pausa
+
+Durante la partida, pulsa Enter para detener el juego. El menú de pausa permite continuar o volver al menú principal; el tiempo de partida y la simulación no avanzan mientras está abierto.
+
 ## Menús temporizados
 
 Los menús de tipo `timer` avanzan al finalizar su duración o inmediatamente al hacer clic o pulsar espacio. Ambos métodos ejecutan la acción configurada en `timer.action`.
 
 ## Estadísticas de la partida en los menús
 
-`RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte) y los PowerUps recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint; al continuar desde un checkpoint no se restaura.
+`RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte) y los PowerUps recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint. Los checkpoints guardan las estadísticas y las restauran al continuar.
 
 Los menús `GameOver` y `EndGame` reciben los valores justo antes de mostrarse. Para usarlos en cualquier entidad de texto del JSON del menú, añade `"stat": "<clave>"`; el `text` actúa como plantilla y `{value}` se sustituye por el valor:
 
@@ -36,7 +40,7 @@ Se muestran las llamadas principales del código del juego, incluidas las condic
 
 ## Checkpoints
 
-Una entidad puede actuar como checkpoint si su definición incluye `"checkpoint": true` y tiene una colisión configurada. Al tocarla, desaparece y se guardan en una cookie el nivel, el punto de entrada por la puerta, las vidas, los PowerUps activos y las recogidas de PowerUp consumidas por el jugador. El menú principal muestra «Continuar» cuando existe un checkpoint válido; las recogidas guardadas no reaparecen al cargarlo. El `BatSignal` de P01R010 está configurado como checkpoint.
+Una entidad puede actuar como checkpoint si su definición incluye `"checkpoint": true` y tiene una colisión configurada. Al tocarla, desaparece y se guardan en una cookie el nivel, el punto de entrada por la puerta, las vidas, los PowerUps activos, las estadísticas y las recogidas de PowerUp consumidas por el jugador. El menú principal muestra «Continuar» cuando existe un checkpoint válido; las recogidas guardadas no reaparecen al cargarlo. El `BatSignal` de P01R010 está configurado como checkpoint.
 
 La característica `CheckpointCharacteristic` gestiona la recogida, la persistencia, la restauración y la conexión con el menú; `Game` delega en ella desde el bucle y el reinicio.
 

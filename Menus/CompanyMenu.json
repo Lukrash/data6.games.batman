@@ -2,7 +2,7 @@
   "id": "CompanyMenu",
   "type": "timer",
   "timer": {
-    "duration": 1000,
+    "duration": 3000,
     "action": { "name": "goToMenu", "menu": "BrandOldMenu" }
   },
   "visibleInitially": true,

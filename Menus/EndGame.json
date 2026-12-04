@@ -97,6 +97,7 @@
       "fontSize": "50px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
+      "color": "#666666",
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",

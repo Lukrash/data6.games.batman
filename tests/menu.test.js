@@ -267,7 +267,7 @@ test('startGame queda registrado en todos los menús, incluida IntroP0104', func
   const mainMenu = { setAction: function(){} };
   const gameOverMenu = { setAction: function(){} };
   const manager = {
-    get: function(id){ return id === 'MainMenu' ? mainMenu : id === 'GameOver' ? gameOverMenu : undefined; },
+    get: function(id){ return id === 'MainMenu' ? mainMenu : id === 'GameOver' || id === 'PauseMenu' ? gameOverMenu : undefined; },
     setAction: function(name, handler){ handlers[name] = handler; }
   };
   const context = vm.createContext({

@@ -5,6 +5,14 @@
   Game.prototype._registerInputHandlers = function(){
     const self = this;
     window.addEventListener('keydown', function(e){
+      if(self.paused) return;
+      if(e.key === 'Enter' && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('.menu-interactive'))){
+        if(!e.repeat && self.started && !self.gameOver){
+          e.preventDefault();
+          self.pauseGame();
+        }
+        return;
+      }
       if(e.key === 'z' || e.key === 'Z'){
         if(!e.repeat) self.debugger.toggle();
         return;

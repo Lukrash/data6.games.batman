@@ -13,6 +13,10 @@
   // Ejecuta un frame de simulación, renderizado y actualización Debug.
   Game.prototype._tick = function(t){
     var dt = Math.min((t - this._last) / 1000, 0.05); this._last = t; this.dt = dt;
+    if(this.paused){
+      this._scheduleTick();
+      return;
+    }
     this.debugger.update(t);
     this._updateHud();
     if(this.levelLoading) return this._continueAfterLevelTransition(t);

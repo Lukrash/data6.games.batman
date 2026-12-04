@@ -63,6 +63,6 @@
   // Muestra el pad solo mientras hay una partida en curso.
   setInterval(function(){
     const game = window.GameInstance;
-    root.hidden = !(game && game.started && !game.gameOver);
+    root.hidden = !(game && game.started && !game.gameOver && !game.paused);
   }, 200);
 })();

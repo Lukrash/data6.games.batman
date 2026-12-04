@@ -11,6 +11,10 @@
       "mobileFile": "GameOver.mobile.json"
     },
     {
+      "id": "PauseMenu",
+      "file": "PauseMenu.json"
+    },
+    {
       "id": "Controls",
       "file": "Controls.json"
     },

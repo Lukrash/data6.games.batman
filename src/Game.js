@@ -19,6 +19,7 @@
     this.level = window.Level1 || { entities: [] }; 
     this.gameOver = false; 
     this.started = false; 
+    this.paused = false;
     this._doorBounceContact = null;
     this._consumedPowerUps = new Set();
     this._pendingEquipmentPowerUps = new Map();

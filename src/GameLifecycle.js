@@ -10,6 +10,9 @@
     this.gameOverMenu.setAction('goToMainMenu', function(){ self.goToMainMenu(); });
     this.mainMenu = window.MenuManager && window.MenuManager.get('MainMenu');
     if(!this.mainMenu) throw new Error('Menú principal no encontrado');
+    this.pauseMenu = window.MenuManager.get('PauseMenu');
+    if(!this.pauseMenu) throw new Error('Menú de pausa no encontrado');
+    this.pauseMenu.setAction('resumeGame', function(){ self.resumeGame(); });
     window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
     window.MenuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
   };
@@ -32,6 +35,22 @@
     return this.levelManager.loadLevel(levelName, position, direction, options);
   };
   Game.prototype.resetLevel = function(){ this.levelManager.resetLevel(); };
+  Game.prototype.pauseGame = function(){
+    if(!this.started || this.gameOver || this.paused) return;
+    this.paused = true;
+    this.cameraManager.controls.enabled = false;
+    this._setNavigationEnabled(false);
+    this.pauseMenu.show();
+  };
+  Game.prototype.resumeGame = function(){
+    if(!this.paused) return;
+    this.paused = false;
+    this.pauseMenu.hide();
+    this._last = performance.now();
+    this.cameraManager.controls.enabled = true;
+    this._setNavigationEnabled(true);
+    this._scheduleTick();
+  };
   // Reinicia la partida completa después de Game Over.
   Game.prototype.restartGame = function(){
     const checkpoint = this.gameOver && this.checkpoint;
@@ -50,6 +69,14 @@
   };
   // Detiene la partida y devuelve la interfaz al menú principal.
   Game.prototype.goToMainMenu = function(){
+    this.paused = false;
+    if(this.smoke){
+      this.smoke.dispose();
+      this.smoke = null;
+      this._smokeCallback = null;
+      this.dying = false;
+      if(this.controlledEntity) this.controlledEntity.group.visible = true;
+    }
     this.gameOver = false;
     this.started = false;
     this.cameraManager.controls.enabled = false;
