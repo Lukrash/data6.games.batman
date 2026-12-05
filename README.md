@@ -417,6 +417,8 @@ python -m http.server 8000
 
 - Live Server sirve los archivos desde `http://127.0.0.1:5500/` (puerto por defecto).
 - Es necesario ejecutar el juego mediante un servidor local porque usa módulos ES e import map.
+- En dispositivos táctiles se bloquean los gestos y desplazamientos del navegador y se intenta activar la pantalla completa con el primer toque. Si el navegador la rechaza o no admite la API (como Safari en iPhone), el juego continúa sin ella. Algunos navegadores pueden ignorar la restricción de zoom por motivos de accesibilidad.
+- El juego no utiliza campos editables, por lo que sus controles no deberían abrir el teclado virtual; el teclado físico sigue disponible.
 - Las referencias principales están en `index.html`:
     - `thirdParty/three.js/three.module.js`
     - `thirdParty/three.js/controls/OrbitControls.js`

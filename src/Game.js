@@ -9,7 +9,8 @@
     const canvas = document.createElement('canvas'); document.body.appendChild(canvas);
     this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio); 
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    // El CSS controla el tamaño visible del canvas; Three.js ajusta solo su resolución.
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.setClearColor(0x171923); 
     this.renderer.shadowMap.enabled = true;
 

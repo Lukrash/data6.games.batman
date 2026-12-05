@@ -120,7 +120,7 @@
   };
   // Actualiza el tamaño del renderizador y la proyección de la cámara activa.
   Game.prototype.onResize = function(){
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.cameraManager.onResize();
   };
   // Oculta los menús y comienza el ciclo de actualización de la partida.
