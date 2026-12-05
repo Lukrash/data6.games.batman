@@ -6,7 +6,6 @@
 
   // Inicializa la escena, la cámara, las entidades, los menús y los controles.
   function Game(){
-    console.log('Game: constructor start');
     const canvas = document.createElement('canvas'); document.body.appendChild(canvas);
     this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio); 

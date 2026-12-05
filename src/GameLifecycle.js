@@ -4,17 +4,29 @@
   if(!Game) throw new Error('Game no encontrado para GameLifecycle');
   Game.prototype._initializeMenus = function(){
     const self = this;
-    this.gameOverMenu = window.MenuManager && window.MenuManager.get('GameOver');
+    const menuManager = window.MenuManager;
+    if(!menuManager) throw new Error('MenuManager no encontrado');
+    this.gameOverMenu = menuManager && menuManager.get('GameOverMenu');
     if(!this.gameOverMenu) throw new Error('Menú GameOver no encontrado');
     this.gameOverMenu.setAction('restartGame', function(){ self.restartGame(); });
     this.gameOverMenu.setAction('goToMainMenu', function(){ self.goToMainMenu(); });
-    this.mainMenu = window.MenuManager && window.MenuManager.get('MainMenu');
+    this.mainMenu = menuManager && menuManager.get('MainMenu');
     if(!this.mainMenu) throw new Error('Menú principal no encontrado');
-    this.pauseMenu = window.MenuManager.get('PauseMenu');
+    this.pauseMenu = menuManager.get('PauseMenu');
     if(!this.pauseMenu) throw new Error('Menú de pausa no encontrado');
     this.pauseMenu.setAction('resumeGame', function(){ self.resumeGame(); });
-    window.MenuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
-    window.MenuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
+    this.cookiesMenu = menuManager.get('Cookies');
+    if(!this.cookiesMenu) throw new Error('Menú Cookies no encontrado');
+    this.cookiesMenu.setAction('acceptGameCookies', function(parameters){
+      CheckpointCharacteristic.chooseCookieConsent(self, true);
+      self.goToMenu(parameters.menu);
+    });
+    this.cookiesMenu.setAction('rejectGameCookies', function(parameters){
+      CheckpointCharacteristic.chooseCookieConsent(self, false);
+      self.goToMenu(parameters.menu);
+    });
+    menuManager.setAction('goToMenu', function(parameters){ self.goToMenu(parameters.menu); });
+    menuManager.setAction('startGame', function(parameters){ self.start(parameters.level); });
   };
   // Pasa las estadísticas al menú; cada texto con "stat" en su JSON recibe su valor.
   Game.prototype._showRunStats = function(menu){

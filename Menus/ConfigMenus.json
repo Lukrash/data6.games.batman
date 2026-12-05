@@ -6,11 +6,6 @@
       "mobileFile": "MainMenu.mobile.json"
     },
     {
-      "id": "GameOver",
-      "file": "GameOver.json",
-      "mobileFile": "GameOver.mobile.json"
-    },
-    {
       "id": "PauseMenu",
       "file": "PauseMenu.json"
     },
@@ -53,6 +48,15 @@
     {
       "id": "EndGame",
       "file": "EndGame.json"
+    },
+    {
+      "id": "GameOverMenu",
+      "file": "GameOverMenu.json",
+      "mobileFile": "GameOverMenu.mobile.json"
+    },
+    {
+      "id": "Cookies",
+      "file": "Cookies.json"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "id": "main-menu",
+  "id": "MainMenu",
   "position": { "x": "0", "y": "0" },
   "background": {
     "src": "../Assets/Menus/BatmanBackground.webp",

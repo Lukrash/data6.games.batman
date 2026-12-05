@@ -3,7 +3,7 @@
   "type": "timer",
   "timer": {
     "duration": 3000,
-    "action": { "name": "goToMenu", "menu": "MainMenu" }
+    "action": { "name": "goToMenu", "menu": "Cookies" }
   },
   "position": { "x": "0", "y": "0" },
   "background": {

@@ -1,5 +1,5 @@
 {
-  "id": "GameOver",
+  "id": "GameOverMenu",
   "position": { "x": "0", "y": "0" },
   "background": {
     "src": "../Assets/Menus/BatmanBackground.webp",

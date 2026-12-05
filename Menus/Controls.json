@@ -121,7 +121,7 @@
     {
       "id": "Dev",
       "type": "text",
-      "text": "CARRY OBJECTS",
+      "text": "PICK UP AND PUT DOWN OBJECTS",
       "fontSize": "40px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,

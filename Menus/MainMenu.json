@@ -17,7 +17,7 @@
       "textAlign": "center",
       "color": "#666666",
       "whiteSpace": "pre-line",
-      "width": "min(760px, 80%)",
+      "width": "20%",
       "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 },
       "action": { "name": "goToMenu", "menu": "IntroP0101" }
     },
@@ -31,7 +31,7 @@
       "textAlign": "center",
       "color": "#666666",
       "whiteSpace": "pre-line",
-      "width": "min(760px, 80%)",
+      "width": "20%",
       "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 },
       "action": { "name": "goToMenu", "menu": "Controls" }
     },  
@@ -45,7 +45,7 @@
       "textAlign": "center",
       "color": "#666666",
       "whiteSpace": "pre-line",
-      "width": "min(760px, 80%)",
+      "width": "20%",
       "position": { "x": "50%", "y": "75%", "anchorX": 50, "anchorY": 50 },
       "action": { "name": "goToMenu", "menu": "Credits" }
     },  
@@ -59,7 +59,7 @@
       "textAlign": "center",
       "color": "#666666",
       "whiteSpace": "pre-line",
-      "width": "min(760px, 80%)",
+      "width": "20%",
       "hiddenInitially": true,
       "position": { "x": "50%", "y": "85%", "anchorX": 50, "anchorY": 50 },
       "action": "continueCheckpoint"
@@ -86,6 +86,18 @@
       "width": "820px",
       "zIndex": 0,
       "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "story",
+      "type": "text",
+      "text": "v.1.0.0",
+      "fontSize": "25px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "zIndex": 2,
+      "position": { "x": "95%", "y": "95%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

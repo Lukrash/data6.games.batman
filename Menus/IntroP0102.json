@@ -15,7 +15,7 @@
     {
       "id": "Title",
       "type": "text",
-      "text": "Batman is on the hunt!",
+      "text": "Some of Batman's things have disappeared",
       "fontSize": "50px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
@@ -30,15 +30,15 @@
       "type": "image",
       "src": "../Assets/Hud/logoBatman.webp",
       "alt": "Batman",
-      "width": "220px",
+      "width": "420px",
       "zIndex": 1,
       "position": { "x": "50%", "y": "15%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "IntroP0102",
+      "id": "IntroP0103",
       "type": "image",
-      "src": "../Assets/Menus/Intro02.webp",
-      "alt": "Intro02",
+      "src": "../Assets/Menus/Intro03.webp",
+      "alt": "Intro03",
       "width": "500px",
       "zIndex": 0,
       "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
@@ -46,14 +46,14 @@
     {
       "id": "story",
       "type": "text",
-      "text": "Batman follows the trail of the villains through Gotham's dark alleys and hidden passages.",
-      "fontSize": "24px",
+      "text": "BATBAG ALLOWS HIM TO CARRY SOME THINGS.\nBATBOOTS ALLOW HIM TO JUMP.\nBATTHUSTER ALLOW HIM TO CHANGE DIRECTION MID-AIR.\nBATBELT ALLOWS YOU TO FALL MORE SLOWLY",
+      "fontSize": "30px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

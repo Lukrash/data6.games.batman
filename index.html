@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Batman - Isométrico (Proyecto)</title>
+    <link rel="icon" href="Assets/Batman.ico" type="image/x-icon">
+    <title>Batman</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -74,7 +75,7 @@
       window.THREE = THREE;
       window.OrbitControls = OrbitControls;
       window.EntityDefinitions = entityDefinitions;
-      const menuManager = await new MenuManager('./Menus/menus.json').load();
+      const menuManager = await new MenuManager('./Menus/ConfigMenus.json').load();
       window.MenuManager = menuManager;
       window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json').load();
 

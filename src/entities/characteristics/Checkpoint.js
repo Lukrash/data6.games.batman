@@ -32,6 +32,7 @@
   };
   CheckpointCharacteristic.readSaved = function(){
     if(!window.Helper) throw new Error('Helper de cookies no encontrado');
+    if(window.Helper.getCookieConsent() !== 'accepted') return null;
     let checkpoint;
     try {
       checkpoint = window.Helper.getCookie(CHECKPOINT_COOKIE);
@@ -45,6 +46,17 @@
     console.error('El checkpoint guardado no tiene un formato valido');
     window.Helper.deleteCookie(CHECKPOINT_COOKIE);
     return null;
+  };
+  CheckpointCharacteristic.chooseCookieConsent = function(game, allowed){
+    if(!window.Helper) throw new Error('Helper de cookies no encontrado');
+    window.Helper.setCookieConsent(allowed);
+    if(allowed){
+      game.checkpoint = CheckpointCharacteristic.readSaved();
+    } else {
+      window.Helper.deleteCookie(CHECKPOINT_COOKIE);
+      game.checkpoint = null;
+    }
+    if(game.mainMenu) game.mainMenu.setEntityVisible('continue-checkpoint', !!game.checkpoint);
   };
   CheckpointCharacteristic.initialize = function(game){
     game._consumedCheckpoints = new Set();
@@ -142,8 +154,11 @@
         consumedPowerUps: Array.from(game._consumedPowerUps || [])
       };
       if(game.runStats) game.checkpoint.runStats = game.runStats.getSnapshot();
-      window.Helper.saveCookie(CHECKPOINT_COOKIE, game.checkpoint);
-      if(game.mainMenu) game.mainMenu.setEntityVisible('continue-checkpoint', true);
+      const canPersistCheckpoint = window.Helper.getCookieConsent() === 'accepted';
+      if(canPersistCheckpoint){
+        window.Helper.saveCookie(CHECKPOINT_COOKIE, game.checkpoint);
+      }
+      if(game.mainMenu) game.mainMenu.setEntityVisible('continue-checkpoint', canPersistCheckpoint);
       if(!game._consumedCheckpoints) game._consumedCheckpoints = new Set();
       game._consumedCheckpoints.add(game._powerUpKey(levelName, index));
       checkpoint.stored = true;

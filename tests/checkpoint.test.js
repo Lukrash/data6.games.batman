@@ -16,10 +16,13 @@ const context = vm.createContext({
 });
 const spawnedSmokes = [];
 const savedCookies = new Map();
+let cookieConsent = 'accepted';
 context.window.Helper = {
   saveCookie: function(name, value){ savedCookies.set(name, value); },
   getCookie: function(name){ return savedCookies.get(name) || null; },
-  deleteCookie: function(name){ savedCookies.delete(name); }
+  deleteCookie: function(name){ savedCookies.delete(name); },
+  getCookieConsent: function(){ return cookieConsent; },
+  setCookieConsent: function(allowed){ cookieConsent = allowed ? 'accepted' : 'rejected'; }
 };
 context.SmokeEffect = function(position){
   this.group = new THREE.Group();
@@ -353,4 +356,108 @@ test('los checkpoints recogidos permanecen ocultos al cargar de nuevo el nivel',
   game._consumedCheckpoints = new Set([JSON.stringify(['A', 1])]);
   game._applyConsumedPowerUps('A');
   assert.equal(savePoint.stored, true);
+});
+
+test('rechazar cookies elimina el checkpoint guardado y oculta continuar', function(){
+  savedCookies.set('batman-checkpoint', { level: 'P01R010' });
+  let continueVisible = true;
+  const game = {
+    mainMenu: { setEntityVisible: function(id, visible){
+      assert.equal(id, 'continue-checkpoint');
+      continueVisible = visible;
+    } }
+  };
+
+  context.CheckpointCharacteristic.chooseCookieConsent(game, false);
+
+  assert.equal(cookieConsent, 'rejected');
+  assert.equal(savedCookies.has('batman-checkpoint'), false);
+  assert.equal(game.checkpoint, null);
+  assert.equal(continueVisible, false);
+  assert.equal(context.CheckpointCharacteristic.readSaved(), null);
+  cookieConsent = 'accepted';
+});
+
+test('sin consentimiento el checkpoint se conserva solo en memoria', function(){
+  cookieConsent = 'rejected';
+  savedCookies.delete('batman-checkpoint');
+  const carrier = player();
+  const savePoint = checkpoint();
+  let continueVisible = true;
+  const game = Object.create(context.Game.prototype);
+  Object.assign(game, {
+    entities: [carrier, savePoint],
+    currentLevelName: 'P01R010',
+    controlledEntity: carrier,
+    levelManager: { entryPoint: null },
+    scene: new THREE.Scene(),
+    _consumedPowerUps: new Set(),
+    mainMenu: { setEntityVisible: function(id, visible){
+      assert.equal(id, 'continue-checkpoint');
+      continueVisible = visible;
+    } }
+  });
+  game.scene.add(carrier.group, savePoint.group);
+
+  context.CheckpointCharacteristic.collect(game);
+
+  assert.ok(game.checkpoint);
+  assert.equal(savedCookies.has('batman-checkpoint'), false);
+  assert.equal(continueVisible, false);
+  cookieConsent = 'accepted';
+  game._updatePickupSmokes(0.65);
+});
+
+test('las acciones de Cookies aplican el consentimiento y navegan al menu indicado', function(){
+  const actions = {};
+  const mainMenuActions = {};
+  let destination;
+  let consentMenuShown = false;
+  const mainMenu = {
+    setAction: function(name, handler){ mainMenuActions[name] = handler; },
+    setEntityVisible: function(){},
+    hide: function(){}
+  };
+  const gameOverMenu = { setAction: function(){} };
+  const pauseMenu = { setAction: function(){} };
+  const cookiesMenu = {
+    setAction: function(name, handler){ actions[name] = handler; },
+    show: function(){ consentMenuShown = true; }
+  };
+  const menus = {
+    MainMenu: mainMenu,
+    GameOverMenu: gameOverMenu,
+    PauseMenu: pauseMenu,
+    Cookies: cookiesMenu
+  };
+  context.window.MenuManager = {
+    get: function(name){ return menus[name]; },
+    setAction: function(name, handler){
+      for(const menu of Object.values(menus)) menu.setAction(name, handler);
+    },
+    goToMenu: function(name){ destination = name; }
+  };
+  cookieConsent = null;
+  const game = Object.assign(Object.create(context.Game.prototype), {
+    entities: [],
+    cameraManager: { controls: {} },
+    _setNavigationEnabled: function(){},
+    resetLevel: function(){}
+  });
+
+  game._initializeMenus();
+  assert.equal(consentMenuShown, false);
+  mainMenuActions.goToMenu({ menu: 'Cookies' });
+  assert.equal(destination, 'Cookies');
+  actions.acceptGameCookies({ menu: 'MainMenu' });
+  assert.equal(cookieConsent, 'accepted');
+  assert.equal(destination, 'MainMenu');
+
+  savedCookies.set('batman-checkpoint', { level: 'P01R010' });
+  actions.rejectGameCookies({ menu: 'MainMenu' });
+  assert.equal(cookieConsent, 'rejected');
+  assert.equal(savedCookies.has('batman-checkpoint'), false);
+  assert.equal(destination, 'MainMenu');
+  cookieConsent = 'accepted';
+  context.window.MenuManager = undefined;
 });

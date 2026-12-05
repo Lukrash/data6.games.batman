@@ -1,0 +1,98 @@
+{
+  "id": "Cookies",
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "opacity": 0.55
+  },
+  "visibleInitially": false,
+  "entities": [
+    {
+      "id": "Title",
+      "type": "text",
+      "text": "COOKIES",
+      "fontSize": "80px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "420px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "WE ARE USING COOKIES ONLY FOR SAVING GAME PROGRESS AND STATS. NEVER SAVE YOUR PERSONAL DATA OR WHATEVER SENSITIVE INFORMATION.",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool3",
+      "type": "text",
+      "text": "YOUR DECISION DOES NOT AFFECT THE GAME EXPERIENCE, BUT IT WILL IMPACT HOW WE HANDLE YOUR GAME DATA.",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "You allow BATMAN saving game cookies?",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "YES",
+      "type": "text",
+      "text": "YES",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "color": "#1B4332",
+      "whiteSpace": "pre-line",
+      "width": "5%",
+      "position": { "x": "40%", "y": "75%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "acceptGameCookies", "menu": "MainMenu" }
+    },
+    {
+      "id": "NO",
+      "type": "text",
+      "text": "NO",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "color": "#6A040F",
+      "whiteSpace": "pre-line",
+      "width": "5%",
+      "position": { "x": "60%", "y": "75%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "rejectGameCookies", "menu": "MainMenu" }
+    }
+  ]
+}

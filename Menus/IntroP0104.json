@@ -33,7 +33,7 @@
     {
       "id": "Tool1",
       "type": "text",
-      "text": "MISSION: recovery Batman's equipment",
+      "text": "Recover Batman's equipment",
       "fontSize": "40px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
@@ -41,7 +41,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "25%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "logo",
