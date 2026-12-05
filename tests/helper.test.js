@@ -55,3 +55,34 @@ test('Helper informa cookies malformadas', function(){
   values.set('broken', '%');
   assert.throws(function(){ context.window.Helper.getCookie('broken'); }, /No se pudo recuperar la cookie/);
 });
+
+test('el cargador inicia checkpoints aunque exista una version antigua de Helper en cache', async function(){
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const loader = html.match(/for \(const source of \[[\s\S]*?\]\) \{\s*await import\(`\.\/src\/\$\{source\}`\);\s*\}/);
+  assert.ok(loader, 'No se encontro el cargador de scripts');
+  let initialized = false;
+  const sandbox = vm.createContext({
+    window: {
+      localStorage: { getItem: function(){ return null; } }
+    },
+    document,
+    load: async function(url){
+      if(url.startsWith('./src/Helper.js')){
+        if(url === './src/Helper.js'){
+          sandbox.window.Helper = { getCookie: function(){ return null; } };
+        } else {
+          vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'Helper.js'), 'utf8'), sandbox);
+        }
+      } else if(url === './src/entities/characteristics/Checkpoint.js'){
+        vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Checkpoint.js'), 'utf8'), sandbox);
+      } else if(url === './src/GameBootstrap.js'){
+        const game = { mainMenu: { setAction: function(){}, setEntityVisible: function(){} } };
+        sandbox.window.CheckpointCharacteristic.initialize(game);
+        assert.equal(game.checkpoint, null);
+        initialized = true;
+      }
+    }
+  });
+  await vm.runInContext('(async function(){' + loader[0].replace('import(`./src/${source}`)', 'load(`./src/${source}`)') + '})()', sandbox);
+  assert.equal(initialized, true);
+});

@@ -1,3 +1,4 @@
+//Helper
 (function(){
   const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
   const COOKIE_CONSENT_KEY = 'batman-cookie-consent';
