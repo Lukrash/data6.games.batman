@@ -1,0 +1,175 @@
+{
+  "id": "Controls",
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "opacity": 0.55
+  },
+  "entities": [
+    {
+      "id": "Title",
+      "type": "text",
+      "text": "CONTROLS",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "200px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "arrow_up",
+      "type": "image",
+      "src": "../Assets/Pad/arrow-up.svg",
+      "alt": "Arrows_UP",
+      "width": "20px",
+      "zIndex": 0,
+      "position": { "x": "25%", "y": "32%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "arrow_down",
+      "type": "image",
+      "src": "../Assets/Pad/arrow-down.svg",
+      "alt": "Arrows_DOWN",
+      "width": "20px",
+      "zIndex": 0,
+      "position": { "x": "25%", "y": "42%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "arrow_left",
+      "type": "image",
+      "src": "../Assets/Pad/arrow-left.svg",
+      "alt": "Arrows_LEFT",
+      "width": "20px",
+      "zIndex": 0,
+      "position": { "x": "22%", "y": "37%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "arrow_right",
+      "type": "image",
+      "src": "../Assets/Pad/arrow-right.svg",
+      "alt": "Arrows_RIGHT",
+      "width": "20px",
+      "zIndex": 0,
+      "position": { "x": "28%", "y": "37%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "arrow_text",
+      "type": "text",
+      "text": "arrows",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "35%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "MOVE THE PLAYER",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "space",
+      "type": "image",
+      "src": "../Assets/Pad/button-a.svg",
+      "alt": "Arrows",
+      "width": "30px",
+      "zIndex": 0,
+      "position": { "x": "25%", "y": "53%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "A BUTTON",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "JUMP",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "ctrl",
+      "type": "image",
+      "src": "../Assets/Pad/button-b.svg",
+      "alt": "Control",
+      "width": "30px",
+      "zIndex": 0,
+      "position": { "x": "25%", "y": "67%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "B BUTTON",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "PICK UP AND PUT DOWN OBJECTS",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Volver",
+      "type": "text",
+      "text": "Back",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "color": "#666666",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "MainMenu" }
+    }
+  ]
+}

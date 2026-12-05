@@ -1,0 +1,121 @@
+{
+  "id": "Credits",
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "opacity": 0.55
+  },
+  "entities": [
+    {
+      "id": "Title",
+      "type": "text",
+      "text": "CREDITS",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "200px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "DEV & DESIGN ORIGINAL VERSION 1989",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "Jon Ritman & Bernie Drummond",
+      "fontSize": "25px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "45%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "DEV & 3D DESIGN NEW VERSION 2016",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Dev",
+      "type": "text",
+      "text": "LUCAS CHICHARRO",
+      "fontSize": "25px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool1",
+      "type": "text",
+      "text": "DEV & 2D DESIGN IA ASSISTANT ",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "GITHUB COPILOT & GEMINI",
+      "fontSize": "25px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "75%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Volver",
+      "type": "text",
+      "text": "Back",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "color": "#666666",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "85%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "goToMenu", "menu": "MainMenu" }
+    }
+  ]
+}

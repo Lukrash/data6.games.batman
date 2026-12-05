@@ -11,27 +11,33 @@
     },
     {
       "id": "Controls",
-      "file": "Controls.json"
+      "file": "Controls.json",
+      "mobileFile": "Controls.mobile.json"
     },
     {
       "id": "IntroP0101",
-      "file": "IntroP0101.json"
+      "file": "IntroP0101.json",
+      "mobileFile": "IntroP0101.mobile.json"
     },
     {
       "id": "IntroP0102",
-      "file": "IntroP0102.json"
+      "file": "IntroP0102.json",
+      "mobileFile": "IntroP0102.mobile.json"
     },
     {
       "id": "IntroP0103",
-      "file": "IntroP0103.json"
+      "file": "IntroP0103.json",
+      "mobileFile": "IntroP0103.mobile.json"
     },
     {
       "id": "IntroP0104",
-      "file": "IntroP0104.json"
+      "file": "IntroP0104.json",
+      "mobileFile": "IntroP0104.mobile.json"
     },
     {
       "id": "Credits",
-      "file": "Credits.json"
+      "file": "Credits.json",
+      "mobileFile": "Credits.mobile.json"
     },
     {
       "id": "CompanyMenu",
@@ -39,11 +45,13 @@
     },
     {
       "id": "BrandOldMenu",
-      "file": "BrandOldMenu.json"
+      "file": "BrandOldMenu.json",
+      "mobileFile": "BrandOldMenu.mobile.json"
     },
     {
       "id": "BrandNewMenu",
-      "file": "BrandNewMenu.json"
+      "file": "BrandNewMenu.json",
+      "mobileFile": "BrandNewMenu.mobile.json"
     },
     {
       "id": "EndGame",
@@ -56,7 +64,8 @@
     },
     {
       "id": "Cookies",
-      "file": "Cookies.json"
+      "file": "Cookies.json",
+      "mobileFile": "Cookies.mobile.json"
     }
   ]
 }

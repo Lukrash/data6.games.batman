@@ -6,14 +6,14 @@
       "type": "image",
       "src": "../Assets/Hud/logoBatman.webp",
       "alt": "Batman",
-      "width": "120px",
+      "width": "80px",
       "position": { "x": "10%", "y": "86%", "anchorX": 50, "anchorY": 100 }
     },
     {
       "id": "hud-lives",
       "type": "text",
       "text": "{lives}",
-      "fontSize": "36px",
+      "fontSize": "28px",
       "fontWeight": "bold",
             "position": { "x": "10%", "y": "87%", "anchorX": 50, "anchorY": 0 }
     },
@@ -22,14 +22,14 @@
       "type": "image",
       "src": "../Assets/Hud/shield.webp",
       "alt": "Shield",
-            "width": "50px",
+      "width": "30px",
       "position": { "x": "20%", "y": "86%", "anchorX": 50, "anchorY": 100 }
     },
     {
       "id": "hud-shield-count",
       "type": "text",
       "text": "{shield}",
-      "fontSize": "28px",
+      "fontSize": "20px",
       "fontWeight": "bold",
       "position": { "x": "20%", "y": "87%", "anchorX": 50, "anchorY": 0 }
     },
@@ -38,14 +38,14 @@
       "type": "image",
       "src": "../Assets/Hud/thunder.webp",
       "alt": "Thunder",
-            "width": "50px",
+      "width": "30px",
       "position": { "x": "25%", "y": "86%", "anchorX": 50, "anchorY": 100 }
     },
     {
       "id": "hud-thunder-count",
       "type": "text",
       "text": "{speed}",
-      "fontSize": "28px",
+      "fontSize": "20px",
       "fontWeight": "bold",
       "position": { "x": "25%", "y": "87%", "anchorX": 50, "anchorY": 0 }
     },
@@ -54,14 +54,14 @@
       "type": "image",
       "src": "../Assets/Hud/spring.webp",
       "alt": "Spring",
-            "width": "50px",
+      "width": "30px",
       "position": { "x": "30%", "y": "86%", "anchorX": 50, "anchorY": 100 }
     },
     {
       "id": "hud-spring-count",
       "type": "text",
       "text": "{jump}",
-      "fontSize": "28px",
+      "fontSize": "20px",
       "fontWeight": "bold",
       "position": { "x": "30%", "y": "87%", "anchorX": 50, "anchorY": 0 }
     },
@@ -70,7 +70,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatBoots.webp",
       "alt": "BatBoots",
-      "width": "75px",
+      "width": "45px",
       "position": { "x": "78%", "y": "92%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -78,7 +78,7 @@
       "type": "image",
       "src": "../Assets/Hud/Batbag.webp",
       "alt": "BatBag",
-      "width": "75px",
+      "width": "45px",
       "position": { "x": "84%", "y": "80%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -86,7 +86,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatThruster.webp",
       "alt": "BatThruster",
-      "width": "75px",
+      "width": "45px",
       "position": { "x": "90%", "y": "68%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -94,7 +94,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatBelt.webp",
       "alt": "BatBelt",
-      "width": "75px",
+      "width": "45px",
       "position": { "x": "90%", "y": "92%", "anchorX": 50, "anchorY": 100 }
     }
   ]
