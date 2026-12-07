@@ -44,6 +44,7 @@
       import * as THREE from './thirdParty/three.js/three.module.js';
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
       import { MenuManager } from './src/menus/MenuManager.js';
+      import { MusicManager } from './src/MusicManager.js';
       import { Hud } from './src/hud/Hud.js';
       import './Levels/P01R001.js';
       import './Levels/P01R002.js';
@@ -77,9 +78,13 @@
       window.THREE = THREE;
       window.OrbitControls = OrbitControls;
       window.EntityDefinitions = entityDefinitions;
-      const menuManager = await new MenuManager('./Menus/ConfigMenus.json').load();
+      const settingsResponse = await fetch('./GameSettings.json');
+      if(!settingsResponse.ok) throw new Error('No se pudo cargar GameSettings.json');
+      const settings = await settingsResponse.json();
+      window.MusicManager = new MusicManager(settings.music);
+      const menuManager = await new MenuManager('./Menus/ConfigMenus.json', window.MusicManager).load();
       window.MenuManager = menuManager;
-      window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json').load();
+      window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json', window.MusicManager).load();
 
       for (const source of [
         'entities/characteristics/Movement.js',

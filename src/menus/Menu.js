@@ -1,10 +1,11 @@
 import { resolveDeviceConfig } from '../ui/DeviceConfig.js';
 
 export class Menu {
-  constructor(config, configUrl) {
+  constructor(config, configUrl, onShow) {
     config = resolveDeviceConfig(config);
     this.config = config;
     this.configUrl = configUrl;
+    this.onShow = onShow;
     this.actions = {};
     this.timerId = null;
     this.element = document.createElement('div');
@@ -123,6 +124,7 @@ export class Menu {
     this.element.classList.add('visible');
     this.element.setAttribute('aria-hidden', 'false');
     this.startTimer();
+    if(this.onShow) this.onShow();
   }
   hide() {
     this.cancelTimer();

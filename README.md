@@ -419,6 +419,7 @@ python -m http.server 8000
 - Es necesario ejecutar el juego mediante un servidor local porque usa módulos ES e import map.
 - En dispositivos táctiles se bloquean los gestos y desplazamientos del navegador y se intenta activar la pantalla completa con el primer toque. Si el navegador la rechaza o no admite la API (como Safari en iPhone), el juego continúa sin ella. Algunos navegadores pueden ignorar la restricción de zoom por motivos de accesibilidad.
 - El juego no utiliza campos editables, por lo que sus controles no deberían abrir el teclado virtual; el teclado físico sigue disponible.
+- La música se configura en `GameSettings.json`: `music.menu` y `music.game` contienen `file` (ruta relativa a `index.html`) y `volume` (entre 0 y 1). El menú Audio aparece tras CompanyMenu y permite elegir si se reproduce música; empieza al aceptar y permanece desactivada al rechazar. Cada pista se reproduce en bucle; la de menú también suena durante la pausa y Game Over. El botón de sonido del HUD desactiva o activa ambas pistas sin cambiar sus volúmenes configurados; el estado se mantiene al cambiar de menú o partida. Los navegadores pueden bloquear el audio hasta el primer clic, toque o pulsación.
 - Las referencias principales están en `index.html`:
     - `thirdParty/three.js/three.module.js`
     - `thirdParty/three.js/controls/OrbitControls.js`
@@ -427,6 +428,7 @@ python -m http.server 8000
 
 - `src/Game.js` y `src/GameBootstrap.js`: definición, configuración e inicio de la instancia.
 - `src/GameLifecycle.js`: inicio, reinicio y navegación entre menús y niveles.
+- `src/MusicManager.js` y `GameSettings.json`: reproducción y rutas de la música de menús y partida.
 - `src/GameInput.js`: entrada de teclado y acciones directas del jugador.
 - `src/GameEffects.js`: daño, HUD y efectos visuales temporales.
 - `src/GamePowerUps.js`: recogida y persistencia de PowerUps.

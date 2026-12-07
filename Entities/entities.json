@@ -13,7 +13,7 @@
       "carry": { "active": false  },
       "jump": { "active": false},
       "planning": { "active": false}, 
-      "shield": { "active": false }, 
+      "shield": { "active": true }, 
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
         "walk": { "clip": "Walk", "speed": 1, "loop": true },

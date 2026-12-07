@@ -47,6 +47,79 @@ function readJson(filename){
   return JSON.parse(fs.readFileSync(filename, 'utf8').replace(/^\uFEFF/, ''));
 }
 
+test('mostrar un menú inicial o posterior avisa al gestor de música', function(){
+  const Menu = loadMenu([]);
+  let shown = 0;
+  const menu = new Menu({ id: 'menu', visibleInitially: true }, null, function(){ shown++; });
+  assert.equal(shown, 1);
+  menu.hide();
+  menu.show();
+  assert.equal(shown, 2);
+});
+
+test('el gestor conecta la música a todos los menús cargados', async function(){
+  const Menu = loadMenu([], { setTimeout: function(){ return 1; }, clearTimeout: function(){} });
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
+    .replace("import { Menu } from './Menu.js';", '')
+    .replace('export class MenuManager', 'class MenuManager');
+  const configs = {
+    'http://localhost/Menus/menus.json': { menus: [{ id: 'initial', file: 'initial.json' }, { id: 'pause', file: 'pause.json' }] },
+    'http://localhost/Menus/initial.json': readJson(path.join(__dirname, '..', 'Menus', 'CompanyMenu.json')),
+    'http://localhost/Menus/pause.json': { id: 'pause' }
+  };
+  const calls = [];
+  const MenuManager = vm.runInNewContext(source + '\nMenuManager', {
+    Menu, URL,
+    window: { location: { href: 'http://localhost/index.html' } },
+    fetch: async function(url){
+      const key = new URL(url, 'http://localhost/index.html').href;
+      return { ok: true, json: async function(){ return configs[key]; } };
+    }
+  });
+  const manager = await new MenuManager('./Menus/menus.json', { play: function(name){ calls.push(name); } }).load();
+  assert.deepEqual(calls, ['menu']);
+  manager.get('pause').show();
+  assert.deepEqual(calls, ['menu', 'menu']);
+});
+
+for(const mobile of [false, true]){
+  for(const choice of ['YES', 'NO']){
+    test('Audio ' + (mobile ? 'móvil' : 'escritorio') + ': ' + choice + ' conduce a BrandOldMenu', async function(){
+      const timers = [];
+      const Menu = loadMenu([], {
+        setTimeout: function(handler){ timers.push(handler); return timers.length; },
+        clearTimeout: function(){}
+      });
+      const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
+        .replace("import { Menu } from './Menu.js';", '')
+        .replace('export class MenuManager', 'class MenuManager');
+      const music = {
+        muted: true,
+        play: function(){},
+        setMuted: function(value){ this.muted = value; }
+      };
+      const MenuManager = vm.runInNewContext(source + '\nMenuManager', {
+        Menu, URL,
+        window: { IsMobileDevice: mobile, location: { href: 'http://localhost/index.html' } },
+        fetch: async function(url){
+          const filename = path.basename(new URL(url, 'http://localhost/index.html').pathname);
+          return { ok: true, json: async function(){ return readJson(path.join(__dirname, '..', 'Menus', filename)); } };
+        }
+      });
+      const manager = await new MenuManager('./Menus/ConfigMenus.json', music).load();
+      let destination;
+      const goToMenu = manager.goToMenu.bind(manager);
+      manager.goToMenu = function(name){ destination = name; goToMenu(name); };
+      timers[0]();
+      assert.equal(destination, 'Audio');
+      assert.equal(music.muted, true);
+      manager.get('Audio').entityElements.get(choice).click();
+      assert.equal(music.muted, choice === 'NO');
+      assert.equal(destination, 'BrandOldMenu');
+    });
+  }
+}
+
 test('el menú crea una imagen de fondo detrás de las imágenes y controles', function(){
   const bodyElements = [];
   const Menu = loadMenu(bodyElements);

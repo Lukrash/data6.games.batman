@@ -58,6 +58,7 @@
     if(!this.paused) return;
     this.paused = false;
     this.pauseMenu.hide();
+    if(window.MusicManager) window.MusicManager.play('game');
     this._last = performance.now();
     this.cameraManager.controls.enabled = true;
     this._setNavigationEnabled(true);
@@ -74,6 +75,7 @@
     for(const entity of this.entities) entity.resetLife();
     this.resetLevel();
     this.started = true;
+    if(window.MusicManager) window.MusicManager.play('game');
     this.cameraManager.controls.enabled = true;
     this._setNavigationEnabled(true);
     // Reanuda el ciclo de actualización después del reinicio.
@@ -135,6 +137,7 @@
     if(requestedLevel && (this._exitedToMenu || requestedLevel !== this.level || !this.entities.length)) this.loadLevel(levelToLoad);
     this._exitedToMenu = false;
     window.MenuManager.hideAll(); this.started = true; this.cameraManager.controls.enabled = true; this._setNavigationEnabled(true); console.log('Game: start');
+    if(window.MusicManager) window.MusicManager.play('game');
     this._scheduleTick();
   };
 })();

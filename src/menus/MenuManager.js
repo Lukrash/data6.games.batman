@@ -1,8 +1,9 @@
 import { Menu } from './Menu.js';
 
 export class MenuManager {
-  constructor(manifestUrl) {
+  constructor(manifestUrl, musicManager) {
     this.manifestUrl = manifestUrl;
+    this.musicManager = musicManager;
     this.menus = new Map();
   }
   async load() {
@@ -18,8 +19,20 @@ export class MenuManager {
       return { id: entry.id, file: file, config: await response.json() };
     }));
     for(const menu of menuConfigs){
-      const instance = new Menu(menu.config, new URL(menu.file, manifestUrl));
+      const instance = new Menu(menu.config, new URL(menu.file, manifestUrl),
+        this.musicManager ? () => this.musicManager.play('menu') : null);
       instance.setAction('goToMenu', (parameters) => this.goToMenu(parameters.menu));
+      if(menu.id === 'Audio'){
+        if(!this.musicManager) throw new Error('MusicManager no encontrado para el menú Audio');
+        instance.setAction('enableAudio', (parameters) => {
+          this.musicManager.setMuted(false);
+          this.goToMenu(parameters.menu);
+        });
+        instance.setAction('disableAudio', (parameters) => {
+          this.musicManager.setMuted(true);
+          this.goToMenu(parameters.menu);
+        });
+      }
       this.register(menu.id, instance);
     }
     return this;

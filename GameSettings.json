@@ -1,0 +1,12 @@
+{
+  "music": {
+    "menu": {
+      "file": "Assets/Music/Below_the_Archway.mp3",
+      "volume": 0.1
+    },
+    "game": {
+      "file": "Assets/Music/Below_the_Archway.mp3",
+      "volume": 1
+    }
+  }
+}

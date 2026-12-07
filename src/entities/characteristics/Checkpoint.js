@@ -99,6 +99,7 @@
     game.checkpoint = checkpoint;
     game.cameraManager.reset();
     game.started = true;
+    if(window.MusicManager) window.MusicManager.play('game');
     game.cameraManager.controls.enabled = true;
     game._setNavigationEnabled(true);
     game._scheduleTick();

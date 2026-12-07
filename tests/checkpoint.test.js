@@ -263,7 +263,14 @@ test('Game Over restaura el checkpoint y sus PowerUps capturados', function(){
     }
   });
 
-  game.restartGame();
+  let music;
+  context.window.MusicManager = { play: function(name){ music = name; } };
+  try {
+    game.restartGame();
+  } finally {
+    delete context.window.MusicManager;
+  }
+  assert.equal(music, 'game');
   assert.equal(loadedLevel, 'P01R010');
   assert.deepEqual(Array.from(resumedPlayer.getPosition().toArray()), [-1, 0.5, 2]);
   assert.equal(resumedPlayer.group.rotation.y, Math.PI);

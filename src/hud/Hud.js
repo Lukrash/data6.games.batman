@@ -2,8 +2,9 @@ import { resolveDeviceConfig } from '../ui/DeviceConfig.js';
 
 // Interfaz en pantalla durante la partida; sus elementos se posicionan igual que los de los menús.
 export class Hud {
-  constructor(configUrl) {
+  constructor(configUrl, musicManager) {
     this.configUrl = configUrl;
+    this.musicManager = musicManager;
     this.elements = [];
     this.element = null;
     this.visible = false;
@@ -25,10 +26,27 @@ export class Hud {
   }
   createElement(entity, baseUrl) {
     if(entity.hidden) return;
-    const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'text' ? 'p' : 'div');
+    const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'text' ? 'p' : entity.type === 'sound-toggle' ? 'button' : 'div');
     element.id = entity.id;
     if(entity.type === 'image'){
       element.src = new URL(entity.src, baseUrl).href; element.alt = entity.alt || '';
+    } else if(entity.type === 'sound-toggle'){
+      if(!this.musicManager) throw new Error('MusicManager no encontrado para el control de sonido del HUD');
+      element.type = 'button';
+      element.setAttribute('aria-label', 'Sonido');
+      const update = () => {
+        element.setAttribute('aria-pressed', String(!this.musicManager.muted));
+        element.textContent = this.musicManager.muted ? 'Sonido: desactivado' : 'Sonido: activado';
+      };
+      this.updateSoundToggle = update;
+      element.addEventListener('click', () => {
+        this.musicManager.setMuted(!this.musicManager.muted);
+        update();
+      });
+      element.addEventListener('keydown', (event) => {
+        if(event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+      });
+      update();
     }
     this.applyPosition(element, entity.position);
     if(entity.width !== undefined) element.style.width = entity.width;
@@ -86,6 +104,7 @@ export class Hud {
     }
   }
   setVisible(visible) {
+    if(visible && this.updateSoundToggle) this.updateSoundToggle();
     if(!this.element || visible === this.visible) return;
     this.visible = visible;
     this.element.classList.toggle('visible', visible);

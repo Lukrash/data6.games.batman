@@ -2,6 +2,11 @@
   "id": "hud",
   "elements": [
     {
+      "id": "hud-sound",
+      "type": "sound-toggle",
+      "position": { "x": "calc(100% - 12px)", "y": "12px", "anchorX": 100 }
+    },
+    {
       "id": "hud-logo",
       "type": "image",
       "src": "../Assets/Hud/logoBatman.webp",

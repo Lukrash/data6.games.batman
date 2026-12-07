@@ -1,0 +1,70 @@
+{
+  "id": "Audio",
+  "position": { "x": "0", "y": "0" },
+  "background": {
+    "src": "../Assets/Menus/BatmanBackground.webp",
+    "fit": "cover",
+    "opacity": 0.55
+  },
+  "visibleInitially": false,
+  "entities": [
+    {
+      "id": "Title",
+      "type": "text",
+      "text": "AUDIO",
+      "fontSize": "80px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "420px",
+      "zIndex": 0,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Question",
+      "type": "text",
+      "text": "DO YOU WANT TO PLAY WITH AUDIO?",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "YES",
+      "type": "text",
+      "text": "YES",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "color": "#1B4332",
+      "width": "10%",
+      "position": { "x": "40%", "y": "75%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "enableAudio", "menu": "BrandOldMenu" }
+    },
+    {
+      "id": "NO",
+      "type": "text",
+      "text": "NO",
+      "fontSize": "50px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "color": "#6A040F",
+      "width": "10%",
+      "position": { "x": "60%", "y": "75%", "anchorX": 50, "anchorY": 50 },
+      "action": { "name": "disableAudio", "menu": "BrandOldMenu" }
+    }
+  ]
+}

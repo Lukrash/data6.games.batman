@@ -3,7 +3,7 @@
   "type": "timer",
   "timer": {
     "duration": 3000,
-    "action": { "name": "goToMenu", "menu": "BrandOldMenu" }
+    "action": { "name": "goToMenu", "menu": "Audio" }
   },
   "visibleInitially": true,
   "position": { "x": "0", "y": "0" },

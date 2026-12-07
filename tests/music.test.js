@@ -1,0 +1,219 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+function setup(){
+  const listeners = {};
+  const messages = [];
+  class Audio {
+    constructor(src){
+      this.src = src;
+      this.paused = true;
+      this.error = null;
+      this.plays = 0;
+      this.listeners = {};
+    }
+    addEventListener(name, handler){ this.listeners[name] = handler; }
+    play(){
+      this.plays++;
+      if(this.failure) return Promise.reject(this.failure);
+      this.paused = false;
+      return Promise.resolve();
+    }
+    pause(){ this.paused = true; }
+  }
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'MusicManager.js'), 'utf8')
+    .replace('export class MusicManager', 'class MusicManager');
+  const MusicManager = vm.runInNewContext(source + '\nMusicManager', {
+    Audio,
+    document: { addEventListener: function(name, handler){ listeners[name] = handler; } },
+    console: {
+      warn: function(...args){ messages.push(args); },
+      error: function(...args){ messages.push(args); }
+    }
+  });
+  return { MusicManager, listeners, messages };
+}
+
+function settings(){
+  return { menu: { file: 'menu.mp3', volume: 0.25 }, game: { file: 'game.mp3', volume: 0.8 } };
+}
+
+test('la música cambia de pista sin reiniciar la misma y ambas pistas se repiten', function(){
+  const { MusicManager } = setup();
+  const manager = new MusicManager(settings());
+  manager.setMuted(false);
+  const { menu, game } = manager.tracks;
+  assert.equal(menu.src, 'menu.mp3');
+  assert.equal(game.src, 'game.mp3');
+  assert.equal(menu.volume, 0.25);
+  assert.equal(game.volume, 0.8);
+  assert.equal(menu.loop, true);
+  assert.equal(game.loop, true);
+  manager.play('menu');
+  manager.play('menu');
+  assert.equal(menu.plays, 1);
+  manager.play('game');
+  assert.equal(menu.paused, true);
+  assert.equal(game.paused, false);
+  manager.play('menu');
+  assert.equal(game.paused, true);
+  assert.equal(menu.plays, 2);
+  assert.throws(() => manager.play('unknown'), /Música desconocida/);
+});
+
+test('el audio bloqueado por el navegador se reintenta con la interacción y se notifican errores', async function(){
+  const { MusicManager, listeners, messages } = setup();
+  const manager = new MusicManager(settings());
+  manager.setMuted(false);
+  const menu = manager.tracks.menu;
+  menu.failure = { name: 'NotAllowedError' };
+  manager.play('menu');
+  await Promise.resolve();
+  assert.equal(messages.length, 1);
+  menu.failure = null;
+  listeners.pointerdown();
+  assert.equal(menu.paused, false);
+  listeners.keydown();
+  assert.equal(menu.plays, 2);
+  menu.error = { code: 4 };
+  menu.listeners.error();
+  assert.equal(messages.length, 2);
+});
+
+test('las pistas requieren una ruta y un volumen válido', function(){
+  const { MusicManager } = setup();
+  for(const invalid of [
+    { file: '', volume: 1 }, { file: 'menu.mp3' }, { file: 'menu.mp3', volume: -0.1 },
+    { file: 'menu.mp3', volume: 1.1 }, { file: 'menu.mp3', volume: NaN }, { file: 'menu.mp3', volume: '1' }
+  ]){
+    assert.throws(() => new MusicManager({ menu: invalid, game: settings().game }), /music.menu.file/);
+  }
+  assert.throws(() => new MusicManager({ menu: settings().menu }), /music.game.file/);
+  const manager = new MusicManager({ menu: { file: 'menu.mp3', volume: 0 }, game: { file: 'game.mp3', volume: 1 } });
+  assert.equal(manager.tracks.menu.volume, 0);
+  assert.equal(manager.tracks.game.volume, 1);
+});
+
+test('un fallo pendiente de una pista anterior no afecta a la pista actual', async function(){
+  const { MusicManager, messages } = setup();
+  const manager = new MusicManager(settings());
+  manager.setMuted(false);
+  manager.tracks.menu.failure = { name: 'NotAllowedError' };
+  manager.play('menu');
+  manager.play('game');
+  await Promise.resolve();
+  assert.equal(manager.tracks.game.paused, false);
+  assert.equal(messages.length, 0);
+});
+
+test('inicio, pausa, Game Over y reinicio cambian a la música correspondiente', function(){
+  const { MusicManager } = setup();
+  const music = new MusicManager(settings());
+  music.setMuted(false);
+  function Game(){}
+  const menu = { show: function(){ music.play('menu'); }, hide: function(){} };
+  const window = { Game, MusicManager: music, MenuManager: { hideAll: function(){}, goToMenu: function(){ menu.show(); } } };
+  const context = vm.createContext({
+    window, performance: { now: function(){ return 0; } },
+    CheckpointCharacteristic: { startNewGame: function(){} },
+    console
+  });
+  for(const name of ['GameLifecycle', 'GameEffects']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', name + '.js'), 'utf8'), context);
+  }
+  const game = Object.assign(new Game(), {
+    started: false, gameOver: false, paused: false, entities: [],
+    level: { name: 'room' },
+    levelManager: { getLevel: function(){ return null; }, unloadAllLevels: function(){} },
+    cameraManager: { controls: {} },
+    mainMenu: menu, pauseMenu: menu, gameOverMenu: menu,
+    _setNavigationEnabled: function(){}, _scheduleTick: function(){},
+    _showRunStats: function(){}, resetLevel: function(){}, loadLevel: function(){}
+  });
+  menu.show();
+  game.start();
+  assert.equal(music.current, music.tracks.game);
+  game.pauseGame();
+  assert.equal(music.current, music.tracks.menu);
+  game.resumeGame();
+  assert.equal(music.current, music.tracks.game);
+  game._finishLifeLoss({ isAlive: function(){ return false; } });
+  assert.equal(music.current, music.tracks.menu);
+  game.restartGame();
+  assert.equal(music.current, music.tracks.game);
+  game.goToMainMenu();
+  assert.equal(music.current, music.tracks.menu);
+});
+
+for(const filename of ['hud.json', 'hud.mobile.json']){
+  test('el botón de ' + filename + ' silencia ambas pistas y conserva sus volúmenes', async function(){
+    const { MusicManager } = setup();
+    const music = new MusicManager(settings());
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
+    const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+      .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+      .replace('export class Hud', 'class Hud');
+    function createElement(tagName){
+      return {
+        tagName, style: {}, attributes: {}, children: [], events: {},
+        setAttribute: function(name, value){ this.attributes[name] = value; },
+        addEventListener: function(name, handler){ this.events[name] = handler; },
+        appendChild: function(child){ this.children.push(child); },
+        classList: { toggle: function(){} }
+      };
+    }
+    const Hud = vm.runInNewContext(source + '\nHud', {
+      resolveDeviceConfig: function(value){ return value; }, URL,
+      window: { location: { href: 'http://localhost/index.html' } },
+      document: { createElement, body: { appendChild: function(){} } },
+      fetch: async function(){ return { ok: true, json: async function(){ return config; } }; }
+    });
+    const hud = await new Hud('./Hud/' + filename, music).load();
+    const button = hud.elements.find(function(item){ return item.element.id === 'hud-sound'; }).element;
+    assert.equal(button.tagName, 'button');
+    assert.equal(button.attributes['aria-pressed'], 'false');
+    music.setMuted(false);
+    hud.setVisible(true);
+    assert.equal(button.attributes['aria-pressed'], 'true');
+    assert.equal(button.style.left, 'calc(100% - 12px)');
+    assert.equal(button.style.top, '12px');
+    music.play('game');
+    button.events.click();
+    assert.equal(button.attributes['aria-pressed'], 'false');
+    assert.equal(button.textContent, 'Sonido: desactivado');
+    assert.equal(music.tracks.game.muted, true);
+    music.play('menu');
+    assert.equal(music.tracks.menu.muted, true);
+    button.events.click();
+    assert.equal(button.attributes['aria-pressed'], 'true');
+    assert.equal(music.tracks.menu.muted, false);
+    assert.equal(music.tracks.game.muted, false);
+    assert.equal(music.tracks.menu.volume, 0.25);
+    assert.equal(music.tracks.game.volume, 0.8);
+    let stopped = 0;
+    button.events.keydown({ key: 'Enter', stopPropagation: function(){ stopped++; } });
+    button.events.keydown({ key: ' ', stopPropagation: function(){ stopped++; } });
+    assert.equal(stopped, 2);
+  });
+}
+
+test('la música no se reproduce antes de activarla ni mientras está desactivada', function(){
+  const { MusicManager, listeners } = setup();
+  const music = new MusicManager(settings());
+  music.play('menu');
+  listeners.pointerdown();
+  listeners.keydown();
+  assert.equal(music.tracks.menu.plays, 0);
+  music.setMuted(false);
+  assert.equal(music.tracks.menu.plays, 1);
+  music.setMuted(true);
+  assert.equal(music.tracks.menu.paused, true);
+  music.play('game');
+  listeners.pointerdown();
+  assert.equal(music.tracks.game.plays, 0);
+  music.setMuted(false);
+  assert.equal(music.tracks.game.plays, 1);
+});

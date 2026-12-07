@@ -44,6 +44,11 @@
       "file": "CompanyMenu.json"
     },
     {
+      "id": "Audio",
+      "file": "Audio.json",
+      "mobileFile": "Audio.mobile.json"
+    },
+    {
       "id": "BrandOldMenu",
       "file": "BrandOldMenu.json",
       "mobileFile": "BrandOldMenu.mobile.json"
