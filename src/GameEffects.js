@@ -10,6 +10,21 @@
     life.lose();
     const player = this.controlledEntity;
     this.dying = true;
+    const fx = player.characteristics.fxSound;
+    if(fx) fx.onState('dead', false);
+    const animation = player.has('animation') && player.getCharacteristic('animation');
+    const startSmoke = function(){
+      this._deathAnimation = null;
+      this._startDeathSmoke(player, life);
+    }.bind(this);
+    if(animation && animation.playOnce('dead', startSmoke)){
+      this._deathAnimation = animation;
+      return;
+    }
+    if(animation && animation.states.dead) console.warn('No se pudo reproducir la animacion dead');
+    startSmoke();
+  };
+  Game.prototype._startDeathSmoke = function(player, life){
     player.group.visible = false;
     this.smoke = new SmokeEffect(player.group.position, { duration: 1 });
     this.scene.add(this.smoke.group);

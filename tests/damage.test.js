@@ -14,6 +14,9 @@ const context = vm.createContext({
   },
   SmokeEffect: function(){
     this.group = new THREE.Group();
+    this.remaining = 1;
+    this.update = function(dt){ this.remaining -= dt; return this.remaining > 0; };
+    this.dispose = function(){ this.group.removeFromParent(); };
   },
   console: { error: function(){}, warn: function(){} }
 });
@@ -52,6 +55,132 @@ function gameWith(player, other){
   });
   return game;
 }
+
+function animatedPlayer(lives){
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8')).Batman.characteristics.animation;
+  const player = entity({ life: { lives }, animation: config });
+  const animation = player.getCharacteristic('animation');
+  animation.play(player.group, [
+    new THREE.AnimationClip('Idle', 1, []),
+    new THREE.AnimationClip('Dead', 2, [])
+  ]);
+  return player;
+}
+
+test('la muerte reproduce Dead antes del humo y reinicia al terminar el humo', function(){
+  const player = animatedPlayer(2);
+  const game = gameWith(player, entity({}));
+  let resets = 0;
+  game.resetLevel = function(){ resets++; };
+  game.onControlledEntityHit();
+  game.onControlledEntityHit();
+  assert.equal(player.getCharacteristic('life').currentLives, 1);
+  assert.equal(player.getCharacteristic('animation').currentState, 'dead');
+  assert.equal(player.group.visible, true);
+  assert.equal(game.smoke, undefined);
+  game._updateAnimations(1.9);
+  assert.equal(game.smoke, undefined);
+  assert.equal(game.dying, true);
+  game._updateAnimations(0.1);
+  assert.ok(game.smoke);
+  assert.equal(player.group.visible, false);
+  assert.equal(resets, 0);
+  game._updateSmoke(1);
+  assert.equal(player.group.visible, true);
+  assert.equal(game.dying, false);
+  assert.equal(resets, 1);
+});
+
+test('la muerte reproduce el FX dead del jugador', function(){
+  const player = animatedPlayer(2);
+  const states = [];
+  player.characteristics.fxSound = {
+    onState: function(state, loop){ states.push([state, loop]); }
+  };
+  const game = gameWith(player, entity({}));
+  game.onControlledEntityHit();
+  assert.deepEqual(states, [['dead', false]]);
+});
+
+test('la ultima vida muestra Game Over despues de Dead y del humo', function(){
+  const player = animatedPlayer(1);
+  const game = gameWith(player, entity({}));
+  let unloaded = 0;
+  let shown = 0;
+  game.levelManager = { unloadAllLevels: function(){ unloaded++; } };
+  game.cameraManager = { controls: {} };
+  game._setNavigationEnabled = function(){};
+  game.mainMenu = { hide: function(){} };
+  game.gameOverMenu = { show: function(){ shown++; } };
+  game.onControlledEntityHit();
+  game._updateAnimations(2);
+  assert.equal(shown, 0);
+  game._updateSmoke(1);
+  assert.equal(game.gameOver, true);
+  assert.equal(unloaded, 1);
+  assert.equal(shown, 1);
+});
+
+test('sin animacion Dead el humo comienza inmediatamente', function(){
+  const player = entity({ life: { lives: 2 } });
+  const game = gameWith(player, entity({}));
+  game.onControlledEntityHit();
+  assert.equal(player.group.visible, false);
+  assert.ok(game.smoke);
+});
+
+test('la pausa detiene Dead y su duracion respeta la velocidad configurada', function(){
+  const player = animatedPlayer(2);
+  const animation = player.getCharacteristic('animation');
+  animation.states.dead.speed = 2;
+  const game = gameWith(player, entity({}));
+  game.paused = true;
+  game._last = 0;
+  game._scheduleTick = function(){};
+  game.onControlledEntityHit();
+  game._tick(1000);
+  assert.equal(animation.currentAction.time, 0);
+  assert.equal(game.smoke, undefined);
+  game._updateAnimations(0.9);
+  assert.equal(game.smoke, undefined);
+  game._updateAnimations(0.1);
+  assert.ok(game.smoke);
+});
+
+test('no se puede saltar durante la animacion de muerte', function(){
+  const player = animatedPlayer(2);
+  const game = gameWith(player, entity({}));
+  const handlers = {};
+  const addEventListener = context.window.addEventListener;
+  context.window.addEventListener = function(type, handler){ handlers[type] = handler; };
+  try {
+    game.started = true;
+    let jumps = 0;
+    game._jumpControlledEntity = function(){ jumps++; };
+    game._registerInputHandlers();
+    game.onControlledEntityHit();
+    handlers.keydown({ key: ' ', preventDefault: function(){} });
+    assert.equal(jumps, 0);
+  } finally {
+    context.window.addEventListener = addEventListener;
+  }
+});
+
+test('salir al menu durante Dead cancela la animacion y su consecuencia', function(){
+  const player = animatedPlayer(2);
+  const game = gameWith(player, entity({}));
+  game.cameraManager = { controls: {} };
+  game._setNavigationEnabled = function(){};
+  game.resetLevel = function(){};
+  context.window.MenuManager = { goToMenu: function(){} };
+  game.onControlledEntityHit();
+  game.goToMainMenu();
+  game._updateAnimations(3);
+  assert.equal(game.dying, false);
+  assert.equal(player.group.visible, true);
+  assert.equal(player.getCharacteristic('animation').currentState, 'idle');
+  assert.equal(game.smoke, undefined);
+});
 
 test('una entidad conserva el fallo de carga de su modelo sin rechazar ready', async function(){
   const originalLoad = context.View3dCharacteristic.prototype.load;

@@ -50,7 +50,7 @@
       if(e.key === ' '){
         e.preventDefault();
         if(!e.repeat) self._suppressRepeatedJump = false;
-        if((!e.repeat || !self._suppressRepeatedJump) && self.controlledEntity) self._jumpControlledEntity();
+        if(!self.dying && (!e.repeat || !self._suppressRepeatedJump) && self.controlledEntity) self._jumpControlledEntity();
       }
       if(e.key === 'r' || e.key === 'R') self.cameraManager.reset();
     });

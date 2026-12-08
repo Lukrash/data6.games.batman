@@ -84,13 +84,18 @@
   // Detiene la partida y devuelve la interfaz al menú principal.
   Game.prototype.goToMainMenu = function(){
     this.paused = false;
+    if(this._deathAnimation){
+      this._deathAnimation.cancelPlayOnce();
+      this._deathAnimation.setState('idle');
+      this._deathAnimation = null;
+    }
     if(this.smoke){
       this.smoke.dispose();
       this.smoke = null;
       this._smokeCallback = null;
-      this.dying = false;
-      if(this.controlledEntity) this.controlledEntity.group.visible = true;
     }
+    this.dying = false;
+    if(this.controlledEntity) this.controlledEntity.group.visible = true;
     this.gameOver = false;
     this.started = false;
     this.cameraManager.controls.enabled = false;

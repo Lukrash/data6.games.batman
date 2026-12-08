@@ -22,7 +22,7 @@
     this.mixer = null;
     this.root = null;
   }
-  AnimationCharacteristic.STATES = ['idle', 'walk', 'jump', 'fall'];
+  AnimationCharacteristic.STATES = ['idle', 'walk', 'jump', 'fall', 'dead'];
   AnimationCharacteristic.prototype.play = function(root, clips){
     if(!Array.isArray(clips) || clips.length === 0) return false;
     if(this.hasStates){
@@ -45,7 +45,7 @@
     action.play();
     return true;
   };
-  // Cambia a la animación configurada para el estado (idle, walk, jump, fall); si no hay, usa la de idle.
+  // Cambia a la animación configurada para el estado; si no hay, usa la de idle.
   AnimationCharacteristic.prototype.setState = function(state){
     if(!this.hasStates || !this.mixer || state === this.currentState) return;
     const config = this.states[state] || this.states.idle;
@@ -63,6 +63,34 @@
     next.play();
     if(this.currentAction) this.currentAction.crossFadeTo(next, this.fadeDuration, false);
     this.currentAction = next;
+  };
+
+  AnimationCharacteristic.prototype.playOnce = function(state, onFinished){
+    const config = this.states[state];
+    if(!this.mixer || !config || !config.clip || !Number.isFinite(config.speed) || config.speed <= 0) return false;
+    const clip = this.clips.find(function(candidate){ return candidate.name === config.clip; });
+    if(!clip || !Number.isFinite(clip.duration) || clip.duration <= 0) return false;
+    this.cancelPlayOnce();
+    const previousAction = this.currentAction;
+    this.setState(state);
+    const action = this.mixer.clipAction(clip);
+    if(action === previousAction) action.reset();
+    action.timeScale = config.speed;
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.play();
+    const animation = this;
+    this._finishedListener = function(event){
+      if(event.action !== action) return;
+      animation.cancelPlayOnce();
+      onFinished();
+    };
+    this.mixer.addEventListener('finished', this._finishedListener);
+    return true;
+  };
+  AnimationCharacteristic.prototype.cancelPlayOnce = function(){
+    if(this.mixer && this._finishedListener) this.mixer.removeEventListener('finished', this._finishedListener);
+    this._finishedListener = null;
   };
 
   AnimationCharacteristic.prototype.updateState = function(entity, move){
@@ -84,6 +112,7 @@
 
   AnimationCharacteristic.prototype.dispose = function(){
     if(!this.mixer) return;
+    this.cancelPlayOnce();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.mixer = null;

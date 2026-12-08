@@ -30,6 +30,10 @@
         "jump": {
           "id": "playerJump",
           "speed": 1
+        },
+        "dead": {
+          "id": "playerDead",
+          "speed": 1
         }
       },
       "view3d": { 

@@ -4,6 +4,8 @@
 
 Durante la partida, pulsa Enter para detener el juego. El menú de pausa permite continuar o volver al menú principal; el tiempo de partida y la simulación no avanzan mientras está abierto.
 
+Al perder una vida, el jugador reproduce la animación `dead` y después desaparece con humo; al terminar el humo se reinicia el nivel o se muestra Game Over. Si no hay animación `dead` disponible, el humo comienza inmediatamente.
+
 ## Menús temporizados
 
 Los menús de tipo `timer` avanzan al finalizar su duración o inmediatamente al hacer clic o pulsar espacio. Ambos métodos ejecutan la acción configurada en `timer.action`.

@@ -15,7 +15,7 @@
     this.current = null;
     this.currentState = null;
   }
-  FXSoundCharacteristic.STATES = ['idle', 'walk', 'jump', 'fall'];
+  FXSoundCharacteristic.STATES = ['idle', 'walk', 'jump', 'fall', 'dead'];
   // El fxSound de la instancia en el nivel sobrescribe por estado el de la entidad (string, id o { id, speed }).
   FXSoundCharacteristic.getOptions = function(options, instance){
     const override = instance && instance.fxSound;
