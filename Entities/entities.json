@@ -5,21 +5,32 @@
       "navigation": true,
       "life": { "lives": 7 },
       "movement": { "speed": 1.2, "turnSpeed": 0 },
-      "gravity": { "accelerationUp": 15, "accelerationDown": 15 },
+      "gravity": { "accelerationUp": 15, "accelerationDown": 8 },
       "hurt": { "stamina": 1 }, 
       "collision": [
         { "boundingBox": { "width": 0.8, "height": 1.95, "depth": 0.8 } }
       ],
       "carry": { "active": false  },
-      "jump": { "active": false},
+      "jump": { "active": true, "height": 1.2, "distance": 0.5},
       "planning": { "active": false}, 
-      "shield": { "active": true }, 
+      "shield": { "active": false }, 
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
         "walk": { "clip": "Walk", "speed": 1, "loop": true },
         "jump": { "clip": "Jump", "speed": 2, "loop": false },
         "fall": { "clip": "Fall", "speed": 2, "loop": false },
+        "dead": { "clip": "Dead", "speed": 1, "loop": false },
         "fade": 0.2
+      },
+      "fxSound": { 
+        "walk": {
+          "id":"playerWalking",
+          "speed": 1.5
+        }, 
+        "jump": {
+          "id": "playerJump",
+          "speed": 1
+        }
       },
       "view3d": { 
         "path": "./Models/Batman/Batman.gltf", 

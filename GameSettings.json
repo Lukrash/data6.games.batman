@@ -1,12 +1,18 @@
 {
+  "fx": {
+    "playerWalking": { "file": "Assets/FX/walking.wav", "volume": 0.8 },
+    "playerJump": { "file": "Assets/FX/jumping.wav", "volume": 0.8 },
+    "getPoweUp" : { "file": "Assets/FX/powerUp.mp3", "volume": 0.8 },
+    "playerFall": { "file": "Assets/FX/falling.wav", "volume": 0.8 }
+  },
   "music": {
     "menu": {
       "file": "Assets/Music/Below_the_Archway.mp3",
-      "volume": 0.1
+      "volume": 0.2
     },
     "game": {
       "file": "Assets/Music/Below_the_Archway.mp3",
-      "volume": 1
+      "volume": 0.2
     }
   }
 }

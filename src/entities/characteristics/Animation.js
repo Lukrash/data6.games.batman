@@ -71,6 +71,11 @@
     if(!entity.isGrounded) state = entity.velocityY > 0 ? 'jump' : 'fall';
     else state = move && (move.x !== 0 || move.z !== 0) ? 'walk' : 'idle';
     this.setState(state);
+    const fx = entity.characteristics.fxSound;
+    if(fx && entity.has('fxSound')){
+      const config = this.states[this.currentState];
+      fx.onState(this.currentState, !!(config && config.loop));
+    } else if(fx) fx.stop();
   };
 
   AnimationCharacteristic.prototype.update = function(deltaTime){

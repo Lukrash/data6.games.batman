@@ -45,6 +45,7 @@
       import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
       import { MenuManager } from './src/menus/MenuManager.js';
       import { MusicManager } from './src/MusicManager.js';
+      import { FXManager } from './src/FXManager.js';
       import { Hud } from './src/hud/Hud.js';
       import './Levels/P01R001.js';
       import './Levels/P01R002.js';
@@ -82,6 +83,7 @@
       if(!settingsResponse.ok) throw new Error('No se pudo cargar GameSettings.json');
       const settings = await settingsResponse.json();
       window.MusicManager = new MusicManager(settings.music);
+      window.FXManager = new FXManager(settings.fx, window.MusicManager);
       const menuManager = await new MenuManager('./Menus/ConfigMenus.json', window.MusicManager).load();
       window.MenuManager = menuManager;
       window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json', window.MusicManager).load();
@@ -96,6 +98,7 @@
         'entities/characteristics/Patrol.js',
         'entities/characteristics/Pushable.js',
         'entities/characteristics/Animation.js',
+        'entities/characteristics/FXSound.js',
         'entities/characteristics/Navigation.js',
         'entities/characteristics/Portal.js',
         'entities/characteristics/Life.js',

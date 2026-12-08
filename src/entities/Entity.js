@@ -9,6 +9,7 @@
     patrol: PatrolCharacteristic,
     pushable: PushableCharacteristic,
     animation: AnimationCharacteristic,
+    fxSound: window.FXSoundCharacteristic,
     view3d: View3dCharacteristic,
     navigation: NavigationCharacteristic,
     portal: PortalCharacteristic,
