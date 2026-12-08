@@ -33,10 +33,13 @@ export class Hud {
     } else if(entity.type === 'sound-toggle'){
       if(!this.musicManager) throw new Error('MusicManager no encontrado para el control de sonido del HUD');
       element.type = 'button';
-      element.setAttribute('aria-label', 'Sonido');
+      const icon = document.createElement('img');
+      icon.alt = '';
+      element.appendChild(icon);
       const update = () => {
         element.setAttribute('aria-pressed', String(!this.musicManager.muted));
-        element.textContent = this.musicManager.muted ? 'Sonido: desactivado' : 'Sonido: activado';
+        element.setAttribute('aria-label', this.musicManager.muted ? 'Activar sonido' : 'Silenciar sonido');
+        icon.src = new URL(this.musicManager.muted ? entity.srcInactive : entity.srcActive, baseUrl).href;
       };
       this.updateSoundToggle = update;
       element.addEventListener('click', () => {

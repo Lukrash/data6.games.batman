@@ -10,7 +10,7 @@
       "collision": [
         { "boundingBox": { "width": 0.8, "height": 1.95, "depth": 0.8 } }
       ],
-      "carry": { "active": false  },
+      "carry": { "active": true  },
       "jump": { "active": true, "height": 1.2, "distance": 0.5},
       "planning": { "active": false}, 
       "shield": { "active": false }, 
@@ -68,6 +68,12 @@
         "fall": { "clip": "Walk", "speed": 2 },
         "fade": 0.2
       },
+      "fxSound": { 
+        "walk": {
+          "id":"enemyBite",
+          "speed": 1.5
+        }
+      },
       "view3d": { 
         "path": "./Models/Cyclop/Cyclop.gltf", 
         "texture" : "./Models/Cyclop/CyclopTexture.webp",
@@ -90,6 +96,12 @@
         "jump": { "clip": "Walk", "speed": 2 },
         "fall": { "clip": "Walk", "speed": 2 },
         "fade": 0.2
+      },
+      "fxSound": { 
+        "walk": {
+          "id":"enemyBite",
+          "speed": 1
+        }
       },
       "chase": { "direction": "north", "directions": 4 },
       "view3d": { 
@@ -114,6 +126,12 @@
         "jump": { "clip": "Walk", "speed": 1 },
         "fall": { "clip": "Walk", "speed": 1 },
         "fade": 0.2
+      },
+      "fxSound": { 
+        "walk": {
+          "id":"enemyRoar",
+          "speed": 1.5
+        }
       },
       "chase": { "direction": "north", "directions": 2 },
       "view3d": { 
@@ -403,6 +421,12 @@
         "jump": { "clip": "Walk", "speed": 2 },
         "fall": { "clip": "Walk", "speed": 2 },
         "fade": 0.2
+      },
+      "fxSound": { 
+        "walk": {
+          "id":"enemyDog",
+          "speed": 1
+        }
       },
       "view3d": { 
         "path": "./Models/Dog/Dog.gltf", 
@@ -708,11 +732,19 @@
     },
     "visual": { "shape": "model" }
   },
-   "InvisibleWall": {
+  "InvisibleWall": {
     "type" : "wall",
     "characteristics": {
       "collision": [
         { "boundingBox": { "width": 1, "height": 4, "depth": 0.1, "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    }
+  },
+   "ShowTutorial": {
+    "type" : "furniture",
+    "characteristics": {
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
       ]
     }
   }

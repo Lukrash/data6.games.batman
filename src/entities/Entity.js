@@ -22,6 +22,7 @@
     storable: StorableCharacteristic,
     powerUp: PowerUpCharacteristic,
     checkpoint: CheckpointCharacteristic,
+    showMenu: window.ShowMenuCharacteristic,
     boost: window.BoostCharacteristic,
     conveyor: window.ConveyorCharacteristic,
     disappearTraps: window.DisappearTrapsCharacteristic,
@@ -90,6 +91,11 @@
     if(DisappearTraps && !this.characteristics.disappearTraps && DisappearTraps.isEnabled(this.instance.disappearTrap)){
       const options = this.instance.disappearTrap === true ? {} : this.instance.disappearTrap;
       this.characteristics.disappearTraps = new DisappearTraps(options);
+    }
+    const ShowMenu = characteristicTypes.showMenu;
+    if(ShowMenu && !this.characteristics.showMenu && ShowMenu.isEnabled(this.instance.showMenu)){
+      const options = ShowMenu.getOptions({}, this.instance);
+      this.characteristics.showMenu = new ShowMenu(options);
     }
     const Elevator = characteristicTypes.elevator;
     if(Elevator && !this.characteristics.elevator && Elevator.isEnabled(this.instance.elevator)){

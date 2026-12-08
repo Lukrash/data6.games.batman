@@ -72,6 +72,8 @@ const P01R001 = {
     //Barras
     { type: 'Bar', name: 'Bar_Norte_X4_Z0', x: -4.4, y: 0.5, z: 0, width: 1, depth: 0.2, height: 4, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Bar', name: 'Bar_Norte_X4_Z1', x: -4.4, y: 0.5, z: 1, width: 1, depth: 0.2, height: 4, rotation: { x: 0, y: 0, z: 0 } },
+    //tutorial
+    { type: 'ShowTutorial', name: 'ShowTutorial_X0_Y0_Z0',  x: -2.75, y: 0.5, z: 0.5, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } , showMenu: { menu: 'TutorialInGame', dynamicTitle: 'THE BEGINNING', dynamicText: 'Remember to collect the batbag to pick up objects and batboots to jump.\nBe careful of enemies and traps.\nGood luck!' } }
   ]
 };
 

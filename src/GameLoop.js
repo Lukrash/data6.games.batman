@@ -65,6 +65,7 @@
       this._collectDisappearTraps(dt);
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);
+      if(typeof ShowMenuCharacteristic !== 'undefined') ShowMenuCharacteristic.collect(this);
       this._updateEntities(dt, true);
       if(typeof ThrowableCharacteristic !== 'undefined') ThrowableCharacteristic.updateAll(this, dt, true);
       GravityCharacteristic.updateAll(this, dt);

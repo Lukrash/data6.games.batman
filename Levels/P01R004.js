@@ -129,7 +129,10 @@ const P01R004 = {
     //Lion
     { type: 'Lion', name: 'Lion_X2_Z2', x: -1, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //BatBag
-    { type: 'BatBag', name: 'BatBag_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, powerUp: { hudId: 'hud-batbag', fixed: true, characteristics: [{ name: 'carry', active: true }] } }
+    { type: 'BatBag', name: 'BatBag_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, 
+      powerUp: { hudId: 'hud-batbag', fixed: true, characteristics: [{ name: 'carry', active: true }] },
+      showMenu: { menu: 'TutorialInGame', dynamicTitle: 'THE BATBAG', dynamicText: 'This enables Batman to pick up and carry items around a location\nPress Carry again to drop item.\n(Note: items may not be removed from the location they start in).' } 
+    }  
   ]
 };
 

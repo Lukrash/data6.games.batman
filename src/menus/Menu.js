@@ -22,6 +22,8 @@ export class Menu {
       this.runAction(this.config.timer.action);
     };
     this.applyPosition(this.element, config.position);
+    // Color de fondo del menú (cualquier color CSS, p. ej. "rgba(5,6,12,0.1)" o "transparent").
+    if(config.backgroundColor !== undefined) this.element.style.background = config.backgroundColor;
     if(config.background) this.createBackground(config.background);
     this.entities = config.entities || [];
     this.entityElements = new Map();
@@ -113,6 +115,11 @@ export class Menu {
     const element = this.entityElements.get(entityId);
     if(!element) throw new Error('Elemento de menú no encontrado: ' + entityId);
     element.hidden = !visible;
+  }
+  setEntityText(entityId, text) {
+    const element = this.entityElements.get(entityId);
+    if(!element) throw new Error('Elemento de menú no encontrado: ' + entityId);
+    element.textContent = text;
   }
   runAction(action) {
     this.hide();

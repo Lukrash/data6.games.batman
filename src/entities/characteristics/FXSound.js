@@ -39,7 +39,7 @@
   };
   FXSoundCharacteristic.prototype.stop = function(){
     if(this.current){
-      this.current.pause();
+      if(window.FXManager) window.FXManager.stop(this.current); else this.current.pause();
       this.current = null;
     }
     this.currentState = null;

@@ -35,7 +35,7 @@
     let landingY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu'))) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
@@ -74,7 +74,7 @@
     let limitY = null;
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu'))) continue;
       const otherPosition = other.group.position;
       if(other.has('disappearTraps')){
         const trap = other.getCharacteristic('disappearTraps');

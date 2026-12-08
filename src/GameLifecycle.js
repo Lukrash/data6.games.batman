@@ -47,17 +47,21 @@
     return this.levelManager.loadLevel(levelName, position, direction, options);
   };
   Game.prototype.resetLevel = function(){ this.levelManager.resetLevel(); };
-  Game.prototype.pauseGame = function(){
+  Game.prototype.pauseGame = function(menu){
     if(!this.started || this.gameOver || this.paused) return;
     this.paused = true;
+    this._pausedMenu = menu || this.pauseMenu;
     this.cameraManager.controls.enabled = false;
     this._setNavigationEnabled(false);
-    this.pauseMenu.show();
+    if(window.FXManager) window.FXManager.pauseAll();
+    this._pausedMenu.show();
   };
   Game.prototype.resumeGame = function(){
     if(!this.paused) return;
     this.paused = false;
-    this.pauseMenu.hide();
+    (this._pausedMenu || this.pauseMenu).hide();
+    this._pausedMenu = null;
+    if(window.FXManager) window.FXManager.resumeAll();
     if(window.MusicManager) window.MusicManager.play('game');
     this._last = performance.now();
     this.cameraManager.controls.enabled = true;

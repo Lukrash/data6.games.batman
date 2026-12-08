@@ -23,7 +23,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Speed', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'FXSound', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Speed', 'Carry', 'Storable', 'PowerUp', 'Checkpoint', 'ShowMenu']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -107,6 +107,87 @@ test('colisionar concede la habilidad configurada y consume el PowerUp', functio
   assert.equal(item.group.parent, null);
   game._collectPowerUps();
   assert.equal(carrier.powerUpEffects.size, 1);
+});
+
+test('el BatBag muestra su menu al recogerlo y concede carry', function(t){
+  const levelContext = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R004.js'), 'utf8'), levelContext);
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const instance = levelContext.window.P01R004.entities.find(function(e){ return e.type === 'BatBag'; });
+  const item = new context.EntityFactory(definitions).create(instance);
+  const carrier = player(instance.x);
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  const game = gameFor([carrier, item], 'P01R004');
+  const menu = {};
+  let close;
+  const oldManager = context.window.MenuManager;
+  const oldAdd = context.window.addEventListener;
+  const oldRemove = context.window.removeEventListener;
+  t.after(function(){
+    context.window.MenuManager = oldManager;
+    context.window.addEventListener = oldAdd;
+    context.window.removeEventListener = oldRemove;
+  });
+  context.window.MenuManager = { get: function(id){ assert.equal(id, 'TutorialInGame'); return menu; } };
+  context.window.addEventListener = function(type, listener){ assert.equal(type, 'keydown'); close = listener; };
+  context.window.removeEventListener = function(type, listener){ assert.equal(listener, close); };
+  game.pauseGame = function(selected){ assert.equal(selected, menu); this.paused = true; };
+  game.resumeGame = function(){ this.paused = false; };
+
+  game._collectPowerUps();
+
+  assert.equal(carrier.has('carry'), true);
+  assert.equal(item.stored, true);
+  assert.equal(item.group.parent, null);
+  assert.equal(game.paused, true);
+  assert.equal(game._consumedShowMenus.has(game._powerUpKey('P01R004', 1)), true);
+  let prevented = false;
+  close({ repeat: true });
+  assert.equal(game.paused, true);
+  close({ repeat: false, preventDefault: function(){ prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(game.paused, false);
+});
+
+test('un menu ya mostrado no impide recuperar equipo provisional', function(t){
+  const carrier = player(0);
+  const item = equipmentPickup('jump', null);
+  item.characteristics.showMenu = new context.ShowMenuCharacteristic({ menu: 'TutorialInGame' });
+  const game = gameFor([carrier, item]);
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  context.window.MenuManager = { get: function(){ return {}; } };
+  let shown = 0;
+  game.pauseGame = function(){ shown += 1; };
+
+  game._collectPowerUps();
+  game._rollbackPendingEquipment();
+  game._applyConsumedPowerUps('A');
+  assert.equal(item.stored, false);
+  assert.equal(carrier.has('jump'), false);
+
+  game._collectPowerUps();
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(item.stored, true);
+  assert.equal(shown, 1);
+});
+
+test('un disparador de menu sin PowerUp sigue consumiendose al tocarlo', function(t){
+  const carrier = player(0);
+  const trigger = entity({ collision: box }, { showMenu: { menu: 'TutorialInGame' } });
+  const game = gameFor([carrier, trigger]);
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  context.window.MenuManager = { get: function(){ return {}; } };
+  game.pauseGame = function(){ this.paused = true; };
+
+  context.ShowMenuCharacteristic.collect(game);
+  assert.equal(game.paused, true);
+  assert.equal(trigger.stored, true);
+  assert.equal(trigger.group.parent, null);
+  trigger.stored = false;
+  game._applyConsumedPowerUps('A');
+  assert.equal(trigger.stored, true);
 });
 
 test('el equipo recogido reaparece y se retira del jugador al morir antes de salir del nivel', function(){
@@ -737,7 +818,7 @@ test('un PowerUp de jump que caduca en el aire conserva el control del salto has
   assert.equal(carrier.has('jump'), false);
 });
 
-test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
+test('la BatBag de P01R004 concede carry indefinido a Batman', function(t){
   load('Levels/P01R004.js');
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
   definitions.Batman.characteristics.carry.active = false;
@@ -748,6 +829,10 @@ test('la BatBag de P01R004 concede carry indefinido a Batman', function(){
   assert.equal(carrier.has('carry'), false);
   carrier.setPosition(item.getPosition().x, item.getPosition().z, item.getPosition().y);
   const game = gameFor([carrier, item], 'P01R004');
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  context.window.MenuManager = { get: function(){ return {}; } };
+  game.pauseGame = function(){ this.paused = true; };
   game._collectPowerUps();
   assert.equal(item.getCharacteristic('powerUp').entries[0].characteristic, 'carry');
   assert.equal(item.getCharacteristic('powerUp').entries[0].fixed, true);

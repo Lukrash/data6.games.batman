@@ -13,6 +13,7 @@
       if(entity.has('powerUp') && this._consumedPowerUps.has(key)) entity.stored = true;
     }
     CheckpointCharacteristic.applyConsumed(this, levelName);
+    if(typeof ShowMenuCharacteristic !== 'undefined') ShowMenuCharacteristic.applyConsumed(this, levelName);
   };
   Game.prototype._commitPendingEquipment = function(){
     if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
@@ -71,6 +72,9 @@
         item.stored = true;
         this.scene.remove(item.group);
         this._spawnPickupSmoke(itemPosition);
+        if(entity === this.controlledEntity && item.has('showMenu') && !this.paused){
+          if(ShowMenuCharacteristic.show(this, item, index)) return;
+        }
       }
     }
   };

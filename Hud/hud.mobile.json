@@ -4,7 +4,11 @@
     {
       "id": "hud-sound",
       "type": "sound-toggle",
-      "position": { "x": "calc(100% - 12px)", "y": "12px", "anchorX": 100 }
+      "srcActive": "../Assets/Hud/sound-active.svg",
+      "srcInactive": "../Assets/Hud/sound-inactive.svg",
+      "width": "44px",
+      "height": "44px",
+      "position": { "x": "12px", "y": "12px" }
     },
     {
       "id": "hud-logo",

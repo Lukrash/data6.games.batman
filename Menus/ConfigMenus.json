@@ -71,6 +71,10 @@
       "id": "Cookies",
       "file": "Cookies.json",
       "mobileFile": "Cookies.mobile.json"
+    },
+    {
+      "id": "TutorialInGame",
+      "file": "TutorialInGame.json"
     }
   ]
 }
