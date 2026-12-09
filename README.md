@@ -10,6 +10,12 @@ Al perder una vida, el jugador reproduce la animación `dead` y después desapar
 
 Los menús de tipo `timer` avanzan al finalizar su duración o inmediatamente al hacer clic o pulsar espacio. Ambos métodos ejecutan la acción configurada en `timer.action`.
 
+## Menús durante la partida
+
+Una entidad con colisión puede mostrar un menú al tocarla mediante `showMenu: { menu: 'TutorialInGame', messageType: 'batbag' }` en la instancia del nivel. `messageType` es una cadena no vacía opcional: solo se muestra el primer menú de cada tipo, aunque las entidades estén en niveles distintos o sean PowerUps o checkpoints. La recogida de estos últimos no se ve afectada.
+
+Los tipos mostrados se conservan en memoria con el mismo ciclo de vida que los menús consumidos; no se guardan en el checkpoint. Sin `messageType`, cada entidad conserva su comportamiento anterior.
+
 ## Estadísticas de la partida en los menús
 
 `RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte) y los PowerUps recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint. Los checkpoints guardan las estadísticas y las restauran al continuar.

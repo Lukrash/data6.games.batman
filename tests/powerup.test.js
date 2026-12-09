@@ -190,6 +190,117 @@ test('un disparador de menu sin PowerUp sigue consumiendose al tocarlo', functio
   assert.equal(trigger.stored, true);
 });
 
+test('messageType muestra solo el primer menu de cada tipo entre entidades y niveles', function(t){
+  const carrier = player(0);
+  const trigger = function(options){
+    return entity({ collision: box }, { showMenu: options });
+  };
+  const first = trigger({ menu: 'TutorialInGame', messageType: 'help' });
+  const duplicate = trigger({ menu: 'OtroMenu', messageType: 'help' });
+  const different = trigger({ menu: 'TutorialInGame', messageType: 'other' });
+  const untyped = trigger({ menu: 'TutorialInGame' });
+  const game = gameFor([carrier, first, duplicate, different, untyped]);
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  const shown = [];
+  context.window.MenuManager = { get: function(id){ return { id }; } };
+  game.pauseGame = function(menu){ shown.push(menu.id); this.paused = true; };
+
+  context.ShowMenuCharacteristic.collect(game);
+  assert.deepEqual(shown, ['TutorialInGame']);
+  game.paused = false;
+  game.currentLevelName = 'B';
+  context.ShowMenuCharacteristic.collect(game);
+  assert.deepEqual(shown, ['TutorialInGame', 'TutorialInGame']);
+  assert.equal(duplicate.stored, false);
+  assert.equal(different.stored, true);
+  game.paused = false;
+  context.ShowMenuCharacteristic.collect(game);
+  assert.deepEqual(shown, ['TutorialInGame', 'TutorialInGame', 'TutorialInGame']);
+  assert.equal(untyped.stored, true);
+});
+
+test('un PowerUp con un messageType ya mostrado se recoge sin abrir el menu', function(t){
+  const carrier = player(0);
+  const first = entity({ collision: box }, { showMenu: { menu: 'TutorialInGame', messageType: 'help' } });
+  const item = pickup('jump', null);
+  item.characteristics.showMenu = new context.ShowMenuCharacteristic({ menu: 'TutorialInGame', messageType: 'help' });
+  const game = gameFor([carrier, first, item]);
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  context.window.MenuManager = { get: function(){ return {}; } };
+  let shown = 0;
+  game.pauseGame = function(){ shown += 1; this.paused = true; };
+
+  context.ShowMenuCharacteristic.collect(game);
+  game.paused = false;
+  game._collectPowerUps();
+
+  assert.equal(shown, 1);
+  assert.equal(item.stored, true);
+  assert.equal(carrier.has('jump'), true);
+});
+
+test('los PowerUps reales de P01R008 y P01R016 muestran EXTRA POWER una sola vez en cualquier orden', async function(t){
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const levels = {};
+  for(const name of ['P01R008', 'P01R016']){
+    const levelContext = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', name + '.js'), 'utf8'), levelContext);
+    levels[name] = levelContext.window[name];
+  }
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+
+  for(const order of [['P01R008', 'P01R016'], ['P01R016', 'P01R008']]){
+    const firstInstance = levels[order[0]].entities.find(function(e){ return e.type === 'BatPowerUp'; });
+    const secondInstance = levels[order[1]].entities.find(function(e){ return e.type === 'BatPowerUp'; });
+    const first = factory.create(firstInstance);
+    const second = factory.create(secondInstance);
+    const carrier = player(firstInstance.x);
+    const nextCarrier = player(secondInstance.x);
+    carrier.setPosition(firstInstance.x, firstInstance.z, firstInstance.y);
+    nextCarrier.setPosition(secondInstance.x, secondInstance.z, secondInstance.y);
+    const game = gameFor([carrier, first], order[0]);
+    Object.assign(game, {
+      debugger: { clearLevel: function(){}, initializeLevel: function(){} },
+      cameraManager: { applyLevelDistances: function(){}, reset: function(){} },
+      lightManager: { applyLevelConfig: function(){} },
+      onResize: function(){},
+      _setNavigationEnabled: function(){}
+    });
+    game.levelManager = new context.LevelManager(game);
+    game.levelManager.getLevel = function(name){ return levels[name]; };
+    game.levelManager.preloadedLevels.set(order[1], [nextCarrier, second]);
+    game.levelManager.preloadLinkedLevels = function(){};
+    let shown = 0;
+    context.window.MenuManager = { get: function(id){ assert.equal(id, 'TutorialInGame'); return {}; } };
+    game.pauseGame = function(){ shown += 1; this.paused = true; };
+
+    game._collectPowerUps();
+    assert.equal(first.stored, true);
+    assert.equal(shown, 1);
+    game.paused = false;
+    game.loadLevel(order[1], null, null, { keepLives: true });
+    await new Promise(setImmediate);
+    game._collectPowerUps();
+
+    assert.equal(second.stored, true);
+    assert.equal(shown, 1);
+    assert.equal(nextCarrier.has('jump'), true);
+    assert.equal(nextCarrier.getCharacteristic('movement').getSpeed(nextCarrier), 2.4);
+  }
+});
+
+test('messageType debe ser una cadena no vacia cuando se proporciona', function(){
+  for(const messageType of ['', null, 0, false]){
+    assert.throws(function(){
+      return new context.ShowMenuCharacteristic({ menu: 'TutorialInGame', messageType });
+    }, /messageType no vacio/);
+  }
+});
+
 test('el equipo recogido reaparece y se retira del jugador al morir antes de salir del nivel', function(){
   const carrier = player(0);
   const item = equipmentPickup('jump', null, { force: 9 });

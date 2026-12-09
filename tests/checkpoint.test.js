@@ -118,6 +118,35 @@ test('la BatSignal guarda el checkpoint y muestra su tutorial al tocarla', funct
   assert.equal(game._consumedShowMenus.has(game._powerUpKey('P01R010', 1)), true);
 });
 
+test('un checkpoint guarda la partida aunque su tipo de menu ya se haya mostrado', function(t){
+  const carrier = player();
+  const savePoint = new context.Entity(
+    { characteristics: { checkpoint: true, collision: box }, visual: {} },
+    { showMenu: { menu: 'TutorialInGame', messageType: 'help' } }
+  );
+  const game = Object.assign(Object.create(context.Game.prototype), {
+    entities: [carrier, savePoint],
+    currentLevelName: 'A',
+    controlledEntity: carrier,
+    scene: new THREE.Scene(),
+    _shownMessageTypes: new Set(['help'])
+  });
+  game.scene.add(carrier.group, savePoint.group);
+  const smokeCount = spawnedSmokes.length;
+  t.after(function(){
+    game._updatePickupSmokes(0.65);
+    spawnedSmokes.splice(smokeCount);
+    savedCookies.delete('batman-checkpoint');
+  });
+  game.pauseGame = function(){ assert.fail('El menu no debe mostrarse'); };
+
+  context.CheckpointCharacteristic.collect(game);
+
+  assert.equal(savePoint.stored, true);
+  assert.equal(game.checkpoint.level, 'A');
+  assert.equal(game.paused, undefined);
+});
+
 test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', function(){
   const carrier = player();
   carrier.setPosition(2, 4, 3);

@@ -79,7 +79,8 @@ const P01R020 = {
     { type: 'Archive', name: 'Archive_X0_Y0_Z0', x: 0, y: 1.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     { type: 'Archive', name: 'Archive_X0_Y0_Z0', x: 0, y: 2.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
     //BatSignal
-    { type: 'BatSignal', name: 'BatSignal_X0_Z0', x: 0, y: 3.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'BatSignal', name: 'BatSignal_X0_Z0', x: 0, y: 3.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 },
+      showMenu: { menu: 'TutorialInGame', messageType: 'batsignal', dynamicTitle: 'BAT SIGNAL', dynamicText: 'Touch one and it will vanish as it does, it will store the state of play.\nThis allows one to restart the game at this point should you lose all your lives.\nThis feature is nested so each time a BatSignal is located the state of play is stored for future use' } },
     //Jumper
     { type: 'Jumper', name: 'Jumper_X1_Y0_Z0', x: 2, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } }
   ]

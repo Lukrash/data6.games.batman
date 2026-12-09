@@ -99,7 +99,7 @@ const P01R010 = {
     { type: 'Cyclop', name: 'Cyclop_X0_Z-2', x: 0, y: 0.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //BatSignal
     { type: 'BatSignal', name: 'BatSignal_X0_Z0', x: 0, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, 
-      showMenu: { menu: 'TutorialInGame', dynamicTitle: 'BAT SIGNAL', dynamicText: 'Touch one and it will vanish as it does, it will store the state of play.\nThis allows one to restart the game at this point should you lose all your lives.\nThis feature is nested so each time a BatSignal is located the state of play is stored for future use' } 
+      showMenu: { menu: 'TutorialInGame', messageType: 'batsignal', dynamicTitle: 'BAT SIGNAL', dynamicText: 'Touch one and it will vanish as it does, it will store the state of play.\nThis allows one to restart the game at this point should you lose all your lives.\nThis feature is nested so each time a BatSignal is located the state of play is stored for future use' } 
     }
   ]
 };

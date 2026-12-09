@@ -1,9 +1,10 @@
 (function(){
-  // Se configura en la instancia del nivel: showMenu: 'MenuId' (un id de ConfigMenus.json).
   function ShowMenuCharacteristic(options){
     options = options || {};
     if(typeof options.menu !== 'string' || !options.menu) throw new Error('ShowMenu requiere el id de un menu');
+    if(options.messageType !== undefined && (typeof options.messageType !== 'string' || !options.messageType)) throw new Error('ShowMenu requiere un messageType no vacio');
     this.menu = options.menu;
+    this.messageType = options.messageType;
     this.dynamicTitle = typeof options.dynamicTitle === 'string' ? options.dynamicTitle : undefined;
     this.dynamicText = typeof options.dynamicText === 'string' ? options.dynamicText : undefined;
   }
@@ -30,6 +31,7 @@
     const key = game._powerUpKey(levelName, index);
     if(game._consumedShowMenus && game._consumedShowMenus.has(key)) return false;
     const showMenu = entity.getCharacteristic('showMenu');
+    if(showMenu.messageType !== undefined && game._shownMessageTypes && game._shownMessageTypes.has(showMenu.messageType)) return false;
     const menu = window.MenuManager && window.MenuManager.get(showMenu.menu);
     if(!menu) throw new Error('Menu no encontrado para ShowMenu: ' + showMenu.menu);
     if(typeof menu.setEntityText === 'function'){
@@ -39,6 +41,10 @@
     if(!game._consumedShowMenus) game._consumedShowMenus = new Set();
     game._consumedShowMenus.add(key);
     game.pauseGame(menu);
+    if(showMenu.messageType !== undefined){
+      if(!game._shownMessageTypes) game._shownMessageTypes = new Set();
+      game._shownMessageTypes.add(showMenu.messageType);
+    }
     const close = function(event){
       if(event.repeat) return;
       window.removeEventListener('keydown', close);
