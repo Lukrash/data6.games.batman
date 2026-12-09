@@ -26,6 +26,7 @@
     this._updatePickupSmokes(dt);
     let supportSnapshot = null;
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity){
+      this._fxCollisionFrame = (this._fxCollisionFrame || 0) + 1;
       supportSnapshot = this._snapshotEntitySupports();
     }
     if(this.started && !this.gameOver && !this.dying && this.controlledEntity && !this.controlledEntity.has('elevator')){
@@ -62,6 +63,7 @@
       if(this.levelTransitioned) return this._continueAfterLevelTransition(t);
       if(typeof SubsidenceTrapCharacteristic !== 'undefined') SubsidenceTrapCharacteristic.updateAll(this, dt);
       this._updateShields(dt);
+      if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.updateContacts(this);
       this._collectDisappearTraps(dt);
       this._collectPowerUps();
       CheckpointCharacteristic.collect(this);

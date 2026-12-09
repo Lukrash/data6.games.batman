@@ -375,7 +375,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "getPowerUp", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },
@@ -506,7 +509,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "saveGame", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },
@@ -545,7 +551,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.7, "height": 1, "depth": 0.7  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "extraPower", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },

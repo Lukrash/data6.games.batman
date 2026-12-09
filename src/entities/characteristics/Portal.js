@@ -87,9 +87,11 @@
       if(!CollisionCharacteristic.overlapsAny(bounds, portalBounds)) continue;
       if(destination.menu){
         game.goToMenu(destination.menu);
+        if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(game, entity, portal);
         if(destination.type === 'endgame') game.levelManager.unloadAllLevels();
         return true;
       }
+      if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(game, entity, portal);
       const destinationLevel = game.levelManager.getLevel(destination.level);
       if(!destinationLevel) throw new Error('Nivel destino no encontrado: ' + destination.level);
       const rotation = entity.instance && entity.instance.rotation || {};

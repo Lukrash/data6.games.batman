@@ -33,6 +33,7 @@
     const oldBounds = entity.getCollisionBoundsAt(x, oldY, z);
     if(!nextBounds || !oldBounds) return null;
     let landingY = null;
+    let landingEntities = [];
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
       if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu'))) continue;
@@ -45,9 +46,20 @@
           if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
           if(oldBound.minY >= otherBound.maxY && nextBound.minY <= otherBound.maxY){
             const candidate = nextY + (otherBound.maxY - nextBound.minY);
-            landingY = landingY === null ? candidate : Math.max(landingY, candidate);
+            if(landingY === null || candidate > landingY){
+              landingY = candidate;
+              landingEntities = [other];
+            } else if(candidate === landingY && !landingEntities.includes(other)){
+              landingEntities.push(other);
+            }
           }
         }
+      }
+    }
+    if(window.FXSoundCharacteristic){
+      for(const other of landingEntities){
+        window.FXSoundCharacteristic.contact(game, entity, other);
+        window.FXSoundCharacteristic.contact(game, other, entity);
       }
     }
     return landingY;
@@ -72,6 +84,7 @@
     if(!oldBounds || !nextBounds) return;
     const epsilon = 1e-6;
     let limitY = null;
+    let ceilingEntities = [];
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
       if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu'))) continue;
@@ -92,12 +105,23 @@
           if(!CollisionCharacteristic.overlaps2d(nextBound, otherBound)) continue;
           if(oldBound.maxY <= otherBound.minY + epsilon && nextBound.maxY > otherBound.minY){
             const candidate = nextY - (nextBound.maxY - otherBound.minY);
-            limitY = limitY === null ? candidate : Math.min(limitY, candidate);
+            if(limitY === null || candidate < limitY){
+              limitY = candidate;
+              ceilingEntities = [other];
+            } else if(candidate === limitY && !ceilingEntities.includes(other)){
+              ceilingEntities.push(other);
+            }
           }
         }
       }
     }
     if(limitY === null) return;
+    if(window.FXSoundCharacteristic){
+      for(const other of ceilingEntities){
+        window.FXSoundCharacteristic.contact(game, entity, other);
+        window.FXSoundCharacteristic.contact(game, other, entity);
+      }
+    }
     entity.group.position.y = Math.max(y, limitY);
     entity.velocityY = 0;
   };

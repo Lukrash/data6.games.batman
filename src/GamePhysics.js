@@ -127,9 +127,9 @@
     }
   };
   // Comprueba la colisión de una entidad con el resto de entidades del mapa (delegada en Collision).
-  Game.prototype._entityCollides = function(x, z, entity, excludedEntity, canPush){
+  Game.prototype._entityCollides = function(x, z, entity, excludedEntity, canPush, probe){
     if(!entity.collision) return false;
-    return entity.getCharacteristic('collision').collidesAt(this, entity, x, z, excludedEntity, canPush);
+    return entity.getCharacteristic('collision').collidesAt(this, entity, x, z, excludedEntity, canPush, probe);
   };
   // Resta una vida si la entidad navegable cae fuera del nivel.
   Game.prototype._hasNavigationEntityFallen = function(){

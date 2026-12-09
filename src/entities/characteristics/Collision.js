@@ -132,7 +132,7 @@
     return true;
   }
   // Comprueba si la entidad colisionaría en (x, z) con otra entidad del juego; los portales cambian de nivel y no bloquean.
-  CollisionCharacteristic.prototype.collidesAt = function(game, entity, x, z, excludedEntity, canPush){
+  CollisionCharacteristic.prototype.collidesAt = function(game, entity, x, z, excludedEntity, canPush, probe){
     const bounds = this.getBoundsAt(entity, x, entity.group.position.y, z);
     if(!bounds.length) return false;
     if(PortalCharacteristic.checkEntry(game, entity, bounds)) return false;
@@ -156,8 +156,12 @@
           const current = entity.group.position;
           const currentBounds = this.getBoundsAt(entity, current.x, current.y, current.z);
           if(canEscapeElevator(currentBounds, bounds, otherBounds)) continue;
-          return true;
         }
+        if(!probe && canPush !== 'test' && canPush !== 'testchain' && window.FXSoundCharacteristic){
+          window.FXSoundCharacteristic.contact(game, entity, otherEntity);
+          window.FXSoundCharacteristic.contact(game, otherEntity, entity);
+        }
+        if(otherEntity.has('elevator')) return true;
         if(canPush && otherEntity.has('pushable') && otherEntity.getCharacteristic('pushable').allowsPass(game, otherEntity, x - entity.group.position.x, z - entity.group.position.z, entity, canPush)) continue;
         if(canPush !== 'test' && canPush !== 'testchain' && otherEntity.has('throwable')){
           const throwable = otherEntity.getCharacteristic('throwable');

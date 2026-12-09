@@ -55,13 +55,13 @@
     const speed = entity.characteristics.movement.getSpeed(entity, dt);
     const position = entity.group.position;
     const nextOf = function(dir){ return { x: position.x + dir.x * speed * dt, z: position.z + dir.z * speed * dt }; };
-    const isFree = function(dir){
+    const isFree = function(dir, probe){
       const next = nextOf(dir);
-      return !entity.collision || !game._entityCollides(next.x, next.z, entity, undefined, false);
+      return !entity.collision || !game._entityCollides(next.x, next.z, entity, undefined, false, probe);
     };
     let direction = entity.resolveMovementDirection(this.getDirection());
     const canChangeDirection = PlanningCharacteristic.canChangeDirection(entity);
-    if(!isFree(direction) && canChangeDirection && this.changeDirection(isFree)) direction = this.getDirection();
+    if(!isFree(direction) && canChangeDirection && this.changeDirection(function(dir){ return isFree(dir, true); })) direction = this.getDirection();
     const next = nextOf(direction);
     const blocked = entity.collision && game._entityCollides(next.x, next.z, entity, undefined, false);
     return blocked ? new THREE.Vector3() : direction;

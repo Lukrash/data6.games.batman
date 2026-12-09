@@ -2,12 +2,14 @@
   "fx": {
     "playerWalking": { "file": "Assets/FX/walking.wav", "volume": 0.8 },
     "playerJump": { "file": "Assets/FX/jumping.wav", "volume": 0.8 },
-    "getPoweUp" : { "file": "Assets/FX/powerUp.mp3", "volume": 0.8 },
+    "getPowerUp" : { "file": "Assets/FX/powerUp.wav", "volume": 0.8 },
     "playerFall": { "file": "Assets/FX/falling.wav", "volume": 0.8 },
     "playerDead": { "file": "Assets/FX/dead.wav", "volume": 0.8 },
     "enemyBite" : { "file": "Assets/FX/bite.wav", "volume": 0.5 },
     "enemyRoar" : { "file": "Assets/FX/lion.wav", "volume": 0.5 },
-    "enemyDog" : { "file": "Assets/FX/dog.wav", "volume": 0.5 }
+    "enemyDog" : { "file": "Assets/FX/dog.wav", "volume": 0.5 },
+    "saveGame" : { "file": "Assets/FX/save.wav", "volume": 0.8 },
+    "extraPower" : { "file": "Assets/FX/extraPower.wav", "volume": 0.8 }
   },
   "music": {
     "menu": {

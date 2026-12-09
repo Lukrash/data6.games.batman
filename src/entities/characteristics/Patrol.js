@@ -32,12 +32,12 @@
   PatrolCharacteristic.prototype.getMove = function(game, entity, dt){
     const speed = entity.characteristics.movement.getSpeed(entity, dt);
     const position = entity.group.position;
-    const isFree = function(dir){
-      return !entity.collision || !game._entityCollides(position.x + dir.x * speed * dt, position.z + dir.z * speed * dt, entity, undefined, false);
+    const isFree = function(dir, probe){
+      return !entity.collision || !game._entityCollides(position.x + dir.x * speed * dt, position.z + dir.z * speed * dt, entity, undefined, false, probe);
     };
     for(let turns = 0; turns < HEADINGS.length; turns++){
       const direction = entity.resolveMovementDirection(this.getDirection());
-      if(isFree(direction)) return direction;
+      if(isFree(direction, turns > 0)) return direction;
       if(!PlanningCharacteristic.canChangeDirection(entity)) break;
       this.index = (this.index + this.step) % HEADINGS.length;
     }

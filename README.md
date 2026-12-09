@@ -698,6 +698,12 @@ ejemplo:
         } 
     }
 ```
+- `fxSound`: asocia sonidos de `GameSettings.json` a estados de `animation` o al contacto con el jugador. `collision` reproduce el FX una vez por contacto, tanto lateral como vertical, y requiere la característica `collision`, pero no `animation`. `speed` es la velocidad de reproducción, positiva y opcional (por defecto `1`). También puede sobrescribirse en la instancia del nivel.
+```json
+    "fxSound": {
+        "collision": { "id": "playerJump", "speed": 1 }
+    }
+```
 - `chase`: la entidad avanza en línea recta en una dirección hasta colisionar y entonces elige al azar otra dirección libre. Necesita `movement`.
   - `directions`: `4` (norte, sur, este, oeste; por defecto), `8` (añade noreste, noroeste, sureste y suroeste) o `2` (solo la dirección inicial y su opuesta: con `north` alterna entre norte y sur, con `east` entre este y oeste).
   - `direction`: dirección inicial (`north`, `south`, `east`, `west`, y con 8 también `northeast`, `northwest`, `southeast`, `southwest`). Por defecto `north`.

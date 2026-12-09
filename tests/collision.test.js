@@ -22,6 +22,11 @@ vm.runInContext(
   context
 );
 const GravityCharacteristic = context.window.GravityCharacteristic;
+vm.runInContext(
+  fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'FXSound.js'), 'utf8'),
+  context
+);
+const FXSoundCharacteristic = context.window.FXSoundCharacteristic;
 
 function referenceBounds(entity, x, y, z, volumes){
   const rotation = entity.instance.rotation || {};
@@ -322,4 +327,156 @@ test('la predicción de suelo y techo usa la misma aceleración que el movimient
   assert.equal(entity.velocityY,2);
   gravity.update(entity, 0.1, null);
   assert.equal(entity.group.position.y,0.1);
+});
+
+function soundCollisionEntity(x, y, fx){
+  const collision = new CollisionCharacteristic({ boundingBox:{ width:1, height:1, depth:1 } });
+  const characteristics = { collision:collision };
+  if(fx) characteristics.fxSound = fx;
+  return {
+    instance:{}, group:{ position:{ x:x, y:y, z:0 } }, collision:true, characteristics:characteristics,
+    has:function(name){ return !!this.characteristics[name] && this.characteristics[name].active !== false; },
+    getCharacteristic:function(name){ return this.characteristics[name]; },
+    getPosition:function(){ return this.group.position; },
+    getCollisionBoundsAt:function(x, y, z){ return collision.getBoundsAt(this, x, y, z); }
+  };
+}
+
+test('fxSound.collision valida el sonido sin exigir animación y admite valores de instancia', function(){
+  context.window.FXManager = { has:function(id){ return id === 'impact'; } };
+  const options = FXSoundCharacteristic.getOptions({ collision:{ id:'impact', speed:1 } }, { fxSound:{ collision:{ speed:2 } } });
+  const fx = new FXSoundCharacteristic(options);
+  fx.validateEntity({ characteristics:{}, collision:true });
+  assert.equal(fx.sounds.collision.speed, 2);
+  assert.throws(() => fx.validateEntity({ characteristics:{}, collision:false }), /requiere collision/);
+  assert.throws(() => new FXSoundCharacteristic({ collision:{ id:'impact', speed:0 } }), /speed/);
+  assert.throws(() => new FXSoundCharacteristic({ collision:{ id:'unknown' } }).validateEntity({ characteristics:{}, collision:true }), /FX no definido/);
+  assert.throws(() => new FXSoundCharacteristic({ walk:'impact' }).validateEntity({ characteristics:{}, collision:true }), /animation/);
+});
+
+test('fxSound.collision suena una vez por contacto lateral y no por pruebas ni otras entidades', function(){
+  const played = [];
+  context.window.FXManager = { play:function(...args){ played.push(args); } };
+  const fx = new FXSoundCharacteristic({ collision:{ id:'impact', speed:1.5 } });
+  const player = soundCollisionEntity(0, 0);
+  const wall = soundCollisionEntity(1.5, 0, fx);
+  const other = soundCollisionEntity(0, 0);
+  const game = { controlledEntity:player, entities:[player, wall], _fxCollisionFrame:1 };
+  const collision = player.getCharacteristic('collision');
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'test');
+  assert.equal(played.length, 0);
+  collision.collidesAt(game, other, 0.6, 0, undefined, 'apply');
+  assert.equal(played.length, 0);
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'apply');
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'apply');
+  game._fxCollisionFrame++;
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'apply');
+  assert.deepEqual(played, [['impact', false, 1.5]]);
+  game._fxCollisionFrame += 2;
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'apply');
+  assert.equal(played.length, 2);
+  fx.active = false;
+  game._fxCollisionFrame += 2;
+  collision.collidesAt(game, player, 0.6, 0, undefined, 'apply');
+  assert.equal(played.length, 2);
+});
+
+test('el sonido de colisión no interrumpe el sonido de animación', function(){
+  const played = [];
+  const stopped = [];
+  const animationAudio = {};
+  context.window.FXManager = {
+    has:function(){ return true; }, isMuted:function(){ return false; },
+    play:function(...args){ played.push(args); return animationAudio; },
+    stop:function(audio){ stopped.push(audio); }
+  };
+  const fx = new FXSoundCharacteristic({ walk:'walking', collision:'impact' });
+  fx.validateEntity({ characteristics:{ animation:{ states:{ walk:{} } } }, collision:true });
+  const player = soundCollisionEntity(0, 0);
+  const entity = soundCollisionEntity(0, 0, fx);
+  const game = { controlledEntity:player, _fxCollisionFrame:1 };
+  fx.onState('walk', true);
+  FXSoundCharacteristic.contact(game, player, entity);
+  assert.deepEqual(played, [['walking', true, 1], ['impact', false, 1]]);
+  assert.equal(fx.current, animationAudio);
+  assert.equal(stopped.length, 0);
+});
+
+test('fxSound.collision detecta impactos de entidades móviles, solapamientos y contactos verticales', function(){
+  const played = [];
+  context.window.FXManager = { play:function(...args){ played.push(args); } };
+  const player = soundCollisionEntity(0, 1);
+  const fx = new FXSoundCharacteristic({ collision:'impact' });
+  const obstacle = soundCollisionEntity(1.5, 1, fx);
+  const game = { controlledEntity:player, entities:[player, obstacle], _fxCollisionFrame:1 };
+  obstacle.getCharacteristic('collision').collidesAt(game, obstacle, 0.6, 0, undefined, false, true);
+  assert.equal(played.length, 0);
+  obstacle.getCharacteristic('collision').collidesAt(game, obstacle, 0.6, 0, undefined, false);
+  assert.deepEqual(played, [['impact', false, 1]]);
+
+  game._fxCollisionFrame += 2;
+  obstacle.group.position.x = 0;
+  FXSoundCharacteristic.updateContacts(game);
+  assert.equal(played.length, 2);
+
+  game._fxCollisionFrame += 2;
+  obstacle.group.position.y = 0;
+  const gravity = new GravityCharacteristic({ acceleration:10 });
+  assert.equal(gravity.getLandingHeight(game, player, 0, 0, 1.2, 0.8), 1);
+  assert.equal(played.length, 3);
+
+  game._fxCollisionFrame += 2;
+  obstacle.group.position.y = 2;
+  player.velocityY = 3;
+  player.characteristics.gravity = gravity;
+  GravityCharacteristic.applyCeiling(game, player, 0.1, 0, 0);
+  assert.equal(player.velocityY, 0);
+  assert.equal(played.length, 4);
+});
+
+test('las búsquedas de dirección patrol no reproducen sonidos por contactos hipotéticos', function(){
+  vm.runInContext(
+    fs.readFileSync(path.join(__dirname, '..', 'src', 'entities', 'characteristics', 'Patrol.js'), 'utf8'),
+    context
+  );
+  context.PlanningCharacteristic = { canChangeDirection:function(){ return true; } };
+  const played = [];
+  context.window.FXManager = { play:function(...args){ played.push(args); } };
+  const player = soundCollisionEntity(1.1, 0);
+  const enemy = soundCollisionEntity(0, 0, new FXSoundCharacteristic({ collision:'impact' }));
+  const wall = soundCollisionEntity(0, 0);
+  wall.group.position.z = -1.1;
+  enemy.characteristics.movement = { getSpeed:function(){ return 1; } };
+  enemy.resolveMovementDirection = function(direction){ return direction; };
+  const game = {
+    controlledEntity:player, entities:[player, enemy, wall], _fxCollisionFrame:1,
+    _entityCollides:function(x, z, entity, excluded, canPush, probe){
+      return entity.getCharacteristic('collision').collidesAt(this, entity, x, z, excluded, canPush, probe);
+    }
+  };
+  const patrol = new context.window.PatrolCharacteristic({ direction:'north' });
+  patrol.getMove(game, enemy, 0.3);
+  assert.equal(played.length, 0);
+  const towardPlayer = new context.window.PatrolCharacteristic({ direction:'east' });
+  towardPlayer.getMove(game, enemy, 0.3);
+  assert.deepEqual(played, [['impact', false, 1]]);
+});
+
+test('el portal reproduce el contacto antes de abrir un menú', function(){
+  const played = [];
+  context.window.FXManager = { play:function(...args){ played.push(args); } };
+  const player = soundCollisionEntity(0, 0);
+  player.characteristics.navigation = {};
+  const portal = soundCollisionEntity(0, 0, new FXSoundCharacteristic({ collision:'impact' }));
+  portal.characteristics.portal = new context.window.PortalCharacteristic({ menu:'PauseMenu' });
+  let menu;
+  const game = {
+    controlledEntity:player, entities:[player, portal], _fxCollisionFrame:1,
+    goToMenu:function(name){ menu = name; },
+    levelManager:{ unloadAllLevels:function(){} }
+  };
+  const bounds = player.getCollisionBoundsAt(0, 0, 0);
+  assert.equal(context.PortalCharacteristic.checkEntry(game, player, bounds), true);
+  assert.equal(menu, 'PauseMenu');
+  assert.deepEqual(played, [['impact', false, 1]]);
 });
