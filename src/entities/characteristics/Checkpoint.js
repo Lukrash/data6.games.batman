@@ -122,7 +122,7 @@
   };
   CheckpointCharacteristic.collect = function(game){
     const player = game.controlledEntity;
-    if(!player || !player.collision || !player.has('navigation')) return;
+    if(!player || !player.collision || !player.has('navigation') || game.paused) return;
     const levelName = game.currentLevelName || (game.level && game.level.name);
     if(!levelName) throw new Error('No se puede guardar el Checkpoint sin nombre de nivel');
     const playerPosition = player.getPosition();
@@ -165,6 +165,7 @@
       checkpoint.stored = true;
       game.scene.remove(checkpoint.group);
       game._spawnPickupSmoke(position);
+      if(checkpoint.has('showMenu') && ShowMenuCharacteristic.show(game, checkpoint, index)) return;
     }
   };
   window.CheckpointCharacteristic = CheckpointCharacteristic;

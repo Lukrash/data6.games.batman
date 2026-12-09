@@ -35,10 +35,11 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint', 'ShowMenu']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
+context.View3dCharacteristic.prototype.load = function(){ return Promise.resolve(); };
 load('src/entities/Entity.js');
 load('src/entities/EntityFactory.js');
 load('src/Game.js');
@@ -72,6 +73,49 @@ test('checkpoint requiere colision y no bloquea la navegacion', function(){
   const savePoint = checkpoint();
   const game = { entities: [carrier, savePoint] };
   assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, 0, 0), false);
+});
+
+test('la BatSignal guarda el checkpoint y muestra su tutorial al tocarla', function(t){
+  const smokeCount = spawnedSmokes.length;
+  const levelContext = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R010.js'), 'utf8'), levelContext);
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const instance = levelContext.window.P01R010.entities.find(function(e){ return e.type === 'BatSignal'; });
+  const savePoint = new context.EntityFactory(definitions).create(instance);
+  const carrier = player();
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  const game = Object.assign(Object.create(context.Game.prototype), {
+    entities: [carrier, savePoint],
+    currentLevelName: 'P01R010',
+    controlledEntity: carrier,
+    scene: new THREE.Scene(),
+    paused: true
+  });
+  game.scene.add(carrier.group, savePoint.group);
+  const texts = {};
+  const menu = { setEntityText: function(id, text){ texts[id] = text; } };
+  const oldManager = context.window.MenuManager;
+  t.after(function(){
+    context.window.MenuManager = oldManager;
+    game._updatePickupSmokes(0.65);
+    spawnedSmokes.splice(smokeCount);
+    savedCookies.delete('batman-checkpoint');
+  });
+  context.window.MenuManager = { get: function(id){ assert.equal(id, 'TutorialInGame'); return menu; } };
+  game.pauseGame = function(selected){ assert.equal(selected, menu); this.paused = true; };
+
+  context.CheckpointCharacteristic.collect(game);
+  assert.equal(savePoint.stored, false);
+  assert.equal(game.checkpoint, undefined);
+  game.paused = false;
+  context.CheckpointCharacteristic.collect(game);
+  assert.equal(game.checkpoint.level, 'P01R010');
+  assert.equal(savePoint.stored, true);
+  assert.equal(savePoint.group.parent, null);
+  assert.equal(game.paused, true);
+  assert.equal(texts.dynamicTitle, instance.showMenu.dynamicTitle);
+  assert.equal(texts.dynamicText, instance.showMenu.dynamicText);
+  assert.equal(game._consumedShowMenus.has(game._powerUpKey('P01R010', 1)), true);
 });
 
 test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', function(){

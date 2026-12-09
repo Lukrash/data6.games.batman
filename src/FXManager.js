@@ -46,6 +46,10 @@ export class FXManager {
     this.pausedByGame.delete(audio);
     audio.pause();
   }
+  stopAll() {
+    for(const audio of this.active) this.stop(audio);
+    this.pausedByGame.clear();
+  }
   // Pausa los FX en reproducción mientras el juego está parado por un menú.
   pauseAll() {
     for(const audio of this.active){

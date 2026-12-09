@@ -57,15 +57,20 @@ test('mostrar un menú inicial o posterior avisa al gestor de música', function
   assert.equal(shown, 2);
 });
 
-test('el gestor conecta la música a todos los menús cargados', async function(){
+test('el gestor usa la pista configurada y conserva la de menú por defecto', async function(){
   const Menu = loadMenu([], { setTimeout: function(){ return 1; }, clearTimeout: function(){} });
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
     .replace("import { Menu } from './Menu.js';", '')
     .replace('export class MenuManager', 'class MenuManager');
   const configs = {
-    'http://localhost/Menus/menus.json': { menus: [{ id: 'initial', file: 'initial.json' }, { id: 'pause', file: 'pause.json' }] },
+    'http://localhost/Menus/menus.json': { menus: [
+      { id: 'initial', file: 'initial.json' },
+      { id: 'pause', file: 'pause.json' },
+      { id: 'TutorialInGame', file: 'TutorialInGame.json' }
+    ] },
     'http://localhost/Menus/initial.json': readJson(path.join(__dirname, '..', 'Menus', 'CompanyMenu.json')),
-    'http://localhost/Menus/pause.json': { id: 'pause' }
+    'http://localhost/Menus/pause.json': { id: 'pause' },
+    'http://localhost/Menus/TutorialInGame.json': readJson(path.join(__dirname, '..', 'Menus', 'TutorialInGame.json'))
   };
   const calls = [];
   const MenuManager = vm.runInNewContext(source + '\nMenuManager', {
@@ -79,7 +84,8 @@ test('el gestor conecta la música a todos los menús cargados', async function(
   const manager = await new MenuManager('./Menus/menus.json', { play: function(name){ calls.push(name); } }).load();
   assert.deepEqual(calls, ['menu']);
   manager.get('pause').show();
-  assert.deepEqual(calls, ['menu', 'menu']);
+  manager.get('TutorialInGame').show();
+  assert.deepEqual(calls, ['menu', 'menu', 'game']);
 });
 
 for(const mobile of [false, true]){

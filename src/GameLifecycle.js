@@ -119,7 +119,10 @@
       }
       return;
     }
-    if(menuName === 'EndGame') this._showRunStats(window.MenuManager.get(menuName));
+    if(menuName === 'EndGame'){
+      if(window.FXManager) window.FXManager.stopAll();
+      this._showRunStats(window.MenuManager.get(menuName));
+    }
     window.MenuManager.goToMenu(menuName);
     if(this.started){
       this.started = false;

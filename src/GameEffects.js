@@ -42,6 +42,7 @@
       this.cameraManager.controls.enabled = false;
       this._setNavigationEnabled(false);
       this.mainMenu.hide();
+      if(window.FXManager) window.FXManager.stopAll();
       this._showRunStats(this.gameOverMenu);
       this.gameOverMenu.show();
       return;

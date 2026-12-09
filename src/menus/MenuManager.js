@@ -20,7 +20,7 @@ export class MenuManager {
     }));
     for(const menu of menuConfigs){
       const instance = new Menu(menu.config, new URL(menu.file, manifestUrl),
-        this.musicManager ? () => this.musicManager.play('menu') : null);
+        this.musicManager ? () => this.musicManager.play(menu.config.music || 'menu') : null);
       instance.setAction('goToMenu', (parameters) => this.goToMenu(parameters.menu));
       if(menu.id === 'Audio'){
         if(!this.musicManager) throw new Error('MusicManager no encontrado para el menú Audio');

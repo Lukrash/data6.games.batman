@@ -34,11 +34,21 @@ function setup(){
       error: function(...args){ messages.push(args); }
     }
   });
-  return { MusicManager, listeners, messages };
+  return { MusicManager, Audio, listeners, messages };
 }
 
 function settings(){
   return { menu: { file: 'menu.mp3', volume: 0.25 }, game: { file: 'game.mp3', volume: 0.8 } };
+}
+
+function createFXManager(Audio, music){
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'FXManager.js'), 'utf8')
+    .replace('export class FXManager', 'class FXManager');
+  const FXManager = vm.runInNewContext(source + '\nFXManager', { Audio, console });
+  return new FXManager({
+    walking: { file: 'walking.wav', volume: 0.8 },
+    jumping: { file: 'jumping.wav', volume: 0.8 }
+  }, music);
 }
 
 test('la música cambia de pista sin reiniciar la misma y ambas pistas se repiten', function(){
@@ -109,13 +119,21 @@ test('un fallo pendiente de una pista anterior no afecta a la pista actual', asy
   assert.equal(messages.length, 0);
 });
 
-test('inicio, pausa, Game Over y reinicio cambian a la música correspondiente', function(){
-  const { MusicManager } = setup();
+test('Game Over y EndGame detienen los FX activos sin alterar la música', function(){
+  const { MusicManager, Audio } = setup();
   const music = new MusicManager(settings());
   music.setMuted(false);
+  const fx = createFXManager(Audio, music);
   function Game(){}
   const menu = { show: function(){ music.play('menu'); }, hide: function(){} };
-  const window = { Game, MusicManager: music, MenuManager: { hideAll: function(){}, goToMenu: function(){ menu.show(); } } };
+  const window = {
+    Game, MusicManager: music, FXManager: fx,
+    MenuManager: {
+      get: function(){ return menu; },
+      hideAll: function(){},
+      goToMenu: function(){ menu.show(); }
+    }
+  };
   const context = vm.createContext({
     window, performance: { now: function(){ return 0; } },
     CheckpointCharacteristic: { startNewGame: function(){} },
@@ -140,10 +158,18 @@ test('inicio, pausa, Game Over y reinicio cambian a la música correspondiente',
   assert.equal(music.current, music.tracks.menu);
   game.resumeGame();
   assert.equal(music.current, music.tracks.game);
+  const gameOverFx = [fx.play('walking', true), fx.play('jumping', true)];
   game._finishLifeLoss({ isAlive: function(){ return false; } });
   assert.equal(music.current, music.tracks.menu);
+  assert.ok(gameOverFx.every(function(audio){ return audio.paused; }));
+  assert.equal(fx.active.size, 0);
   game.restartGame();
   assert.equal(music.current, music.tracks.game);
+  const endGameFx = fx.play('walking', true);
+  game.goToMenu('EndGame');
+  assert.equal(music.current, music.tracks.menu);
+  assert.equal(endGameFx.paused, true);
+  assert.equal(fx.active.size, 0);
   game.goToMainMenu();
   assert.equal(music.current, music.tracks.menu);
 });

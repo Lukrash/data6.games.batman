@@ -10,8 +10,8 @@
       "collision": [
         { "boundingBox": { "width": 0.8, "height": 1.95, "depth": 0.8 } }
       ],
-      "carry": { "active": true  },
-      "jump": { "active": true, "height": 1.2, "distance": 0.5},
+      "carry": { "active": false  },
+      "jump": { "active": false},
       "planning": { "active": false}, 
       "shield": { "active": false }, 
       "animation": {

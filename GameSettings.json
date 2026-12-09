@@ -11,11 +11,11 @@
   },
   "music": {
     "menu": {
-      "file": "Assets/Music/Below_the_Archway.mp3",
+      "file": "Assets/Music/Slate_and_Shadow.mp3",
       "volume": 0.2
     },
     "game": {
-      "file": "Assets/Music/Below_the_Archway.mp3",
+      "file": "Assets/Music/The_Vaulted_Watch.mp3",
       "volume": 0.1
     }
   }
