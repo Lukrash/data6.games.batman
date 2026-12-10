@@ -11,6 +11,7 @@ function setup(){
     constructor(src){
       this.src = src;
       this.paused = true;
+      this.ended = false;
       this.error = null;
       this.plays = 0;
       this.listeners = {};
@@ -20,6 +21,7 @@ function setup(){
       this.plays++;
       if(this.failure) return Promise.reject(this.failure);
       this.paused = false;
+      this.ended = false;
       return Promise.resolve();
     }
     pause(){ this.paused = true; }
@@ -105,6 +107,64 @@ test('las pistas requieren una ruta y un volumen válido', function(){
   const manager = new MusicManager({ menu: { file: 'menu.mp3', volume: 0 }, game: { file: 'game.mp3', volume: 1 } });
   assert.equal(manager.tracks.menu.volume, 0);
   assert.equal(manager.tracks.game.volume, 1);
+});
+
+test('carga todas las pistas adicionales definidas en la configuración', function(){
+  const { MusicManager } = setup();
+  const manager = new MusicManager(Object.assign(settings(), {
+    gameOver: { file: 'game-over.mp3', volume: 0.5 }
+  }));
+  manager.setMuted(false);
+  manager.play('gameOver');
+  assert.equal(manager.tracks.gameOver.src, 'game-over.mp3');
+  assert.equal(manager.tracks.gameOver.volume, 0.5);
+  assert.equal(manager.current, manager.tracks.gameOver);
+});
+
+test('loop controla cada pista y una pista terminada no se reinicia por interacción o sonido', function(){
+  const { MusicManager, listeners } = setup();
+  const manager = new MusicManager(Object.assign(settings(), {
+    gameOver: { file: 'game-over.mp3', volume: 0.5, loop: false },
+    endGame: { file: 'end-game.mp3', volume: 0.5, loop: true }
+  }));
+  assert.equal(manager.tracks.gameOver.loop, false);
+  assert.equal(manager.tracks.endGame.loop, true);
+  manager.setMuted(false);
+  manager.play('gameOver');
+  const track = manager.tracks.gameOver;
+  track.paused = true;
+  track.ended = true;
+  listeners.pointerdown();
+  listeners.keydown();
+  manager.setMuted(true);
+  manager.setMuted(false);
+  manager.play('gameOver');
+  assert.equal(track.plays, 1);
+  manager.play('endGame');
+  manager.play('gameOver');
+  assert.equal(track.plays, 2);
+});
+
+test('loop rechaza valores que no sean booleanos', function(){
+  const { MusicManager } = setup();
+  for(const loop of [null, 0, 'false']){
+    const config = settings();
+    config.menu.loop = loop;
+    assert.throws(() => new MusicManager(config), /music\.menu\.loop/);
+  }
+});
+
+test('detener la música pausa la pista actual y evita reintentos', function(){
+  const { MusicManager, listeners } = setup();
+  const manager = new MusicManager(settings());
+  manager.setMuted(false);
+  manager.play('menu');
+  manager.stop();
+  assert.equal(manager.tracks.menu.paused, true);
+  assert.equal(manager.current, null);
+  listeners.pointerdown();
+  listeners.keydown();
+  assert.equal(manager.tracks.menu.plays, 1);
 });
 
 test('un fallo pendiente de una pista anterior no afecta a la pista actual', async function(){

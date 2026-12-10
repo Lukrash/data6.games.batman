@@ -1,5 +1,6 @@
 {
   "id": "BrandOldMenu",
+  "music": "menu",
   "type": "timer",
   "timer": {
     "duration": 3000,

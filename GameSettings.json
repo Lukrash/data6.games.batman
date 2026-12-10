@@ -14,11 +14,23 @@
   "music": {
     "menu": {
       "file": "Assets/Music/Slate_and_Shadow.mp3",
-      "volume": 0.2
+      "volume": 0.2,
+      "loop": true
     },
     "game": {
       "file": "Assets/Music/The_Vaulted_Watch.mp3",
-      "volume": 0.1
+      "volume": 0.1,
+      "loop": true
+    },
+    "gameOver": {
+      "file": "Assets/Music/GameOver.mp3",
+      "volume": 0.5,
+      "loop": false
+    },
+    "endGame": {
+      "file": "Assets/Music/EndGame.mp3",
+      "volume": 0.5,
+      "loop": false
     }
   }
 }

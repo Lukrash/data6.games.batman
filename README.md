@@ -427,7 +427,7 @@ python -m http.server 8000
 - Es necesario ejecutar el juego mediante un servidor local porque usa módulos ES e import map.
 - En dispositivos táctiles se bloquean los gestos y desplazamientos del navegador y se intenta activar la pantalla completa con el primer toque. Si el navegador la rechaza o no admite la API (como Safari en iPhone), el juego continúa sin ella. Algunos navegadores pueden ignorar la restricción de zoom por motivos de accesibilidad.
 - El juego no utiliza campos editables, por lo que sus controles no deberían abrir el teclado virtual; el teclado físico sigue disponible.
-- La música se configura en `GameSettings.json`: `music.menu` y `music.game` contienen `file` (ruta relativa a `index.html`) y `volume` (entre 0 y 1). El menú Audio aparece tras CompanyMenu y permite elegir si se reproduce música; empieza al aceptar y permanece desactivada al rechazar. Cada pista se reproduce en bucle; la de menú también suena durante la pausa y Game Over. El botón de sonido del HUD desactiva o activa ambas pistas sin cambiar sus volúmenes configurados; el estado se mantiene al cambiar de menú o partida. Los navegadores pueden bloquear el audio hasta el primer clic, toque o pulsación.
+- Las pistas se configuran en `GameSettings.json`, dentro de `music`; cada clave contiene `file` (ruta relativa a `index.html`), `volume` (entre 0 y 1) y `loop` (`true` para repetirla o `false` para reproducirla una vez; si se omite, se repite). Cada menú puede indicar la clave que quiere reproducir mediante su propiedad `music`, por ejemplo `menu`, `game` o `gameOver`. Si la propiedad falta o está vacía, se detiene la música activa; no se aplica una pista por defecto. El menú Audio aparece tras CompanyMenu y permite elegir si se reproduce música; empieza al aceptar y permanece desactivada al rechazar. El botón de sonido del HUD activa o desactiva las pistas sin cambiar sus volúmenes; el estado se mantiene al cambiar de menú o partida. Los navegadores pueden bloquear el audio hasta el primer clic, toque o pulsación.
 - Las referencias principales están en `index.html`:
     - `thirdParty/three.js/three.module.js`
     - `thirdParty/three.js/controls/OrbitControls.js`
@@ -459,7 +459,16 @@ python -m http.server 8000
 - `Assets/`: carpeta para imágenes utilizadas por los menús.
 - `index.html` y `styles.css`: interfaz de controles, vidas y pantalla de Game Over.
 
-Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea su fichero dentro de `Menus` y añade su `id` y su fichero al manifiesto `Menus/menus.json`. Todos los elementos se declaran en `entities` y su `type` determina cómo se visualizan y qué acciones realizan:
+Los menús se definen mediante un JSON por menú. Para añadir otro menú, crea su fichero dentro de `Menus` y añade su `id` y su fichero al manifiesto `Menus/menus.json`. La propiedad opcional `music` selecciona una clave de `GameSettings.json` (`music`); si se omite o se deja como cadena vacía, el menú no reproduce música y detiene cualquier pista activa. Por ejemplo:
+
+```json
+{
+    "id": "MainMenu",
+    "music": "menu"
+}
+```
+
+Todos los elementos se declaran en `entities` y su `type` determina cómo se visualizan y qué acciones realizan:
 
 ```json
 {

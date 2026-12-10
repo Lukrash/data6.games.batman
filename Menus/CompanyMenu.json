@@ -1,5 +1,6 @@
 {
   "id": "CompanyMenu",
+  "music": "menu",
   "type": "timer",
   "timer": {
     "duration": 3000,

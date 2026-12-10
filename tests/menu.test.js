@@ -57,7 +57,7 @@ test('mostrar un menú inicial o posterior avisa al gestor de música', function
   assert.equal(shown, 2);
 });
 
-test('el gestor usa la pista configurada y conserva la de menú por defecto', async function(){
+test('el gestor reproduce la pista configurada o detiene la música si no hay una', async function(){
   const Menu = loadMenu([], { setTimeout: function(){ return 1; }, clearTimeout: function(){} });
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'menus', 'MenuManager.js'), 'utf8')
     .replace("import { Menu } from './Menu.js';", '')
@@ -68,11 +68,15 @@ test('el gestor usa la pista configurada y conserva la de menú por defecto', as
       { id: 'pause', file: 'pause.json' },
       { id: 'TutorialInGame', file: 'TutorialInGame.json' }
     ] },
-    'http://localhost/Menus/initial.json': readJson(path.join(__dirname, '..', 'Menus', 'CompanyMenu.json')),
+    'http://localhost/Menus/initial.json': { id: 'initial', music: '', visibleInitially: true },
     'http://localhost/Menus/pause.json': { id: 'pause' },
     'http://localhost/Menus/TutorialInGame.json': readJson(path.join(__dirname, '..', 'Menus', 'TutorialInGame.json'))
   };
   const calls = [];
+  const music = {
+    play: function(name){ calls.push(name); },
+    stop: function(){ calls.push(null); }
+  };
   const MenuManager = vm.runInNewContext(source + '\nMenuManager', {
     Menu, URL,
     window: { location: { href: 'http://localhost/index.html' } },
@@ -81,11 +85,11 @@ test('el gestor usa la pista configurada y conserva la de menú por defecto', as
       return { ok: true, json: async function(){ return configs[key]; } };
     }
   });
-  const manager = await new MenuManager('./Menus/menus.json', { play: function(name){ calls.push(name); } }).load();
-  assert.deepEqual(calls, ['menu']);
+  const manager = await new MenuManager('./Menus/menus.json', music).load();
+  assert.deepEqual(calls, [null]);
   manager.get('pause').show();
   manager.get('TutorialInGame').show();
-  assert.deepEqual(calls, ['menu', 'menu', 'game']);
+  assert.deepEqual(calls, [null, null, 'game']);
 });
 
 for(const mobile of [false, true]){
