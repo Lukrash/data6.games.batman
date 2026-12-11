@@ -44,52 +44,148 @@
       "position": { "x": "50%", "y": "25%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "statRooms",
+      "id": "statVisitedRooms",
       "type": "text",
-      "stat": "rooms",
-      "text": "Rooms visited: {value}",
-      "fontSize": "32px",
+      "stat": "visitedRooms",
+      "text": "Visited rooms: {value}",
+      "fontSize": "20px",
       "fontFamily": "BebasNeue-Regular",
       "textAlign": "center",
-      "width": "min(760px, 80%)",
+      "width": "46%",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "30%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "25%", "y": "34%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "statTime",
+      "id": "statRoomCount",
       "type": "text",
-      "stat": "time",
-      "text": "Time: {value}",
-      "fontSize": "32px",
+      "stat": "roomCount",
+      "text": "Room count: {value}",
+      "fontSize": "24px",
       "fontFamily": "BebasNeue-Regular",
       "textAlign": "center",
-      "width": "min(760px, 80%)",
+      "width": "46%",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "37%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "25%", "y": "42%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statTotalRooms",
+      "type": "text",
+      "stat": "totalRooms",
+      "text": "Total rooms: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "25%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statElapsedSeconds",
+      "type": "text",
+      "stat": "elapsedSeconds",
+      "text": "Elapsed seconds: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "25%", "y": "58%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statElapsedTime",
+      "type": "text",
+      "stat": "elapsedTime",
+      "text": "Elapsed time: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "25%", "y": "66%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "statPowerUps",
       "type": "text",
       "stat": "powerUps",
       "text": "Power-ups: {value}",
-      "fontSize": "32px",
+      "fontSize": "20px",
       "fontFamily": "BebasNeue-Regular",
       "textAlign": "center",
-      "width": "min(760px, 80%)",
+      "width": "46%",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "44%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "25%", "y": "74%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "statCompletion",
+      "id": "statPowerUpCount",
       "type": "text",
-      "stat": "completion",
-      "text": "Completed: {value}%",
-      "fontSize": "32px",
+      "stat": "powerUpCount",
+      "text": "Power-up count: {value}",
+      "fontSize": "24px",
       "fontFamily": "BebasNeue-Regular",
       "textAlign": "center",
-      "width": "min(760px, 80%)",
+      "width": "46%",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "51%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "75%", "y": "34%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statTotalPowerUps",
+      "type": "text",
+      "stat": "totalPowerUps",
+      "text": "Total Power-ups: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "75%", "y": "42%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statEasterEggs",
+      "type": "text",
+      "stat": "easterEggs",
+      "text": "Easter eggs: {value}",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "75%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statEasterEggCount",
+      "type": "text",
+      "stat": "easterEggCount",
+      "text": "Easter egg count: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "75%", "y": "58%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statTotalEasterEggs",
+      "type": "text",
+      "stat": "totalEasterEggs",
+      "text": "Total Easter eggs: {value}",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "75%", "y": "66%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statCompletionPercent",
+      "type": "text",
+      "stat": "completionPercent",
+      "text": "Completion percent: {value}%",
+      "fontSize": "24px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "46%",
+      "zIndex": 2,
+      "position": { "x": "75%", "y": "74%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Main",
@@ -102,7 +198,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 },
+      "position": { "x": "50%", "y": "86%", "anchorX": 50, "anchorY": 50 },
       "action": { "name": "goToMenu", "menu": "MainMenu" }
     }
   ]

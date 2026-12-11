@@ -59,7 +59,7 @@
     {
       "id": "statPowerUps",
       "type": "text",
-      "stat": "powerUps",
+      "stat": "powerUpsProgress",
       "text": "Power-ups: {value}",
       "fontSize": "32px",
       "fontFamily": "BebasNeue-Regular",
@@ -67,6 +67,18 @@
       "width": "min(760px, 80%)",
       "zIndex": 2,
       "position": { "x": "50%", "y": "44%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "statEasterEggs",
+      "type": "text",
+      "stat": "easterEggsProgress",
+      "text": "Easter eggs: {value}",
+      "fontSize": "32px",
+      "fontFamily": "BebasNeue-Regular",
+      "textAlign": "center",
+      "width": "min(760px, 80%)",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "statCompletion",
@@ -78,7 +90,7 @@
       "textAlign": "center",
       "width": "min(760px, 80%)",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "51%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "56%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Main",
@@ -91,7 +103,7 @@
       "color": "#666666",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 },
+      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 },
       "action": { "name": "goToMenu", "menu": "MainMenu" }
     },  
     {
@@ -105,7 +117,7 @@
       "color": "#666666",
       "whiteSpace": "pre-line",
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 },
+      "position": { "x": "50%", "y": "75%", "anchorX": 50, "anchorY": 50 },
       "action": "restartGame"
     }
   ]

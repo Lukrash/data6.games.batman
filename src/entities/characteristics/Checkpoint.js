@@ -18,6 +18,9 @@
       if(!stats || !Array.isArray(stats.visitedRooms) || !stats.visitedRooms.every(function(room){ return typeof room === 'string'; })
         || !Array.isArray(stats.collectedPowerUpKeys) || !stats.collectedPowerUpKeys.every(function(key){ return typeof key === 'string'; })
         || !Array.isArray(stats.collectedPowerUps) || !stats.collectedPowerUps.every(function(name){ return typeof name === 'string'; })
+        || (stats.collectedEasterEggKeys !== undefined && (!Array.isArray(stats.collectedEasterEggKeys) || !stats.collectedEasterEggKeys.every(function(key){ return typeof key === 'string'; })))
+        || (stats.collectedEasterEggs !== undefined && (!Array.isArray(stats.collectedEasterEggs) || !stats.collectedEasterEggs.every(function(name){ return typeof name === 'string'; })))
+        || (stats.collectedEasterEggKeys === undefined) !== (stats.collectedEasterEggs === undefined)
         || !isNumber(stats.elapsedSeconds) || stats.elapsedSeconds < 0) return false;
     }
     if(checkpoint.entryPoint !== null && checkpoint.entryPoint !== undefined){

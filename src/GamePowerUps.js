@@ -1,4 +1,4 @@
-// Recogida y persistencia de PowerUps.
+// Recogida y persistencia de PowerUps y easter eggs.
 (function(){
   const Game = window.Game;
   if(!Game) throw new Error('Game no encontrado para GamePowerUps');
@@ -10,7 +10,7 @@
     for(let index = 0; index < this.entities.length; index += 1){
       const entity = this.entities[index];
       const key = this._powerUpKey(levelName, index);
-      if(entity.has('powerUp') && this._consumedPowerUps.has(key)) entity.stored = true;
+      if((entity.has('powerUp') || (entity.definition && entity.definition.type === 'easterEgg')) && this._consumedPowerUps.has(key)) entity.stored = true;
     }
     CheckpointCharacteristic.applyConsumed(this, levelName);
     if(typeof ShowMenuCharacteristic !== 'undefined') ShowMenuCharacteristic.applyConsumed(this, levelName);
@@ -47,7 +47,9 @@
       const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
       for(let index = 0; index < this.entities.length; index += 1){
         const item = this.entities[index];
-        if(item === entity || item.stored || !item.collision || !item.has('powerUp')) continue;
+        const isEasterEgg = item.definition && item.definition.type === 'easterEgg';
+        if(item === entity || item.stored || !item.collision || (!item.has('powerUp') && !isEasterEgg)) continue;
+        if(isEasterEgg && entity !== this.controlledEntity) continue;
         const itemPosition = item.getPosition();
         const itemBounds = item.getCollisionBoundsAt(itemPosition.x, itemPosition.y, itemPosition.z);
         const touches = bounds.some(function(bound){
@@ -57,18 +59,21 @@
           });
         });
         if(!touches) continue;
-        if(!levelName) throw new Error('No se puede guardar el PowerUp sin nombre de nivel');
-        const powerUp = item.getCharacteristic('powerUp');
-        const effects = entity.addPowerUp(powerUp, this);
+        if(!levelName) throw new Error('No se puede guardar el objeto recogido sin nombre de nivel');
+        const powerUp = isEasterEgg ? null : item.getCharacteristic('powerUp');
+        const effects = powerUp ? entity.addPowerUp(powerUp, this) : null;
         if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
         const key = this._powerUpKey(levelName, index);
-        if(powerUp.legacy && item.definition && item.definition.type === 'equipment'){
+        if(powerUp && powerUp.legacy && item.definition && item.definition.type === 'equipment'){
           if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
           this._pendingEquipmentPowerUps.set(key, { item: item, carrier: entity, effects: effects });
         } else {
           this._consumedPowerUps.add(key);
         }
-        if(this.runStats) this.runStats.collectPowerUp((item.definition && (item.definition.name || item.definition.type)) || 'powerUp', key);
+        if(this.runStats){
+          if(isEasterEgg) this.runStats.collectEasterEgg(item.type, key);
+          else this.runStats.collectPowerUp((item.definition && (item.definition.name || item.definition.type)) || 'powerUp', key);
+        }
         item.stored = true;
         this.scene.remove(item.group);
         this._spawnPickupSmoke(itemPosition);

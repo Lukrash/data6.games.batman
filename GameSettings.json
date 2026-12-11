@@ -9,7 +9,8 @@
     "enemyRoar" : { "file": "Assets/FX/lion.wav", "volume": 0.5 },
     "enemyDog" : { "file": "Assets/FX/dog.wav", "volume": 0.5 },
     "saveGame" : { "file": "Assets/FX/save.wav", "volume": 0.8 },
-    "extraPower" : { "file": "Assets/FX/extraPower.wav", "volume": 0.8 }
+    "extraPower" : { "file": "Assets/FX/extraPower.wav", "volume": 0.8 },
+    "easterEgg" : { "file": "Assets/FX/easterEgg.wav", "volume": 0.8 }
   },
   "music": {
     "menu": {

@@ -241,6 +241,45 @@ test('un PowerUp con un messageType ya mostrado se recoge sin abrir el menu', fu
   assert.equal(carrier.has('jump'), true);
 });
 
+test('el easter egg real muestra su menu solo la primera vez entre niveles', function(t){
+  const levelContext = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R008.js'), 'utf8'), levelContext);
+  const instance = levelContext.window.P01R008.entities.find(function(e){ return e.type === 'JokerHead'; });
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const first = factory.create(instance);
+  const second = factory.create(instance);
+  const carrier = player(instance.x);
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  const game = gameFor([carrier, first], 'P01R008');
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  const texts = {};
+  const menu = { setEntityText: function(id, value){ texts[id] = value; } };
+  let shown = 0;
+  context.window.MenuManager = { get: function(id){ assert.equal(id, 'TutorialInGame'); return menu; } };
+  game.pauseGame = function(selected){ assert.equal(selected, menu); shown += 1; this.paused = true; };
+
+  game._collectPowerUps();
+
+  assert.equal(first.stored, true);
+  assert.equal(game.paused, true);
+  assert.equal(shown, 1);
+  assert.equal(texts.dynamicTitle, instance.showMenu.dynamicTitle);
+  assert.equal(texts.dynamicText, instance.showMenu.dynamicText);
+
+  game.paused = false;
+  game.currentLevelName = 'OtherLevel';
+  game.entities = [carrier, second];
+  game.scene.add(second.group);
+  game._collectPowerUps();
+
+  assert.equal(second.stored, true);
+  assert.equal(second.group.parent, null);
+  assert.equal(shown, 1);
+  assert.equal(game.paused, false);
+});
+
 test('los PowerUps reales de P01R008 y P01R016 muestran EXTRA POWER una sola vez en cualquier orden', async function(t){
   const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
   const factory = new context.EntityFactory(definitions);

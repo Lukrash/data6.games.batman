@@ -598,7 +598,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "getPowerUp", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },
@@ -674,7 +677,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "getPowerUp", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },
@@ -703,7 +709,10 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 0.6, "depth": 0.95  } }
-      ]
+      ],
+      "fxSound": {
+        "collision": { "id": "getPowerUp", "speed": 1 }
+      }
     },
     "visual": { "shape": "model" }
   },
@@ -756,5 +765,22 @@
         { "boundingBox": { "width": 1, "height": 1, "depth": 1 } }
       ]
     }
+  },
+  "JokerHead": {
+    "type" : "easterEgg",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/JokerHead/JokerHead.gltf", 
+        "texture" : "./Models/JokerHead/JokerHeadTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "cylinder": { "radius": 0.45, "height": 1 } }
+      ],
+      "fxSound": {
+        "collision": { "id": "easterEgg", "speed": 1 }
+      }
+    },
+    "visual": { "shape": "model" }
   }
 }

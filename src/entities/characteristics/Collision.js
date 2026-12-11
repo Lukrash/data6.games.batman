@@ -141,7 +141,7 @@
       const isPlayerTrap = entity === game.controlledEntity
         && otherEntity.has('disappearTraps');
       const isDisappearTrap = otherEntity.has('disappearTraps');
-      if(entity.has('navigation') && !otherEntity.has('elevator') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint') || otherEntity.has('showMenu')) && !isPlayerTrap) continue;
+      if(entity.has('navigation') && !otherEntity.has('elevator') && (otherEntity.has('powerUp') || otherEntity.has('checkpoint') || otherEntity.has('showMenu') || (otherEntity.definition && otherEntity.definition.type === 'easterEgg')) && !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       if(isDisappearTrap){
         const trap = otherEntity.getCharacteristic('disappearTraps');

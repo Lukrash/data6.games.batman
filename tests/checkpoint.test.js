@@ -35,7 +35,7 @@ function load(file){
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
   Object.assign(context, context.window);
 }
-for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint', 'ShowMenu']){
+for(const name of ['Movement', 'Planning', 'Gravity', 'Collision', 'Jump', 'Chase', 'Patrol', 'Pushable', 'Animation', 'FXSound', 'Navigation', 'Portal', 'Life', 'Damage', 'Hurt', 'Shield', 'Carry', 'Storable', 'PowerUp', 'Checkpoint', 'ShowMenu']){
   load('src/entities/characteristics/' + name + '.js');
 }
 context.View3dCharacteristic = function(){};
@@ -198,6 +198,8 @@ test('al tocar el checkpoint se oculta y guarda posicion, vidas y PowerUps', fun
       visitedRooms: ['P01R010'],
       collectedPowerUpKeys: ['batbelt-1'],
       collectedPowerUps: ['BatBelt'],
+      collectedEasterEggKeys: [],
+      collectedEasterEggs: [],
       elapsedSeconds: 12.5
     }
   });
@@ -262,6 +264,118 @@ test('al recoger un PowerUp aparece humo en su ubicacion', function(){
   assert.deepEqual(Array.from(spawnedSmokes[1].group.position.toArray()), [0, 0, 0]);
   assert.equal(game.pickupSmokes.length, 1);
   assert.equal(powerUp.stored, true);
+});
+
+test('el easter egg real solo lo recoge el jugador, sin efectos y con humo', function(t){
+  const levelContext = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R008.js'), 'utf8'), levelContext);
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const instance = levelContext.window.P01R008.entities.find(function(e){ return e.type === 'JokerHead'; });
+  const item = new context.EntityFactory(definitions).create(instance);
+  const carrier = player();
+  const other = player();
+  other.setPosition(instance.x, instance.z, instance.y);
+  const stats = new context.RunStats({ rooms: 1, powerUps: 0, easterEggs: 1 });
+  stats.visitRoom('P01R008');
+  const game = Object.assign(Object.create(context.Game.prototype), {
+    entities: [other, carrier, item], controlledEntity: carrier,
+    currentLevelName: 'P01R008', scene: new THREE.Scene(), runStats: stats
+  });
+  game.entities.forEach(function(entity){ game.scene.add(entity.group); });
+  const smokeCount = spawnedSmokes.length;
+  const oldManager = context.window.MenuManager;
+  t.after(function(){ context.window.MenuManager = oldManager; });
+  context.window.MenuManager = { get: function(){ return {}; } };
+  game.pauseGame = function(){ this.paused = true; };
+
+  game._collectPowerUps();
+  assert.equal(item.stored, false);
+  assert.equal(stats.getSummary().completionPercent, 50);
+  other.setPosition(10, 10, 0);
+  assert.equal(new context.GravityCharacteristic().getLandingHeight(game, carrier, instance.x, instance.z, instance.y + 3, instance.y), null);
+  carrier.setPosition(instance.x, instance.z, instance.y);
+  assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, instance.x, instance.z, other), false);
+  game._collectPowerUps();
+  game._collectPowerUps();
+
+  assert.equal(item.stored, true);
+  assert.equal(item.group.parent, null);
+  assert.equal(carrier.powerUpEffects.size, 0);
+  assert.deepEqual(Array.from(spawnedSmokes[smokeCount].group.position.toArray()), [instance.x, instance.y, instance.z]);
+  assert.equal(spawnedSmokes.length, smokeCount + 1);
+  assert.equal(stats.getSummary().powerUpCount, 0);
+  assert.equal(stats.getSummary().easterEggCount, 1);
+  assert.equal(stats.getSummary().completionPercent, 100);
+  game.paused = false;
+  const savePoint = checkpoint();
+  savePoint.setPosition(instance.x, instance.z, instance.y);
+  game.entities.push(savePoint);
+  game.scene.add(savePoint.group);
+  context.CheckpointCharacteristic.collect(game);
+  assert.equal(context.CheckpointCharacteristic.isValid(game.checkpoint), true);
+  const restoredStats = new context.RunStats({ rooms: 1, powerUps: 0, easterEggs: 1 });
+  restoredStats.restore(game.checkpoint.runStats);
+  assert.equal(restoredStats.getSummary().easterEggCount, 1);
+  game._consumedPowerUps = new Set(game.checkpoint.consumedPowerUps);
+  item.stored = false;
+  game._applyConsumedPowerUps('P01R008');
+  assert.equal(item.stored, true);
+  game._updatePickupSmokes(0.65);
+  spawnedSmokes.splice(smokeCount);
+  savedCookies.delete('batman-checkpoint');
+});
+
+test('las estadisticas cuentan easter eggs por separado y sobreviven al checkpoint', function(){
+  const definitions = {
+    egg: { type: 'easterEgg', characteristics: { powerUp: true } },
+    power: { type: 'powerUp', characteristics: { powerUp: true } }
+  };
+  const totals = context.RunStats.countContent({ A: { entities: [{ type: 'egg' }, { type: 'power' }] } }, definitions);
+  assert.deepEqual(JSON.parse(JSON.stringify(totals)), { rooms: 1, powerUps: 1, easterEggs: 1 });
+  const stats = new context.RunStats(totals);
+  stats.visitRoom('A');
+  stats.collectEasterEgg('egg', 'egg-key');
+  stats.collectEasterEgg('egg', 'egg-key');
+  assert.equal(stats.getCompletionPercent(), 67);
+  const saved = stats.getSnapshot();
+  stats.reset();
+  stats.restore(saved);
+  stats.collectEasterEgg('egg', 'egg-key');
+  stats.collectPowerUp('power', 'power-key');
+  assert.equal(stats.getSummary().easterEggCount, 1);
+  assert.equal(stats.getSummary().totalRooms, 1);
+  assert.equal(stats.getSummary().totalPowerUps, 1);
+  assert.equal(stats.getSummary().totalEasterEggs, 1);
+  assert.equal(stats.getCompletionPercent(), 100);
+  const checkpointData = {
+    level: 'A', position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 },
+    lives: 1, powerUps: [], consumedPowerUps: ['egg-key'], runStats: saved
+  };
+  assert.equal(context.CheckpointCharacteristic.isValid(checkpointData), true);
+  checkpointData.runStats.collectedEasterEggs = [42];
+  assert.equal(context.CheckpointCharacteristic.isValid(checkpointData), false);
+  const menuStats = new context.RunStats({ rooms: 5, powerUps: 3, easterEggs: 4 });
+  menuStats.visitRoom('A');
+  menuStats.collectEasterEgg('egg', 'egg-key');
+  const menu = { setStats: function(values){ this.values = values; } };
+  context.Game.prototype._showRunStats.call({ runStats: menuStats }, menu);
+  assert.equal(menu.values.rooms, '1/5');
+  assert.equal(menu.values.roomCount, 1);
+  assert.equal(menu.values.totalRooms, 5);
+  assert.equal(menu.values.elapsedSeconds, 0);
+  assert.equal(menu.values.elapsedTime, '00:00');
+  assert.equal(menu.values.powerUpCount, 0);
+  assert.equal(menu.values.totalPowerUps, 3);
+  assert.equal(menu.values.powerUpsProgress, '0/3');
+  assert.equal(menu.values.easterEggCount, 1);
+  assert.equal(menu.values.totalEasterEggs, 4);
+  assert.equal(menu.values.easterEggsProgress, '1/4');
+  assert.equal(menu.values.completionPercent, 17);
+  assert.deepEqual(Array.from(menu.values.visitedRooms), ['A']);
+  assert.deepEqual(Array.from(menu.values.powerUps), []);
+  assert.deepEqual(Array.from(menu.values.easterEggs), ['egg']);
+  assert.equal(menu.values.easterEggList, 'egg');
+  assert.match(menu.values.summary, /Easter eggs: 1\/4/);
 });
 
 test('checkpoint guarda y restaura el tiempo restante del shield adquirido', function(){

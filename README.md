@@ -18,7 +18,7 @@ Los tipos mostrados se conservan en memoria con el mismo ciclo de vida que los m
 
 ## Estadísticas de la partida en los menús
 
-`RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte) y los PowerUps recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint. Los checkpoints guardan las estadísticas y las restauran al continuar.
+`RunStats` (`src/RunStats.js`, instancia en `game.runStats`) guarda las habitaciones visitadas, el tiempo de juego activo (sin menús, cargas ni muerte), los PowerUps y los easter eggs recogidos. Se reinicia al empezar una partida nueva o al reiniciar tras Game Over sin checkpoint. Los checkpoints guardan las estadísticas y las restauran al continuar.
 
 Los menús `GameOver` y `EndGame` reciben los valores justo antes de mostrarse. Para usarlos en cualquier entidad de texto del JSON del menú, añade `"stat": "<clave>"`; el `text` actúa como plantilla y `{value}` se sustituye por el valor:
 
@@ -35,10 +35,12 @@ Los menús `GameOver` y `EndGame` reciben los valores justo antes de mostrarse. 
 | `seconds` | Tiempo en segundos |
 | `powerUps` | Número de PowerUps recogidos |
 | `powerUpList` | Nombres de los PowerUps, separados por comas |
+| `easterEggs` | Número de easter eggs recogidos |
+| `easterEggList` | Nombres de los easter eggs, separados por comas |
 | `completion` | Porcentaje de juego completado (0-100, sin el símbolo %) |
-| `summary` | Las cuatro líneas: habitaciones, tiempo, PowerUps y porcentaje |
+| `summary` | Habitaciones, tiempo, PowerUps, easter eggs y porcentaje |
 
-El porcentaje es (habitaciones visitadas + PowerUps recogidos) / (total de niveles en `window.Levels` + total de PowerUps definidos en ellos); el 100 % se alcanza visitando todos los niveles y recogiendo todos los PowerUps.
+El porcentaje es (habitaciones visitadas + PowerUps recogidos + easter eggs recogidos) / (total de niveles en `window.Levels` + total de PowerUps y easter eggs definidos en ellos); el 100 % se alcanza visitando todos los niveles y recogiendo todos los objetos. Una entidad de tipo `easterEgg` con colisión desaparece con humo al tocarla el jugador, sin otorgar habilidades; su recogida se guarda en los checkpoints como la de los PowerUps.
 
 Ver `Menus/GameOver.json` como ejemplo. Los valores los aplica `Menu.setStats` desde `Game._showRunStats`; para mostrarlos en otro menú, llama a `_showRunStats(menu)` antes de mostrarlo.
 

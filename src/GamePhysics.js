@@ -97,7 +97,7 @@
         if(bounds){
           for(const other of this.entities){
             if(other === entity || other === record.support || other.stored || !other.collision) continue;
-            if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu'))) continue;
+            if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu') || (other.definition && other.definition.type === 'easterEgg'))) continue;
             const otherPosition = other.getPosition();
             const otherBounds = other.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
             if(otherBounds && CollisionCharacteristic.overlapsAny(bounds, otherBounds)){

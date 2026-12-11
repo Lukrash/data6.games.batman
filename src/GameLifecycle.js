@@ -32,16 +32,21 @@
   Game.prototype._showRunStats = function(menu){
     if(!this.runStats || !menu) return;
     const summary = this.runStats.getSummary();
-    menu.setStats({
-      rooms: summary.roomCount,
+    const rooms = summary.roomCount + '/' + summary.totalRooms;
+    const powerUps = summary.powerUpCount + '/' + summary.totalPowerUps;
+    const easterEggs = summary.easterEggCount + '/' + summary.totalEasterEggs;
+    menu.setStats(Object.assign({}, summary, {
+      rooms: rooms,
       roomList: summary.visitedRooms.join(', '),
       time: summary.elapsedTime,
       seconds: Math.floor(summary.elapsedSeconds),
-      powerUps: summary.powerUpCount,
+      powerUpsProgress: powerUps,
       powerUpList: summary.powerUps.join(', '),
+      easterEggsProgress: easterEggs,
+      easterEggList: summary.easterEggs.join(', '),
       completion: summary.completionPercent,
-      summary: 'Rooms visited: ' + summary.roomCount + '\nTime: ' + summary.elapsedTime + '\nPower-ups: ' + summary.powerUpCount + '\nCompleted: ' + summary.completionPercent + '%'
-    });
+      summary: 'Rooms visited: ' + rooms + '\nTime: ' + summary.elapsedTime + '\nPower-ups: ' + powerUps + '\nEaster eggs: ' + easterEggs + '\nCompleted: ' + summary.completionPercent + '%'
+    }));
   };
   Game.prototype.loadLevel = function(levelName, position, direction, options){
     return this.levelManager.loadLevel(levelName, position, direction, options);
