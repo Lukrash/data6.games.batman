@@ -146,8 +146,8 @@
   Entity.prototype.getPosition = function(){ return this.group.position; };
   Entity.prototype.getCharacteristic = function(name){ return this.characteristics[name]; };
   // Devuelve los efectos creados (uno por caracteristica del PowerUp).
-  Entity.prototype.addPowerUp = function(powerUp, game){
-    return PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes, game);
+  Entity.prototype.addPowerUp = function(powerUp, game, equipmentKey){
+    return PowerUpCharacteristic.addTo(this, powerUp, characteristicTypes, game, equipmentKey);
   };
   Entity.prototype.removePowerUpEffect = function(effect, game){
     PowerUpCharacteristic.removeEffect(this, effect, characteristicTypes, game);

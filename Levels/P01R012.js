@@ -134,7 +134,7 @@ const P01R012 = {
     { type: 'Lion', name: 'Lion_X2_Z2', x: 3, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //BatBoots
     { type: 'BatBoots', name: 'BatBoots_X3_Z-3', x: 2, y: 1.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, 
-      powerUp: { hudId: 'hud-batboots', fixed: true, characteristics: [{ name: 'jump', active: true, height: 1.2, distance: 0.5 }] } ,
+      powerUp: { hudId: 'hud-batboots', fixed: true, characteristics: [{ name: 'jump', active: true, height: 1.2 }] } ,
       showMenu: { menu: 'TutorialInGame', dynamicTitle: 'BATBOOTS', dynamicText: 'These will allow Batman to jump'} 
     }
   ]

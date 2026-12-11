@@ -80,7 +80,7 @@ const P01R011 = {
     { type: 'HockeyPuck', name: 'HockeyPuck_X0_Y0_Z0', x: 0, y: 0.5, z: 1, width: 1, depth: 1, height: 1 },
     //BatPowerUp
     { type: 'BatPowerUp', name: 'BatPowerUp_X1_Y0_Z0', x: 3, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 }, 
-      powerUp: { hudId: 'hud-shield-count', fixed: false, segs: 10, characteristics: [{ name: 'shield', active: true }] },
+      powerUp: { hudId: 'hud-shield-count', fixed: false, segs: 99, characteristics: [{ name: 'shield', active: true }] },
       showMenu: { menu: 'TutorialInGame', messageType: 'extrapower', dynamicTitle: 'EXTRA POWER', dynamicText: 'Batman is able to collect extra powers on his journey.\nThese powers are not everlasting but will help Batman do battle with the Henchmen.\nThe extra powers status is displayed on the bottom left hand side of the screen. There are four extra powers and a fifth neutralizing power which Batman must try and avoid.' } 
     }
   ]

@@ -109,6 +109,46 @@ test('colisionar concede la habilidad configurada y consume el PowerUp', functio
   assert.equal(carrier.powerUpEffects.size, 1);
 });
 
+test('la recogida del BatThruster reproduce su FX una sola vez, incluso en el borde vertical', function(t){
+  const levelContext = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R021.js'), 'utf8'), levelContext);
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const thruster = levelContext.window.Levels.P01R021.entities.find(function(e){ return e.type === 'BatThruster'; });
+  const played = [];
+  const oldManager = context.window.FXManager;
+  t.after(function(){ context.window.FXManager = oldManager; });
+  context.window.FXManager = { has: function(){ return true; }, play: function(...args){ played.push(args); } };
+
+  for(const height of [thruster.y, thruster.y + 1]){
+    const carrier = factory.create({ type: 'Batman', x: thruster.x, y: height, z: thruster.z });
+    const item = factory.create(thruster);
+    const game = gameFor([carrier, item], 'P01R021');
+    game._fxCollisionFrame = 1;
+    context.FXSoundCharacteristic.updateContacts(game);
+    game._collectPowerUps();
+    game._collectPowerUps();
+    assert.equal(item.stored, true);
+  }
+  assert.deepEqual(played, [['getPowerUp', false, 1], ['getPowerUp', false, 1]]);
+});
+
+test('una entidad no controlada recoge un PowerUp sin reproducir el FX del jugador', function(t){
+  const played = [];
+  const oldManager = context.window.FXManager;
+  t.after(function(){ context.window.FXManager = oldManager; });
+  context.window.FXManager = { has: function(){ return true; }, play: function(...args){ played.push(args); } };
+  const controlled = player(10);
+  const carrier = player(0);
+  const item = entity({ collision: box, powerUp: true, fxSound: { collision: 'getPowerUp' } },
+    { powerUp: [powerUpEntry('jump', 2, { force: 8 })] });
+  const game = gameFor([controlled, carrier, item]);
+  game._collectPowerUps();
+  assert.equal(item.stored, true);
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(played.length, 0);
+});
+
 test('el BatBag muestra su menu al recogerlo y concede carry', function(t){
   const levelContext = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', 'P01R004.js'), 'utf8'), levelContext);
@@ -588,6 +628,7 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
     const carrier = factory.create({ type: 'Batman', x: boots.x, y: boots.y, z: boots.z });
     const item = factory.create(boots);
     const game = gameFor([carrier, item], 'P01R012');
+    game._consumedShowMenus = new Set([game._powerUpKey('P01R012', 1)]);
     game.started = true;
     game.gameOver = false;
     try {
@@ -658,6 +699,157 @@ test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', functio
       delete context.window.Hud;
     }
   }
+});
+
+test('BatThruster y BatBelt conservan los equipos anteriores y sus iconos al restaurar', function(t){
+  const levelContext = { window: {} };
+  for(const name of ['P01R012', 'P01R021', 'P01R027']){
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', name + '.js'), 'utf8'), levelContext);
+  }
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const boots = levelContext.window.Levels.P01R012.entities.find(function(e){ return e.type === 'BatBoots'; });
+  const thruster = levelContext.window.Levels.P01R021.entities.find(function(e){ return e.type === 'BatThruster'; });
+  const belt = levelContext.window.Levels.P01R027.entities.find(function(e){ return e.type === 'BatBelt'; });
+  const carrier = factory.create({ type: 'Batman', x: boots.x, y: boots.y, z: boots.z });
+  const bootsItem = factory.create(boots);
+  const game = gameFor([carrier, bootsItem], 'P01R012');
+  game._consumedShowMenus = new Set([game._powerUpKey('P01R012', 1)]);
+  game._collectPowerUps();
+  const bootsEntry = carrier.powerUpEffects.get('fixed:jump').entry;
+  const jump = carrier.getCharacteristic('jump');
+  const jumpHeight = jump.height;
+  const jumpDistance = jump.distance;
+
+  const thrusterItem = factory.create(thruster);
+  carrier.setPosition(thruster.x, thruster.z, thruster.y);
+  game.entities = [carrier, thrusterItem];
+  game.currentLevelName = 'P01R021';
+  game.scene.add(thrusterItem.group);
+  game._collectPowerUps();
+
+  assert.equal(thrusterItem.stored, true);
+  assert.equal(carrier.powerUpEffects.get('fixed:jump').entry, bootsEntry);
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(carrier.has('planning'), true);
+  assert.equal(jump.height, jumpHeight);
+  assert.equal(jumpDistance, 0.5);
+  assert.equal(jump.distance, 1);
+  carrier.perform('jump', new THREE.Vector3(1, 0, 0));
+  const gravity = carrier.getCharacteristic('gravity');
+  const flightTime = carrier.velocityY / gravity.accelerationUp + Math.sqrt(2 * jump.height / gravity.accelerationDown);
+  assert.ok(Math.abs(jump.horizontalSpeed * flightTime - 1) < 1e-9);
+
+  const beltItem = factory.create(belt);
+  carrier.setPosition(belt.x, belt.z, belt.y);
+  game.entities = [carrier, beltItem];
+  game.currentLevelName = 'P01R027';
+  game.scene.add(beltItem.group);
+  game._collectPowerUps();
+  assert.equal(beltItem.stored, true);
+  assert.equal(jump.distance, 2);
+
+  const restored = factory.create({ type: 'Batman' });
+  restored.restorePowerUps(JSON.parse(JSON.stringify(carrier.getPowerUpSnapshot())));
+  game.controlledEntity = restored;
+  game.started = true;
+  game.gameOver = false;
+  const active = {};
+  const previousHud = context.window.Hud;
+  t.after(function(){ context.window.Hud = previousHud; });
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
+    .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
+    .replace('export class Hud', 'class Hud');
+  const Hud = vm.runInNewContext(source + '\nHud');
+  const hud = new Hud('');
+  hud.elements = ['hud-batboots', 'hud-batthruster', 'hud-batbelt'].map(function(id){
+    return { element: { id, classList: { toggle: function(name, value){ if(name === 'active') active[id] = value; } } }, template: null };
+  });
+  hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
+  context.window.Hud = hud;
+  game._updateHud();
+  assert.equal(restored.has('jump'), true);
+  assert.equal(restored.has('planning'), true);
+  assert.equal(restored.getCharacteristic('jump').distance, 2);
+  assert.equal(active['hud-batboots'], true);
+  assert.equal(active['hud-batthruster'], true);
+  assert.equal(active['hud-batbelt'], true);
+});
+
+test('recoger BatThruster antes de BatBoots conserva la distancia mejorada', function(){
+  const levelContext = { window: {} };
+  for(const name of ['P01R012', 'P01R021']){
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'Levels', name + '.js'), 'utf8'), levelContext);
+  }
+  const definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Entities', 'entities.json'), 'utf8'));
+  const factory = new context.EntityFactory(definitions);
+  const boots = levelContext.window.Levels.P01R012.entities.find(function(e){ return e.type === 'BatBoots'; });
+  const thruster = levelContext.window.Levels.P01R021.entities.find(function(e){ return e.type === 'BatThruster'; });
+  const carrier = factory.create({ type: 'Batman', x: thruster.x, y: thruster.y, z: thruster.z });
+  const item = factory.create(thruster);
+  const game = gameFor([carrier, item], 'P01R021');
+  game._collectPowerUps();
+  assert.equal(item.stored, true);
+  assert.equal(carrier.has('planning'), true);
+  assert.equal(carrier.has('jump'), true);
+  assert.equal(carrier.getCharacteristic('jump').distance, 1);
+  const bootsItem = factory.create(boots);
+  carrier.setPosition(boots.x, boots.z, boots.y);
+  game.currentLevelName = 'P01R012';
+  game.entities = [carrier, bootsItem];
+  game.scene.add(bootsItem.group);
+  game._consumedShowMenus = new Set([game._powerUpKey('P01R012', 1)]);
+  game._collectPowerUps();
+  assert.equal(bootsItem.stored, true);
+  assert.equal(carrier.getCharacteristic('jump').distance, 1);
+  const restored = factory.create({ type: 'Batman' });
+  carrier.transferPowerUpsTo(restored);
+  assert.equal(restored.getCharacteristic('jump').distance, 1);
+  assert.deepEqual(Array.from(restored.powerUpEffects.values(), function(effect){ return effect.entry.hudId; }).sort(),
+    ['hud-batboots', 'hud-batthruster', 'hud-batthruster']);
+});
+
+test('equipos que modifican una misma caracteristica conservan sus efectos al retirar otros', function(){
+  const carrier = player(0);
+  const first = equipmentPickup('movement', null, { speed: 2 });
+  const second = equipmentPickup('movement', null, { speed: 3 });
+  const third = equipmentPickup('movement', null, { speed: 4 });
+  const game = gameFor([carrier, first, second, third]);
+  game._collectPowerUps();
+  const pending = Array.from(game._pendingEquipmentPowerUps.values());
+  assert.equal(pending.length, 3);
+  assert.equal(carrier.getCharacteristic('movement').speed, 4);
+  carrier.addPowerUp(powerUp([{ characteristic: 'movement', fixed: false, steps: 1, speed: 5 }]), game);
+  assert.equal(carrier.getCharacteristic('movement').speed, 5);
+  carrier.advancePowerUps(1, game);
+  assert.equal(carrier.getCharacteristic('movement').speed, 4);
+  carrier.removePowerUpEffect(pending[1].effects[0], game);
+  assert.equal(carrier.getCharacteristic('movement').speed, 4);
+  carrier.removePowerUpEffect(pending[2].effects[0], game);
+  assert.equal(carrier.getCharacteristic('movement').speed, 2);
+  carrier.removePowerUpEffect(pending[0].effects[0], game);
+  assert.equal(carrier.getCharacteristic('movement').speed, 1);
+});
+
+test('el HUD conserva el icono del equipo antiguo junto a otro equipo de la misma caracteristica', function(t){
+  const carrier = player(0);
+  const modern = new context.Entity({ type: 'equipment', characteristics: { collision: box, powerUp: true }, visual: {} },
+    { powerUp: { hudId: 'custom-image', fixed: true, characteristics: [{ name: 'jump', height: 1 }] } });
+  const legacy = equipmentPickup('jump', null, { height: 2 });
+  const game = gameFor([carrier, modern, legacy]);
+  game._collectPowerUps();
+  game.started = true;
+  const states = {};
+  const previousHud = context.window.Hud;
+  t.after(function(){ context.window.Hud = previousHud; });
+  context.window.Hud = {
+    setVisible: function(){},
+    setImageState: function(id, active){ states[id] = active; },
+    update: function(){},
+    updatePowerUps: function(){}
+  };
+  game._updateHud();
+  assert.equal(states['hud-batboots'], true);
 });
 
 test('el HUD muestra la cuenta de Shield desde su recogida hasta cero en ordenador y movil', function(){

@@ -84,7 +84,8 @@
   }
   // Los efectos fijos se aplican siempre antes que los temporales de la misma caracteristica.
   function effectsOf(entity, name){
-    return [entity.powerUpEffects.get(keyOf(name, true)), entity.powerUpEffects.get(keyOf(name, false))].filter(Boolean);
+    const effects = Array.from(entity.powerUpEffects.values()).filter(function(effect){ return effect.name === name; });
+    return effects.filter(function(effect){ return effect.fixed; }).concat(effects.filter(function(effect){ return !effect.fixed; }));
   }
   PowerUpCharacteristic.getEffect = function(entity, name, fixed){
     return entity.powerUpEffects.get(keyOf(name, fixed));
@@ -144,12 +145,14 @@
       effect.char[key] = fields[key];
     }
     effect.char.active = entry.active;
-    entity.powerUpEffects.set(keyOf(name, entry.fixed), effect);
+    effect.key = keyOf(name, entry.fixed);
+    if(entity.powerUpEffects.has(effect.key)) effect.key = JSON.stringify([effect.key, entry.equipmentKey]);
+    entity.powerUpEffects.set(effect.key, effect);
     syncCollision(entity, name);
     return effect;
   }
   function revertEffect(entity, effect){
-    entity.powerUpEffects.delete(keyOf(effect.name, effect.fixed));
+    entity.powerUpEffects.delete(effect.key);
     if(effect.created){
       if(entity.characteristics[effect.name] === effect.char) delete entity.characteristics[effect.name];
       syncCollision(entity, effect.name);
@@ -170,9 +173,15 @@
     });
     const added = options.add;
     if(added){
-      specs = specs.filter(function(spec){ return spec.entry.fixed !== added.fixed; });
+      specs = specs.filter(function(spec){
+        if(spec.entry.fixed !== added.fixed) return true;
+        return added.equipmentKey !== undefined && spec.entry.equipmentKey !== added.equipmentKey;
+      });
       const spec = { entry: added, amount: options.amount === undefined ? added.amount : options.amount };
-      if(added.fixed) specs.unshift(spec); else specs.push(spec);
+      if(added.fixed){
+        const index = specs.findIndex(function(existing){ return !existing.entry.fixed; });
+        if(index === -1) specs.push(spec); else specs.splice(index, 0, spec);
+      } else specs.push(spec);
     }
     let created = null;
     for(const spec of specs){
@@ -185,13 +194,14 @@
     }
     return created;
   }
-  PowerUpCharacteristic.addTo = function(entity, powerUp, characteristicTypes, game){
+  PowerUpCharacteristic.addTo = function(entity, powerUp, characteristicTypes, game, equipmentKey){
     for(const entry of powerUp.entries){
       if(!Object.prototype.hasOwnProperty.call(characteristicTypes, entry.characteristic) || !characteristicTypes[entry.characteristic]){
         throw new Error('Caracteristica no definida para PowerUp: ' + entry.characteristic);
       }
     }
     return powerUp.entries.map(function(entry){
+      if(equipmentKey !== undefined) entry = Object.assign({}, entry, { equipmentKey: equipmentKey });
       return rebuild(entity, entry.characteristic, characteristicTypes, game, { add: entry });
     });
   };
@@ -216,6 +226,7 @@
         fixed: effect.fixed,
         unit: effect.entry.unit,
         hudId: effect.entry.hudId,
+        equipmentKey: effect.entry.equipmentKey,
         stepScale: effect.entry.stepScale,
         general: effect.entry.general,
         options: Object.assign({}, effect.entry.options),
@@ -235,6 +246,7 @@
       if(!powerUp.fixed) raw[powerUp.unit] = powerUp.remaining;
       const entry = normalizeEntry(raw, powerUp.general);
       entry.hudId = powerUp.hudId;
+      entry.equipmentKey = powerUp.equipmentKey;
       entry.stepScale = powerUp.stepScale;
       entry.general = powerUp.general;
       rebuild(entity, powerUp.characteristic, characteristicTypes, null, { add: entry, notify: false });
@@ -255,7 +267,7 @@
     for(const effect of Array.from(entity.powerUpEffects.values())){
       if(effect.fixed || effect.remaining > EPSILON) continue;
       if(effect.char.canExpire && !effect.char.canExpire(entity)) continue;
-      rebuild(entity, effect.name, characteristicTypes, game, { drop: function(other){ return other === effect; } });
+      rebuild(entity, effect.name, characteristicTypes, game, { drop: function(other){ return other.entry === effect.entry; } });
     }
   };
   PowerUpCharacteristic.consume = function(entity, unit, amount, game, characteristicTypes){

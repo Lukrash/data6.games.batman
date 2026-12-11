@@ -61,12 +61,16 @@
       ? this.controlledEntity.getCharacteristic('shield') : null;
     const player = this.controlledEntity;
     const fixedActive = function(name){
-      const effect = player && PowerUpCharacteristic.getEffect(player, name, true);
-      return !!effect && !effect.entry.hudId && player.has(name);
+      return !!player && player.has(name) && Array.from(player.powerUpEffects.values()).some(function(effect){
+        return effect.name === name && effect.fixed && !effect.entry.hudId;
+      });
     };
     const counter = function(name){
-      const effect = player && PowerUpCharacteristic.getEffect(player, name, false);
-      return effect && !effect.entry.hudId ? Math.max(0, Math.ceil(effect.remaining - 1e-9)) : 0;
+      if(!player) return 0;
+      return Array.from(player.powerUpEffects.values()).reduce(function(value, effect){
+        return effect.name === name && !effect.fixed && !effect.entry.hudId
+          ? Math.max(value, Math.ceil(effect.remaining - 1e-9)) : value;
+      }, 0);
     };
     hud.setImageState('hud-batbag', fixedActive('carry'));
     hud.setImageState('hud-batboots', fixedActive('jump'));

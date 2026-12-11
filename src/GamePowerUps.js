@@ -60,10 +60,12 @@
         });
         if(!touches) continue;
         if(!levelName) throw new Error('No se puede guardar el objeto recogido sin nombre de nivel');
+        if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(this, entity, item);
         const powerUp = isEasterEgg ? null : item.getCharacteristic('powerUp');
-        const effects = powerUp ? entity.addPowerUp(powerUp, this) : null;
-        if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
         const key = this._powerUpKey(levelName, index);
+        const equipmentKey = item.definition && item.definition.type === 'equipment' ? key : undefined;
+        const effects = powerUp ? entity.addPowerUp(powerUp, this, equipmentKey) : null;
+        if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
         if(powerUp && powerUp.legacy && item.definition && item.definition.type === 'equipment'){
           if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
           this._pendingEquipmentPowerUps.set(key, { item: item, carrier: entity, effects: effects });

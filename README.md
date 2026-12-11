@@ -377,7 +377,7 @@ Una entidad con `powerUp` y `collision` modifica características de la entidad 
 { type: 'BatPowerUp', powerUp: { hudId: 'hud-spring-count', fixed: false, jumps: 10, characteristics: [{ name: 'jump', height: 1.2, distance: 0.5 }] } }
 ```
 
-Un efecto temporal puede superponerse a uno fijo de la misma característica y, al terminar, se vuelve a los valores del fijo. Recoger otro efecto temporal de la misma característica sustituye al anterior. Si se desactiva `carry`, los objetos almacenados vuelven a su posición inicial.
+Los efectos de distintos equipos se conservan aunque modifiquen la misma característica; sus propiedades se aplican en orden de recogida. Un efecto temporal puede superponerse a los fijos y, al terminar, se vuelve a sus valores. Recoger otro efecto temporal de la misma característica sustituye al anterior. Si se desactiva `carry`, los objetos almacenados vuelven a su posición inicial.
 
 El PowerUp desaparece al recogerlo y permanece recogido durante la partida, incluso al perder una vida o volver al nivel. Los efectos y lo que les queda de duración se conservan al perder una vida, atravesar portales y en los checkpoints.
 
