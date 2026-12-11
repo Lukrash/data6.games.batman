@@ -103,6 +103,20 @@ const P01R015 = {
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 2.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    //Invisible
+    { type: 'InvisibleWall', name: 'InvisibleWall_Este_X2.5_Z-3', x: 2.5, y: 4, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z-2', x: 2.5, y: 4, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z-1', x: 2.5, y: 4, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z0', x: 2.5, y: 4, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z1', x: 2.5, y: 4, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z2', x: 2.5, y: 4, z: 2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z3', x: 2.5, y: 4, z: 3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Este_X2.5_Z4', x: 2.5, y: 4, z: 4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Norte_X-1.05_Z-3.5', x: -1.05, y: 4, z: -3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Norte_X2_Z-3.5', x: 2, y: 4, z: -3.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 180, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Sur_X-1.05_Z4.5', x: -1.05, y: 4, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    { type: 'CaveWall', name: 'CaveWall_Sur_X2.05_Z4.5', x: 2.05, y: 4, z: 4.5, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
+    
   ]
 };
 

@@ -54,7 +54,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,
-      "position": { "x": "50%", "y": "65%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
     }
   ]
 }

@@ -129,8 +129,9 @@ test('el BatBag muestra su menu al recogerlo y concede carry', function(t){
     context.window.removeEventListener = oldRemove;
   });
   context.window.MenuManager = { get: function(id){ assert.equal(id, 'TutorialInGame'); return menu; } };
-  context.window.addEventListener = function(type, listener){ assert.equal(type, 'keydown'); close = listener; };
-  context.window.removeEventListener = function(type, listener){ assert.equal(listener, close); };
+  const listeners = new Map();
+  context.window.addEventListener = function(type, listener){ listeners.set(type, listener); close = listener; };
+  context.window.removeEventListener = function(type, listener){ assert.equal(listeners.get(type), listener); listeners.delete(type); };
   game.pauseGame = function(selected){ assert.equal(selected, menu); this.paused = true; };
   game.resumeGame = function(){ this.paused = false; };
 
@@ -147,6 +148,44 @@ test('el BatBag muestra su menu al recogerlo y concede carry', function(t){
   close({ repeat: false, preventDefault: function(){ prevented = true; } });
   assert.equal(prevented, true);
   assert.equal(game.paused, false);
+  assert.equal(listeners.size, 0);
+});
+
+test('el tutorial se cierra con clic y elimina los controles de cierre', function(t){
+  const carrier = player(0);
+  const first = entity({ collision: box }, { showMenu: { menu: 'TutorialInGame' } });
+  const second = entity({ collision: box }, { showMenu: { menu: 'TutorialInGame' } });
+  const game = gameFor([carrier, first, second]);
+  const oldManager = context.window.MenuManager;
+  const oldAdd = context.window.addEventListener;
+  const oldRemove = context.window.removeEventListener;
+  t.after(function(){
+    context.window.MenuManager = oldManager;
+    context.window.addEventListener = oldAdd;
+    context.window.removeEventListener = oldRemove;
+  });
+  const listeners = new Map();
+  context.window.MenuManager = { get: function(){ return {}; } };
+  context.window.addEventListener = function(type, listener){ listeners.set(type, listener); };
+  context.window.removeEventListener = function(type, listener){
+    assert.equal(listeners.get(type), listener);
+    listeners.delete(type);
+  };
+  game.pauseGame = function(){ this.paused = true; };
+  let resumes = 0;
+  game.resumeGame = function(){ resumes += 1; this.paused = false; };
+
+  for(const index of [1, 2]){
+    assert.equal(context.ShowMenuCharacteristic.show(game, game.entities[index], index), true);
+    assert.equal(game.paused, true);
+    assert.equal(listeners.size, 2);
+    let prevented = false;
+    listeners.get('click')({ preventDefault: function(){ prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(game.paused, false);
+    assert.equal(listeners.size, 0);
+  }
+  assert.equal(resumes, 2);
 });
 
 test('un menu ya mostrado no impide recuperar equipo provisional', function(t){

@@ -43,7 +43,7 @@
     {
       "id": "close",
       "type": "text",
-      "text": "Press any key to continue",
+      "text": "Press any key or click to continue",
       "fontSize": "30px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,

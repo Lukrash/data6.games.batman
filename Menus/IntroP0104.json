@@ -140,7 +140,7 @@
       "color": "#666666",
       "width": "min(760px, 80%)",
       "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 },
-      "action": { "name": "startGame", "level": "P01R008" }
+      "action": { "name": "startGame", "level": "P01R001" }
     }
   ]
 }

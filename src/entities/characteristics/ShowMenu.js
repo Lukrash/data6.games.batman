@@ -48,10 +48,12 @@
     const close = function(event){
       if(event.repeat) return;
       window.removeEventListener('keydown', close);
+      window.removeEventListener('click', close);
       event.preventDefault();
       game.resumeGame();
     };
     window.addEventListener('keydown', close);
+    window.addEventListener('click', close);
     return true;
   };
   ShowMenuCharacteristic.collect = function(game){

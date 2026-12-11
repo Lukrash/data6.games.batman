@@ -14,6 +14,8 @@ Los menús de tipo `timer` avanzan al finalizar su duración o inmediatamente al
 
 Una entidad con colisión puede mostrar un menú al tocarla mediante `showMenu: { menu: 'TutorialInGame', messageType: 'batbag' }` en la instancia del nivel. `messageType` es una cadena no vacía opcional: solo se muestra el primer menú de cada tipo, aunque las entidades estén en niveles distintos o sean PowerUps o checkpoints. La recogida de estos últimos no se ve afectada.
 
+Estos menús se cierran y reanudan la partida al pulsar una tecla o hacer clic.
+
 Los tipos mostrados se conservan en memoria con el mismo ciclo de vida que los menús consumidos; no se guardan en el checkpoint. Sin `messageType`, cada entidad conserva su comportamiento anterior.
 
 ## Estadísticas de la partida en los menús
