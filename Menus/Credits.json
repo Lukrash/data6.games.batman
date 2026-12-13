@@ -7,6 +7,12 @@
     "fit": "cover",
     "opacity": 0.55
   },
+  "creditsRoll": {
+    "top": "32%",
+    "bottom": "20%",
+    "speed": 40,
+    "gap": 300
+  },
   "entities": [
     {
       "id": "Title",
@@ -32,15 +38,16 @@
     {
       "id": "Dev",
       "type": "text",
-      "text": "DEV & DESIGN ORIGINAL VERSION 1989",
+      "text": "1989 OCEAN VERSION ",
       "fontSize": "30px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "color": "#ffd400",
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "201px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Dev",
@@ -51,21 +58,23 @@
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "45%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "240px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Dev",
       "type": "text",
-      "text": "DEV & 3D DESIGN NEW VERSION 2016",
+      "text": "DEVELOPMENT",
       "fontSize": "30px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "color": "#ffd400",
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "55%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "401px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Dev",
@@ -76,21 +85,130 @@
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "440px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Tool1",
       "type": "text",
-      "text": "DEV & 2D DESIGN IA ASSISTANT ",
+      "text": "3D MODEL AND ANIMATION",
       "fontSize": "30px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "color": "#ffd400",
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "601px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "LUCAS CHICHARRO",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "640px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool1",
+      "type": "text",
+      "text": "2D DESIGN & TEXTURES",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "801px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "LUCAS CHICHARRO",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "840px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool1",
+      "type": "text",
+      "text": "MUSIC & FX",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "1001px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "GEMINI & PIXABAY",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "1040px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool1",
+      "type": "text",
+      "text": "TOOLS",
+      "fontSize": "30px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "color": "#ffd400",
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "1201px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "VISUAL STUDIO CODE",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "1240px", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "Tool2",
+      "type": "text",
+      "text": "BLENDER & GIMP",
+      "fontSize": "40px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "creditsRoll": true,
+      "width": "min(760px, 80%)",
+      "position": { "x": "50%", "y": "1280px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Tool2",
@@ -101,8 +219,9 @@
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
+      "creditsRoll": true,
       "width": "min(760px, 80%)",
-      "position": { "x": "50%", "y": "75%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "50%", "y": "1320px", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Volver",

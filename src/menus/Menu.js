@@ -26,9 +26,35 @@ export class Menu {
     if(config.backgroundColor !== undefined) this.element.style.background = config.backgroundColor;
     if(config.background) this.createBackground(config.background);
     this.entities = config.entities || [];
+    this.creditsRollConfig = config.creditsRoll || {};
     this.entityElements = new Map();
     this.statElements = [];
+    this.creditsRollElements = [];
+    this.creditsRollViewport = null;
+    this.creditsRollTrack = null;
+    this.creditsRollSequence = null;
+    this.creditsRollDuplicate = null;
+    if(this.entities.some(function(entity){ return entity.creditsRoll && !entity.hidden; })){
+      this.creditsRollViewport = document.createElement('div');
+      this.creditsRollViewport.className = 'menu-credits-viewport';
+      this.creditsRollViewport.style.top = this.creditsRollConfig.top || '32%';
+      this.creditsRollViewport.style.bottom = this.creditsRollConfig.bottom || '20%';
+      this.creditsRollTrack = document.createElement('div');
+      this.creditsRollTrack.className = 'menu-credits-track';
+      this.creditsRollSequence = document.createElement('div');
+      this.creditsRollSequence.className = 'menu-credits-sequence';
+      this.creditsRollTrack.appendChild(this.creditsRollSequence);
+      this.creditsRollViewport.appendChild(this.creditsRollTrack);
+      this.element.appendChild(this.creditsRollViewport);
+    }
     for(const entity of this.entities) this.createEntity(entity);
+    if(this.creditsRollSequence){
+      const duplicate = this.creditsRollSequence.cloneNode(true);
+      duplicate.setAttribute('aria-hidden', 'true');
+      for(const child of duplicate.children) child.removeAttribute('id');
+      this.creditsRollDuplicate = duplicate;
+      this.creditsRollTrack.appendChild(duplicate);
+    }
     document.body.appendChild(this.element);
     if(config.visibleInitially) this.show();
   }
@@ -61,7 +87,8 @@ export class Menu {
     if(entity.textAlign !== undefined) element.style.textAlign = entity.textAlign;
     if(entity.lineHeight !== undefined) element.style.lineHeight = entity.lineHeight;
     if(entity.whiteSpace !== undefined) element.style.whiteSpace = entity.whiteSpace;
-    this.element.appendChild(element);
+    if(entity.creditsRoll) this.creditsRollElements.push(element);
+    (entity.creditsRoll ? this.creditsRollSequence : this.element).appendChild(element);
     if(entity.id) this.entityElements.set(entity.id, element);
     if(entity.stat) this.statElements.push({ element: element, stat: entity.stat, template: entity.text || '{value}' });
   }
@@ -128,13 +155,47 @@ export class Menu {
     if(typeof this.actions[actionName] === 'function') this.actions[actionName](parameters);
   }
   show() {
+    const speed = this.creditsRollConfig.speed;
+    const gap = this.creditsRollConfig.gap === undefined ? 0 : this.creditsRollConfig.gap;
+    if(this.creditsRollTrack && speed !== undefined && (!Number.isFinite(speed) || speed <= 0)){
+      throw new Error('La velocidad de créditos debe ser un número positivo en píxeles por segundo');
+    }
+    if(this.creditsRollTrack && (!Number.isFinite(gap) || gap < 0)){
+      throw new Error('El espacio entre ciclos de créditos debe ser un número no negativo en píxeles');
+    }
     this.element.classList.add('visible');
     this.element.setAttribute('aria-hidden', 'false');
+    if(this.creditsRollTrack){
+      const viewportHeight = this.creditsRollViewport.getBoundingClientRect().height;
+      if(viewportHeight <= 0) throw new Error('No se pudo calcular la altura del scroll de créditos');
+      this.creditsRollSequence.style.height = viewportHeight + 'px';
+      this.creditsRollDuplicate.style.height = viewportHeight + 'px';
+      const sequenceRect = this.creditsRollSequence.getBoundingClientRect();
+      let firstTop = Infinity;
+      let lastBottom = -Infinity;
+      for(const element of this.creditsRollElements){
+        if(element.hidden) continue;
+        const rect = element.getBoundingClientRect();
+        firstTop = Math.min(firstTop, rect.top - sequenceRect.top);
+        lastBottom = Math.max(lastBottom, rect.bottom - sequenceRect.top);
+      }
+      const cycleDistance = lastBottom - firstTop + gap;
+      if(!Number.isFinite(cycleDistance) || cycleDistance <= 0){
+        throw new Error('No se pudo calcular la distancia del ciclo de créditos');
+      }
+      this.creditsRollDuplicate.style.top = cycleDistance + 'px';
+      this.creditsRollTrack.style.height = (cycleDistance * 2) + 'px';
+      if(speed !== undefined) this.creditsRollTrack.style.animationDuration = (cycleDistance / speed) + 's';
+      this.creditsRollTrack.classList.remove('menu-credits-track-active');
+      void this.creditsRollTrack.offsetWidth;
+      this.creditsRollTrack.classList.add('menu-credits-track-active');
+    }
     this.startTimer();
     if(this.onShow) this.onShow();
   }
   hide() {
     this.cancelTimer();
+    if(this.creditsRollTrack) this.creditsRollTrack.classList.remove('menu-credits-track-active');
     this.element.classList.remove('visible');
     this.element.setAttribute('aria-hidden', 'true');
   }

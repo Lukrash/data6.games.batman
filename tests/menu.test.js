@@ -5,18 +5,34 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function createElement(tagName){
+  const classes = new Set();
   return {
     tagName,
     style: {},
     children: [],
     hidden: false,
+    offsetWidth: 1,
     classList: {
-      add: function(){},
-      remove: function(){}
+      add: function(name){ classes.add(name); },
+      remove: function(name){ classes.delete(name); },
+      contains: function(name){ return classes.has(name); }
     },
     setAttribute: function(name, value){ this[name] = value; },
+    removeAttribute: function(name){ if(name === 'id') this.id = ''; else delete this[name]; },
     addEventListener: function(type, handler){ this[type] = handler; },
-    appendChild: function(child){ this.children.push(child); }
+    appendChild: function(child){ this.children.push(child); },
+    cloneNode: function(deep){
+      const clone = createElement(tagName);
+      clone.id = this.id;
+      clone.className = this.className;
+      clone.textContent = this.textContent;
+      clone.hidden = this.hidden;
+      clone.style = Object.assign({}, this.style);
+      for(const name of classes) clone.classList.add(name);
+      if(deep) for(const child of this.children) clone.appendChild(child.cloneNode(true));
+      return clone;
+    },
+    getBoundingClientRect: function(){ return { top: 0, bottom: 40, height: 480 }; }
   };
 }
 
@@ -35,6 +51,7 @@ function loadMenu(bodyElements, timers, documentEvents){
     },
     window: {
       IsMobileDevice: false,
+      innerHeight: 1000,
       location: { href: 'http://localhost/index.html' }
     },
     URL,
@@ -55,6 +72,32 @@ test('mostrar un menú inicial o posterior avisa al gestor de música', function
   menu.hide();
   menu.show();
   assert.equal(shown, 2);
+});
+
+test('los créditos se desplazan al mostrarse y se reinician al volver a abrir el menú', function(){
+  const Menu = loadMenu([]);
+  const menu = new Menu({
+    id: 'Credits',
+    creditsRoll: { top: '32%', bottom: '20%', speed: 80, gap: 80 },
+    entities: [{ id: 'credit', type: 'text', text: 'Equipo', creditsRoll: true }]
+  });
+  const credit = menu.entityElements.get('credit');
+
+  assert.equal(menu.creditsRollViewport.style.top, '32%');
+  assert.equal(menu.creditsRollViewport.style.bottom, '20%');
+  assert.equal(menu.creditsRollSequence.children.includes(credit), true);
+  assert.equal(menu.creditsRollTrack.children.length, 2);
+  assert.equal(menu.creditsRollTrack.children[1]['aria-hidden'], 'true');
+  assert.equal(menu.creditsRollTrack.children[1].children[0].id, '');
+  menu.show();
+  assert.equal(menu.creditsRollTrack.classList.contains('menu-credits-track-active'), true);
+  assert.equal(menu.creditsRollDuplicate.style.top, '120px');
+  assert.equal(menu.creditsRollTrack.style.height, '240px');
+  assert.equal(menu.creditsRollTrack.style.animationDuration, '1.5s');
+  menu.hide();
+  assert.equal(menu.creditsRollTrack.classList.contains('menu-credits-track-active'), false);
+  menu.show();
+  assert.equal(menu.creditsRollTrack.classList.contains('menu-credits-track-active'), true);
 });
 
 test('el gestor reproduce la pista configurada o detiene la música si no hay una', async function(){
