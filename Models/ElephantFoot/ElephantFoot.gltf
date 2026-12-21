@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.40",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"EXT_texture_webp"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -20,9 +17,9 @@
 			"mesh":0,
 			"name":"Cylinder",
 			"scale":[
-				0.5,
-				0.48984256386756897,
-				0.49408024549484253
+				0.46517980098724365,
+				0.46804720163345337,
+				0.46517977118492126
 			],
 			"translation":[
 				0,
@@ -62,21 +59,11 @@
 	],
 	"textures":[
 		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":0
-				}
-			},
 			"sampler":0,
-			"source":1
+			"source":0
 		}
 	],
 	"images":[
-		{
-			"mimeType":"image/webp",
-			"name":"ElephantFootTexture",
-			"uri":"ElephantFootTexture.webp"
-		},
 		{
 			"mimeType":"image/png",
 			"name":"ElephantFootTexture",
@@ -87,61 +74,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":498,
+			"count":940,
 			"max":[
-				1,
-				1,
-				1.0239627361297607
+				1.0748531818389893,
+				1.1325759887695312,
+				1.0748533010482788
 			],
 			"min":[
-				-1,
-				-1.0414721965789795,
-				-1
+				-1.0748531818389893,
+				-1.0039607286453247,
+				-1.0748533010482788
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":498,
+			"count":940,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":498,
+			"count":940,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":1140,
+			"count":1716,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":5976,
+			"byteLength":11280,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5976,
-			"byteOffset":5976,
+			"byteLength":11280,
+			"byteOffset":11280,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3984,
-			"byteOffset":11952,
+			"byteLength":7520,
+			"byteOffset":22560,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2280,
-			"byteOffset":15936,
+			"byteLength":3432,
+			"byteOffset":30080,
 			"target":34963
 		}
 	],
@@ -153,7 +140,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":18216,
+			"byteLength":33512,
 			"uri":"ElephantFoot.bin"
 		}
 	]

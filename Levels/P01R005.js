@@ -6,11 +6,11 @@ const P01R005 = {
   ],
   lights: [
     { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: 0.5, y: 3, z: -4.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 0.5, y: 3, z: 5.5 }, color: { r: 255, g: 255, b: 255 } }
+    { type: 'point', position: { x: 0.5, y: 3, z: -4.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 },
+    { type: 'point', position: { x: 0.5, y: 3, z: 5.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 4, z: 0.5 },
+    { type: 'Batman', name: 'Batman', x: 0.5, y: 0.5, z: -3.5 },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-3', x: 0, y: 0, z: -3, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-2', x: 0, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X0_Z-1', x: 0, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -74,11 +74,11 @@ const P01R005 = {
     //Lion
     { type: 'Lion', name: 'Lion_X2_Z2', x: -1, y: 0.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'Lion', name: 'Lion_X2_Z2', x: 1, y: 0.5, z: 2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    //DeadCake
-    { type: 'DeadCake', name: 'DeadCake_X2_Z1', x: 2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'DeadCake', name: 'DeadCake_X2_Z2', x: 2, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'DeadCake', name: 'DeadCake_X-1_Z1', x: -1, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'DeadCake', name: 'DeadCake_X-1_Z2', x: -1, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } }
+    //DeadSphere
+    { type: 'DeadSphere', name: 'DeadCake_X2_Z1', x: 2, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadSphere', name: 'DeadCake_X2_Z2', x: 2, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadSphere', name: 'DeadCake_X-1_Z1', x: -1, y: 0.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'DeadSphere', name: 'DeadCake_X-1_Z2', x: -1, y: 0.5, z: 0, width: 1, depth: 1, height: 1, rotation: { x: 0, y: -90, z: 0 } }
   ]
 };
 

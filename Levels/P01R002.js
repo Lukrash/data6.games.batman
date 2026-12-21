@@ -6,11 +6,11 @@ const P01R002 = {
   ],
   lights: [
     { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: 0.5, y: 3, z: -5.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 0.5, y: 3, z: 4.5 }, color: { r: 255, g: 255, b: 255 } }
+    { type: 'point', position: { x: 0.5, y: 3, z: -5.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1  },
+    { type: 'point', position: { x: 0.5, y: 3, z: 4.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 }
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0, y: 5, z: 0 },
+    { type: 'Batman', name: 'Batman', x: 0, y: 5, z: -1 },
     { type: 'Portal', name: 'Portal_Norte_X0.5_Z-5.25', x: 0.5, y: 0.5, z: -5.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R003', door: 'Portal_Sur_X0.5_Z4.25' } },
     { type: 'Portal', name: 'Portal_Sur_X0.5_Z4.25', x: 0.5, y: 1, z: 4.25, width: 1, depth: 0.25, height: 2, portal: { level: 'P01R001', door: 'Portal_Norte_X-0.5_Z-1.25' } },
     //Suelo
@@ -60,7 +60,7 @@ const P01R002 = {
     ,//Paredes laterales
     { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z-4', x: -1.5, y: 0.5, z: -4, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z-3', x: -1.5, y: 0.5, z: -3, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
-    { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z-2', x: -1.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
+    { type: 'CaveWallRiddler', name: 'CaveWall_Oeste_X-1.5_Z-2', x: -1.5, y: 0.5, z: -2, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z-1', x: -1.5, y: 0.5, z: -1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWallWindow', name: 'CaveWallWindow_Oeste_X-1.5_Z0', x: -1.5, y: 0.5, z: 0, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },
     { type: 'CaveWall', name: 'CaveWall_Oeste_X-1.5_Z1', x: -1.5, y: 0.5, z: 1, width: 1, depth: 0.1, height: 1, rotation: { x: 0, y: -90, z: 0 } },

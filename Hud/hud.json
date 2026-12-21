@@ -1,13 +1,15 @@
 {
   "id": "hud",
+  "backgroundColor": "rgba(128, 128, 128, 0.5)",
+  "activeBackgroundColor": "rgba(255, 215, 0, 0.65)",
+  "borderColor": "#000000",
   "elements": [
     {
       "id": "hud-sound",
       "type": "sound-toggle",
       "srcActive": "../Assets/Hud/sound-active.svg",
       "srcInactive": "../Assets/Hud/sound-inactive.svg",
-      "width": "30px",
-      "height": "30px",
+      "width": "5vmin",
       "position": { "x": "12px", "y": "12px" }
     },
     {
@@ -79,7 +81,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatBoots.webp",
       "alt": "BatBoots",
-      "width": "10vmin",
+      "width": "15vmin",
       "position": { "x": "78%", "y": "92%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -87,7 +89,7 @@
       "type": "image",
       "src": "../Assets/Hud/Batbag.webp",
       "alt": "BatBag",
-      "width": "10vmin",
+      "width": "15vmin",
       "position": { "x": "84%", "y": "80%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -95,7 +97,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatThruster.webp",
       "alt": "BatThruster",
-      "width": "10vmin",
+      "width": "15vmin",
       "position": { "x": "90%", "y": "68%", "anchorX": 50, "anchorY": 100 }
     },
     {
@@ -103,7 +105,7 @@
       "type": "image",
       "src": "../Assets/Hud/BatBelt.webp",
       "alt": "BatBelt",
-      "width": "11vmin",
+      "width": "15vmin",
       "position": { "x": "90%", "y": "92%", "anchorX": 50, "anchorY": 100 }
     }
   ]

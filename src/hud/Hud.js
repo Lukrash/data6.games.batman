@@ -2,9 +2,10 @@ import { resolveDeviceConfig } from '../ui/DeviceConfig.js';
 
 // Interfaz en pantalla durante la partida; sus elementos se posicionan igual que los de los menús.
 export class Hud {
-  constructor(configUrl, musicManager) {
+  constructor(configUrl, musicManager, layoutUrl = null) {
     this.configUrl = configUrl;
     this.musicManager = musicManager;
+    this.layoutUrl = layoutUrl;
     this.elements = [];
     this.element = null;
     this.visible = false;
@@ -14,18 +15,28 @@ export class Hud {
   async load() {
     const response = await fetch(this.configUrl);
     if(!response.ok) throw new Error('No se pudo cargar el HUD');
-    const config = resolveDeviceConfig(await response.json());
-    const baseUrl = new URL(this.configUrl, window.location.href);
+    let config = await response.json();
+    if(this.layoutUrl){
+      const layoutResponse = await fetch(this.layoutUrl);
+      if(!layoutResponse.ok) throw new Error('No se pudo cargar el diseño del HUD');
+      config = Object.assign({}, config, await layoutResponse.json());
+    }
+    config = resolveDeviceConfig(config);
+    const baseUrl = new URL(this.layoutUrl || this.configUrl, window.location.href);
     this.element = document.createElement('div');
     this.element.id = config.id || 'hud';
     this.element.className = 'hud';
     this.element.setAttribute('aria-hidden', 'true');
-    for(const entity of config.elements || []) this.createElement(entity, baseUrl);
+    for(const entity of config.elements || []) this.createElement(entity, baseUrl, config);
     document.body.appendChild(this.element);
     return this;
   }
-  createElement(entity, baseUrl) {
+  createElement(entity, baseUrl, config) {
     if(entity.hidden) return;
+    const frame = document.createElement('div');
+    frame.className = entity.type === 'text' ? 'hud-item hud-item-text' : 'hud-item';
+    frame.style.backgroundColor = config.backgroundColor || 'rgba(128, 128, 128, 0.5)';
+    frame.style.borderColor = config.borderColor || '#000000';
     const element = document.createElement(entity.type === 'image' ? 'img' : entity.type === 'text' ? 'p' : entity.type === 'sound-toggle' ? 'button' : 'div');
     element.id = entity.id;
     if(entity.type === 'image'){
@@ -51,14 +62,20 @@ export class Hud {
       });
       update();
     }
-    this.applyPosition(element, entity.position);
-    if(entity.width !== undefined) element.style.width = entity.width;
-    if(entity.height !== undefined) element.style.height = entity.height;
-    if(entity.fontSize !== undefined) element.style.fontSize = entity.fontSize;
+    this.applyPosition(frame, entity.position);
+    if(entity.width !== undefined) frame.style.width = entity.width;
+    else if(entity.height !== undefined) frame.style.width = entity.height;
+    if(entity.fontSize !== undefined) frame.style.fontSize = element.style.fontSize = entity.fontSize;
     if(entity.fontWeight !== undefined) element.style.fontWeight = entity.fontWeight;
     if(entity.color !== undefined) element.style.color = entity.color;
-    this.element.appendChild(element);
-    this.elements.push({ element: element, template: entity.type === 'text' ? (entity.text || '') : null, last: null });
+    frame.appendChild(element);
+    this.element.appendChild(frame);
+    this.elements.push({
+      element: element, frame: frame,
+      backgroundColor: config.backgroundColor || 'rgba(128, 128, 128, 0.5)',
+      activeBackgroundColor: config.activeBackgroundColor || 'rgba(255, 215, 0, 0.65)',
+      template: entity.type === 'text' ? (entity.text || '') : null, last: null
+    });
   }
   applyPosition(element, position) {
     if(!element || !position) return;
@@ -81,7 +98,10 @@ export class Hud {
   }
   setImageState(id, active) {
     const item = this.elements.find(function(entry){ return entry.element.id === id; });
-    if(item) item.element.classList.toggle('active', !!active);
+    if(item){
+      item.element.classList.toggle('active', !!active);
+      item.frame.style.backgroundColor = active ? item.activeBackgroundColor : item.backgroundColor;
+    }
   }
   updatePowerUps(effects) {
     const images = new Set();

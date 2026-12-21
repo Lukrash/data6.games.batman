@@ -6,9 +6,6 @@
 	"extensionsUsed":[
 		"EXT_texture_webp"
 	],
-	"extensionsRequired":[
-		"EXT_texture_webp"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -37,7 +34,7 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"Material",
+			"name":"TileMaterial",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -70,14 +67,20 @@
 					"source":0
 				}
 			},
-			"sampler":0
+			"sampler":0,
+			"source":1
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/webp",
-			"name":"Tile",
-			"uri":"Tile.webp"
+			"name":"TileTexture",
+			"uri":"TileTexture.webp"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"TileTexture",
+			"uri":"TileTexture.png"
 		}
 	],
 	"accessors":[

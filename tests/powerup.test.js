@@ -622,7 +622,7 @@ test('BatBoots habilita el salto y actualiza su icono en ambos HUD hasta perder 
     assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'Hud', image.src)));
     let active = false;
     const hud = new Hud('');
-    hud.elements = [{ element: { id: image.id, classList: { toggle: function(name, value){ if(name === 'active') active = value; } } }, template: null }];
+    hud.elements = [{ element: { id: image.id, classList: { toggle: function(name, value){ if(name === 'active') active = value; } } }, frame: { style: {} }, template: null }];
     hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
     context.window.Hud = hud;
     const carrier = factory.create({ type: 'Batman', x: boots.x, y: boots.y, z: boots.z });
@@ -675,7 +675,7 @@ test('BatThruster habilita el planeo y actualiza su icono en ambos HUD', functio
     assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'Hud', image.src)));
     let active = false;
     const hud = new Hud('');
-    hud.elements = [{ element: { id: image.id, classList: { toggle: function(name, value){ if(name === 'active') active = value; } } }, template: null }];
+    hud.elements = [{ element: { id: image.id, classList: { toggle: function(name, value){ if(name === 'active') active = value; } } }, frame: { style: {} }, template: null }];
     hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
     context.window.Hud = hud;
     const carrier = factory.create({ type: 'Batman', x: thruster.x, y: thruster.y, z: thruster.z });
@@ -763,7 +763,7 @@ test('BatThruster y BatBelt conservan los equipos anteriores y sus iconos al res
   const Hud = vm.runInNewContext(source + '\nHud');
   const hud = new Hud('');
   hud.elements = ['hud-batboots', 'hud-batthruster', 'hud-batbelt'].map(function(id){
-    return { element: { id, classList: { toggle: function(name, value){ if(name === 'active') active[id] = value; } } }, template: null };
+    return { element: { id, classList: { toggle: function(name, value){ if(name === 'active') active[id] = value; } } }, frame: { style: {} }, template: null };
   });
   hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
   context.window.Hud = hud;
@@ -1464,7 +1464,7 @@ test('el HUD usa los identificadores configurados y limpia el contador al caduca
   const text = { id: 'custom-count', textContent: '' };
   let active = false;
   const image = { id: 'custom-image', classList: { toggle: function(name, value){ active = value; } } };
-  hud.elements = [{ element: text, template: '{custom}', last: null }, { element: image, template: null }];
+  hud.elements = [{ element: text, template: '{custom}', last: null }, { element: image, frame: { style: {} }, template: null }];
   hud.element = { classList: { toggle: function(){} }, setAttribute: function(){} };
   context.window.Hud = hud;
   const carrier = player(0);

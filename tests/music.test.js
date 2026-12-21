@@ -238,7 +238,11 @@ for(const filename of ['hud.json', 'hud.mobile.json']){
   test('el botón de ' + filename + ' silencia ambas pistas y conserva sus volúmenes', async function(){
     const { MusicManager } = setup();
     const music = new MusicManager(settings());
-    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', 'hud.json'), 'utf8'));
+    config.backgroundColor = 'rgba(20, 40, 60, 0.4)';
+    config.activeBackgroundColor = 'rgba(200, 150, 10, 0.7)';
+    config.borderColor = '#123456';
+    const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Hud', filename), 'utf8'));
     const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'hud', 'Hud.js'), 'utf8')
       .replace("import { resolveDeviceConfig } from '../ui/DeviceConfig.js';", '')
       .replace('export class Hud', 'class Hud');
@@ -255,11 +259,33 @@ for(const filename of ['hud.json', 'hud.mobile.json']){
       resolveDeviceConfig: function(value){ return value; }, URL,
       window: { location: { href: 'http://localhost/index.html' } },
       document: { createElement, body: { appendChild: function(){} } },
-      fetch: async function(){ return { ok: true, json: async function(){ return config; } }; }
+      fetch: async function(url){ return { ok: true, json: async function(){ return url.endsWith('hud.mobile.json') ? layout : config; } }; }
     });
-    const hud = await new Hud('./Hud/' + filename, music).load();
+    const hud = await new Hud('./Hud/hud.json', music, filename === 'hud.mobile.json' ? './Hud/hud.mobile.json' : null).load();
     const button = hud.elements.find(function(item){ return item.element.id === 'hud-sound'; }).element;
+    const frame = hud.element.children.find(function(child){ return child.children[0] === button; });
     const icon = button.children[0];
+    assert.equal(hud.element.children.length, layout.elements.length);
+    for(const item of hud.element.children){
+      assert.equal(item.style.backgroundColor, config.backgroundColor);
+      assert.equal(item.style.borderColor, config.borderColor);
+    }
+    const boots = hud.elements.find(function(item){ return item.element.id === 'hud-batboots'; });
+    const bag = hud.elements.find(function(item){ return item.element.id === 'hud-batbag'; });
+    hud.setImageState('hud-batboots', true);
+    assert.equal(boots.frame.style.backgroundColor, config.activeBackgroundColor);
+    assert.equal(bag.frame.style.backgroundColor, config.backgroundColor);
+    hud.setImageState('hud-batboots', false);
+    assert.equal(boots.frame.style.backgroundColor, config.backgroundColor);
+    hud.updatePowerUps([{ entry: { hudId: 'hud-batboots' }, fixed: true }]);
+    assert.equal(boots.frame.style.backgroundColor, config.activeBackgroundColor);
+    hud.updatePowerUps([]);
+    assert.equal(boots.frame.style.backgroundColor, config.backgroundColor);
+    assert.equal(frame.style.width, layout.elements[0].width);
+    const textFrame = hud.element.children.find(function(child){ return child.children[0].id === 'hud-lives'; });
+    const textConfig = layout.elements.find(function(item){ return item.id === 'hud-lives'; });
+    assert.equal(textFrame.style.fontSize, textConfig.fontSize);
+    assert.equal(textFrame.children[0].style.fontSize, textConfig.fontSize);
     assert.equal(button.tagName, 'button');
     assert.equal(button.attributes['aria-pressed'], 'false');
     assert.equal(button.attributes['aria-label'], 'Activar sonido');
@@ -269,8 +295,8 @@ for(const filename of ['hud.json', 'hud.mobile.json']){
     assert.equal(button.attributes['aria-pressed'], 'true');
     assert.equal(button.attributes['aria-label'], 'Silenciar sonido');
     assert.equal(icon.src, 'http://localhost/Assets/Hud/sound-active.svg');
-    assert.equal(button.style.left, '12px');
-    assert.equal(button.style.top, '12px');
+    assert.equal(frame.style.left, '12px');
+    assert.equal(frame.style.top, '12px');
     music.play('game');
     button.events.click();
     assert.equal(button.attributes['aria-pressed'], 'false');
@@ -291,6 +317,14 @@ for(const filename of ['hud.json', 'hud.mobile.json']){
     button.events.keydown({ key: 'Enter', stopPropagation: function(){ stopped++; } });
     button.events.keydown({ key: ' ', stopPropagation: function(){ stopped++; } });
     assert.equal(stopped, 2);
+    delete config.backgroundColor;
+    delete config.activeBackgroundColor;
+    delete config.borderColor;
+    const defaultHud = await new Hud('./Hud/hud.json', music, filename === 'hud.mobile.json' ? './Hud/hud.mobile.json' : null).load();
+    assert.equal(defaultHud.element.children[0].style.backgroundColor, 'rgba(128, 128, 128, 0.5)');
+    assert.equal(defaultHud.element.children[0].style.borderColor, '#000000');
+    defaultHud.setImageState('hud-batboots', true);
+    assert.equal(defaultHud.elements.find(function(item){ return item.element.id === 'hud-batboots'; }).frame.style.backgroundColor, 'rgba(255, 215, 0, 0.65)');
   });
 }
 

@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.40",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"EXT_texture_webp"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -18,15 +15,15 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Cube",
+			"name":"Cylinder",
 			"scale":[
-				0.800000011920929,
-				1,
-				0.800000011920929
+				0.5040642023086548,
+				0.4590122103691101,
+				0.5134744048118591
 			],
 			"translation":[
 				0,
-				1,
+				0.5,
 				0
 			]
 		}
@@ -46,7 +43,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube",
+			"name":"Cylinder",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,21 +59,11 @@
 	],
 	"textures":[
 		{
-			"extensions":{
-				"EXT_texture_webp":{
-					"source":0
-				}
-			},
 			"sampler":0,
-			"source":1
+			"source":0
 		}
 	],
 	"images":[
-		{
-			"mimeType":"image/webp",
-			"name":"BatBagTexture",
-			"uri":"BatBagTexture.webp"
-		},
 		{
 			"mimeType":"image/png",
 			"name":"BatBagTexture",
@@ -87,61 +74,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":140,
+			"count":216,
 			"max":[
-				0.9921875,
-				0.9875783920288086,
-				0.9865645170211792
+				0.9842575192451477,
+				1.178591251373291,
+				0.947516679763794
 			],
 			"min":[
-				-0.9921875,
-				-0.98828125,
-				-0.98828125
+				-0.9996167421340942,
+				-1,
+				-1
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":140,
+			"count":216,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":140,
+			"count":216,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":204,
+			"count":348,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1680,
+			"byteLength":2592,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1680,
-			"byteOffset":1680,
+			"byteLength":2592,
+			"byteOffset":2592,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1120,
-			"byteOffset":3360,
+			"byteLength":1728,
+			"byteOffset":5184,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":408,
-			"byteOffset":4480,
+			"byteLength":696,
+			"byteOffset":6912,
 			"target":34963
 		}
 	],
@@ -153,7 +140,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":4888,
+			"byteLength":7608,
 			"uri":"BatBag.bin"
 		}
 	]

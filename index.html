@@ -87,7 +87,7 @@
       window.FXManager = new FXManager(settings.fx, window.MusicManager);
       const menuManager = await new MenuManager('./Menus/ConfigMenus.json', window.MusicManager).load();
       window.MenuManager = menuManager;
-      window.Hud = await new Hud(isMobile ? './Hud/hud.mobile.json' : './Hud/hud.json', window.MusicManager).load();
+      window.Hud = await new Hud('./Hud/hud.json', window.MusicManager, isMobile ? './Hud/hud.mobile.json' : null).load();
 
       for (const source of [
         'entities/characteristics/Movement.js',
