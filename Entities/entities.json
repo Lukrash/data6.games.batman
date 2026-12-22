@@ -402,6 +402,7 @@
   "DeadSphere": {
     "type" : "furniture",
     "characteristics": {
+      "damage": true,
       "view3d": { 
         "path": "./Models/DeadSphere/DeadSphere.gltf", 
         "texture" : "./Models/DeadSphere/DeadSphereTexture.webp",
@@ -469,7 +470,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.11, "height": 1, "depth": 1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+        { "boundingBox": { "width": 0.1, "height": 1, "depth": 1 , "offset": { "x": -0.05, "y": 0, "z": 0 } } }
       ]
     },
     "visual": { "shape": "model" }

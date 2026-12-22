@@ -5,9 +5,28 @@ const P01R015 = {
     { type: 'perspective', distance: 11, target: { x: 0.5, y: 3, z: 0.5 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: 0.5, y: 6.5, z: -4.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 0.5, y: 6, z: 5.5 }, color: { r: 255, g: 255, b: 255 } }
+    { type: 'ambient', color: { r: 35, g: 65, b: 110 }, intensity: 0.5 },
+    { type: 'spot', 
+      position: { x: 0, y: 8, z: 2 }, 
+      target: { x: 0, y: 0, z: 2 }, 
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 10,
+    },
+    { type: 'spot', 
+      position: { x: 0, y: 8, z: -3 }, 
+      target: { x: 0, y: 0, z: -3 },
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 10,
+      blinking: { minSeg: 10, maxSeg: 22 }
+    }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0, y: 5, z: -3, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },
@@ -91,8 +110,8 @@ const P01R015 = {
     { type: 'CylinderBricks', name: 'CylinderBricks_X2_Z2', x: 2, y: 0.5, z: 2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'CylinderBricks', name: 'CylinderBricks_X0_Z-3', x: 2, y: 1.5, z: 2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     //Platform
-    { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 2.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'south', speed: 1.2, boundingBox: { width: 1, height: 0.2, depth: 0.5, offset: { y: 1, z: -0.25 } } } },
-    { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 2.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'south', speed: 1.2, boundingBox: { width: 1, height: 0.2, depth: 0.5, offset: { y: 1, z: -0.25 } } } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 0, y: 2.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'south', speed: 1.2, boundingBox: { width: 1, height: 0.2, depth: 1, offset: { y: 1, } } } },
+    { type: 'Platform', name: 'Platform_X1_Z1', x: 1, y: 2.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, repulsionTrap: { direction: 'south', speed: 1.2, boundingBox: { width: 1, height: 0.2, depth: 1, offset: { y: 1, } } } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 2.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 2.5, z: -2, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },
     { type: 'Platform', name: 'Platform_X1_Z1', x: 2, y: 2.5, z: -1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },

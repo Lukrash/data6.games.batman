@@ -210,6 +210,9 @@ test('el contador Polys muestra los triángulos del nivel sin duplicar contornos
   debug.game.level.name = 'Next';
   debug.update(500);
   assert.equal(debug.overlay.textContent, 'FPS: 4 [Next]\nPolys: 1');
+  debug.game.currentLevelName = 'Current';
+  debug.update(750);
+  assert.equal(debug.overlay.textContent, 'FPS: 4 [Current]\nPolys: 1');
 });
 
 test('el Debug completo muestra los estados de los niveles precargados', function(){

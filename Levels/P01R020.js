@@ -5,10 +5,28 @@ const P01R020 = {
     { type: 'perspective', distance: 11, target: { x: 0.5, y: 1, z: 0.5 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: -2.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 3.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } },
-    { type: 'point', position: { x: 0.5, y: 3, z: -4.5 }, color: { r: 255, g: 255, b: 255 } }
+    { type: 'ambient', color: { r: 35, g: 65, b: 110 }, intensity: 0.5 },
+    { type: 'spot', 
+      position: { x: 0, y: 7, z: 2 }, 
+      target: { x: 0, y: 0, z: 2 }, 
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 15,
+    },
+    { type: 'spot', 
+      position: { x: 0, y: 7, z: -3 }, 
+      target: { x: 0, y: 0, z: -3 },
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 15,
+      blinking: { minSeg: 10, maxSeg: 22 }
+    }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5, width: 1, depth: 1, height: 2, rotation: { x: 0, y: 0, z: 0 } },

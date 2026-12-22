@@ -249,7 +249,7 @@
     this.frameCount += 1;
     const elapsed = time - this.lastUpdate;
     if(elapsed < 250) return;
-    const levelName = game.level && game.level.name ? game.level.name : 'Unknown';
+    const levelName = game.currentLevelName || (game.level && game.level.name) || 'Unknown';
     let text = 'FPS: ' + Math.round(this.frameCount * 1000 / elapsed) + ' [' + levelName + ']'
       + '\nPolys: ' + this._countLevelPolys();
     if(this.enabled){

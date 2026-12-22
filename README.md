@@ -617,8 +617,18 @@ Cada tipo de luz admite sus propios parámetros:
 - `ambient`: `color` (RGB `0`-`255`) e `intensity`.
 - `hemisphere`: `skyColor`, `groundColor` (ambos RGB `0`-`255`) e `intensity`.
 - `directional`: `position` (`x`, `y`, `z`), `color` (RGB `0`-`255`) e `intensity`. Es la única luz visible en el modo Debug (cubo de color en su posición).
-- `spot`: `position`, `target` (`x`, `y`, `z` del punto al que apunta el cono), `color`, `intensity`, `angle` (grados), `penumbra`, `distance` y `decay`. Visible en el modo Debug.
+- `spot`: `position`, `target` (`x`, `y`, `z` del punto al que apunta el cono), `color`, `intensity`, `angle` (grados), `penumbra`, `distance`, `decay` y `blinking`. Visible en el modo Debug.
 - `point`: `position`, `color`, `intensity`, `distance` y `decay`. Visible en el modo Debug.
+
+Para que una luz `spot` balancee su objetivo, define conjuntamente `targetFrom`, `targetTo` (coordenadas `x`, `y`, `z`) y `targetSpeed` (unidades por segundo, no negativa). El objetivo empieza en `targetFrom`, se desplaza a velocidad constante hasta `targetTo` y vuelve en bucle; si también se indica `target`, prevalece `targetFrom`. Una velocidad de `0` lo deja parado.
+
+Con `blinking: { minSeg: 1, maxSeg: 4 }`, la luz se apaga brevemente a intervalos aleatorios de entre 1 y 4 segundos y recupera su intensidad. Ambos valores deben ser números finitos no negativos, con `minSeg` menor o igual que `maxSeg`; si son iguales, el intervalo es fijo. Si se omite `blinking`, está desactivado. Puede combinarse con el balanceo del objetivo.
+
+```js
+{ type: 'spot', position: { x: 0, y: 5, z: 0 },
+  targetFrom: { x: -2, y: 0, z: 0 }, targetTo: { x: 2, y: 0, z: 0 },
+  targetSpeed: 1 }
+```
 
 ### Características de las entidades
 

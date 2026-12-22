@@ -20,6 +20,7 @@
     this.debugger.update(t);
     this._updateHud();
     if(this.levelLoading) return this._continueAfterLevelTransition(t);
+    if(this.lightManager && this.lightManager.update) this.lightManager.update(dt);
     if(this.runStats && this.started && !this.gameOver && !this.dying) this.runStats.addTime(dt);
     this._updateAnimations(dt);
     this._updateSmoke(dt);

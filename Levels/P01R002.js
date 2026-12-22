@@ -5,9 +5,30 @@ const P01R002 = {
     { type: 'perspective', distance: 8, target: { x: 0, y: 1, z: 0 } }
   ],
   lights: [
-    { type: 'ambient', color: { r: 255, g: 255, b: 255 }, intensity: 0.3 },
-    { type: 'point', position: { x: 0.5, y: 3, z: -5.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1  },
-    { type: 'point', position: { x: 0.5, y: 3, z: 4.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 }
+    { type: 'ambient', color: { r: 35, g: 65, b: 110 }, intensity: 0.5 },
+    { type: 'spot', 
+      position: { x: 0, y: 6, z: 2 }, 
+      target: { x: 0, y: 0, z: 2.5 }, 
+      blinking: { minSeg: 5, maxSeg: 22 },
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 10,
+    },
+    { type: 'spot', 
+      position: { x: 0, y: 6, z: -3 }, 
+      target: { x: 0, y: 0, z: -3 }, 
+      color: { r: 65, g: 110, b: 150 },
+      angle: 50 ,
+      penumbra: 0.3,
+      intensity: 80,
+      decay: 2,
+      distance: 10,
+    },
+    //{ type: 'point', position: { x: 0.5, y: 3, z: -5.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1  },
+    //{ type: 'point', position: { x: 0.5, y: 3, z: 4.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 }
   ],
   entities: [
     { type: 'Batman', name: 'Batman', x: 0, y: 5, z: -1 },

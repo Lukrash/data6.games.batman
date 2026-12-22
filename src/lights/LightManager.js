@@ -57,6 +57,9 @@
     }
     return this.pointLightsEnabled;
   };
+  LightManager.prototype.update = function(dt){
+    for(const entry of this.lights) if(entry.controller.update) entry.controller.update(dt);
+  };
   // Muestra u oculta los elementos visuales de depuración de las luces.
   LightManager.prototype.setDebugVisible = function(visible){
     this.debugVisible = visible;
