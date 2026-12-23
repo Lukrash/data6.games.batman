@@ -13,7 +13,7 @@
     {
       "id": "hud-logo",
       "type": "image",
-      "src": "../Assets/Hud/logoBatman.webp",
+      "src": "../Assets/Hud/Batman.webp",
       "alt": "Batman",
       "width": "80px",
       "position": { "x": "10%", "y": "86%", "anchorX": 50, "anchorY": 100 }

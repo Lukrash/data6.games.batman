@@ -7,22 +7,30 @@ const P01R008 = {
   lights: [
     { type: 'ambient', color: { r: 35, g: 65, b: 110 }, intensity: 0.5 },
     { type: 'spot', 
-      position: { x: 0, y: 6, z: 0 }, 
-      target: { x: -0.5, y: 0, z: 0.5 }, 
+      position: { x: 2, y: 7, z: 0 }, 
+      target: { x: 2, y: 0, z: 0 }, 
       blinking: { minSeg: 2, maxSeg: 15 },
       color: { r: 65, g: 110, b: 150 },
       angle: 70 ,
       penumbra: 0.3,
       intensity: 70,
       decay: 2,
-      distance: 10,
-    }
-    //{ type: 'point', position: { x: 0.5, y: 3, z: -3.5 }, color: { r: 255, g: 255, b: 255 } }, //Puerta Norte
-    //{ type: 'point', position: { x: 0.5, y: 3, z: 4.5 }, color: { r: 255, g: 255, b: 255 } }, //Puerta Sur
-    //{ type: 'point', position: { x: 4.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 } } //Puerta Este
+      distance: 15,
+    },
+    /*
+    { type: 'spot', 
+      position: { x: 0, y: 5, z: 1 }, 
+      color: { r: 255, g: 255, b: 255 },
+      target: { x: 0, y: 0, z: 1 }, 
+      angle: 15 ,
+      penumbra: 0.3,
+      intensity: 70,
+      decay: 2,
+      distance: 5, 
+    } */
   ],
   entities: [
-    { type: 'Batman', name: 'Batman', x: 0.5, y: 5, z: 0.5 },
+    { type: 'Batman', name: 'Batman', x: 1.5, y: 5, z: 1.5 },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z-2', x: -2, y: 0, z: -2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z-1', x: -2, y: 0, z: -1, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     { type: 'CaveTile', name: 'CaveTile_X-2_Z0', x: -2, y: 0, z: 0, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
@@ -105,7 +113,7 @@ const P01R008 = {
     //JokerHead
     { type: 'JokerHead', name: 'JokerHead_X0_Y0_Z0', x: 0, y: 2.5, z: 1, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 90, z: 0 },
       showMenu: { menu: 'TutorialInGame', messageType: 'easterEgg', dynamicTitle: 'EASTER EGG', dynamicText: 'You have discovered an Easter Egg!\nMaybe there are more hidden throughout the game, collect all of them to obtain the 100% completion.\nGood luck!' } 
-     }
+    }
   ]
 };
 

@@ -108,9 +108,9 @@
       "collision": [
         { "boundingBox": { "width": 0.8, "height": 1.95, "depth": 0.8 } }
       ],
-      "carry": { "active": false },
-      "jump": { "active": false, "height": 1.2, "distance": 0.5},
-      "planning": { "active": false}, 
+      "carry": { "active": true },
+      "jump": { "active": true, "height": 1.2, "distance": 1.0},
+      "planning": { "active": true}, 
       "shield": { "active": false }, 
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
@@ -553,9 +553,9 @@
     "type" : "easterEgg",
     "characteristics": {
       "view3d": { 
-        "path": "./Models/JokerHead/JokerHead.gltf", 
+        "path": "./Models/JokerHead/JokerHeadv1.1.gltf", 
         "texture" : "./Models/JokerHead/JokerHeadTexture.webp",
-        "scale": 0.5
+        "scale": 1
       },
       "collision": [
         { "cylinder": { "radius": 0.45, "height": 1 } }
