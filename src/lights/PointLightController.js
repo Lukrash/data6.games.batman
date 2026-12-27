@@ -5,6 +5,7 @@
   function PointLightController(config){
     this.light = new THREE.PointLight(0xffffff, 1.3);
     this.light.castShadow = true;
+    
     this.debugSphere = new THREE.Mesh(
       new THREE.SphereGeometry(0.3, 16, 12),
       new THREE.MeshBasicMaterial({ color: this.light.color })

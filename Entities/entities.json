@@ -456,7 +456,7 @@
         "scale": 1
       },
       "collision": [
-        { "cylinder": { "radius": 0.45, "height": 1 } }
+        { "cylinder": { "radius": 0.4, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -612,7 +612,7 @@
         { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   },
   "LabWall02": {
     "type" : "wall",
@@ -626,7 +626,7 @@
         { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   },
   "LabWall03": {
     "type" : "wall",
@@ -640,7 +640,7 @@
         { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model","castShadow": false, "receiveShadow": true }
   },
   "LabWall04": {
     "type" : "wall",
@@ -654,7 +654,7 @@
         { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   },
   "Lion":{
     "type" : "enemy",
@@ -728,7 +728,7 @@
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": true, "receiveShadow": true }
   },
   "Portal": {
     "type" : "item",
@@ -740,7 +740,7 @@
     },
     "visual": { "shape": "portal", "color": 16711935 }
   },
-   "ShowTutorial": {
+  "ShowTutorial": {
     "type" : "furniture",
     "characteristics": {
       "collision": [
@@ -761,7 +761,7 @@
         { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   },
   "SmallTable": {
     "type" : "furniture",
@@ -804,7 +804,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "cylinder": { "radius": 0.45, "height": 1 } }
+        { "cylinder": { "radius": 0.4, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -821,7 +821,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "cylinder": { "radius": 0.45, "height": 1 } }
+        { "cylinder": { "radius": 0.4, "height": 1 } }
       ]
     },
     "visual": { "shape": "model" }
@@ -838,6 +838,6 @@
         { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
       ]
     },
-    "visual": { "shape": "model" }
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   }
 }

@@ -250,8 +250,10 @@
     const elapsed = time - this.lastUpdate;
     if(elapsed < 250) return;
     const levelName = game.currentLevelName || (game.level && game.level.name) || 'Unknown';
+    const calls = game.renderer.info.render.calls;
     let text = 'FPS: ' + Math.round(this.frameCount * 1000 / elapsed) + ' [' + levelName + ']'
-      + '\nPolys: ' + this._countLevelPolys();
+      + '\nPolys: ' + this._countLevelPolys()
+      + '\nDraw Calls: ' + calls;
     if(this.enabled){
       const position = game.navigationEntity && game.navigationEntity.getPosition();
       const coordinates = position ? '\nPlayer: (' + position.x.toFixed(2) + ', ' + position.y.toFixed(2) + ', ' + position.z.toFixed(2) + ')' : '';

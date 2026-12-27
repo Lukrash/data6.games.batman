@@ -4,7 +4,7 @@
   "type": "timer",
   "timer": {
     "duration": 1000,
-    "action": { "name": "goToMenu", "menu": "Audio" }
+    "action": { "name": "goToMenu", "menu": "Audio"  }
    },
   "visibleInitially": true,
   "position": { "x": "0", "y": "0" },
