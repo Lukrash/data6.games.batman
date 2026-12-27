@@ -75,7 +75,8 @@
     },
     {
       "id": "TutorialInGame",
-      "file": "TutorialInGame.json"
+      "file": "TutorialInGame.json",
+      "mobileFile": "TutorialInGame.mobile.json"
     }
   ]
 }

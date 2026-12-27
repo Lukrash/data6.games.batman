@@ -1,8 +1,7 @@
 export class MusicManager {
   constructor(settings) {
     this.tracks = {};
-    const names = ['menu', 'game'].concat(
-      Object.keys(settings || {}).filter((name) => name !== 'menu' && name !== 'game'));
+    const names = Object.keys(settings || {});
     for(const name of names){
       const config = settings && settings[name];
       if(!config || typeof config.file !== 'string' || !config.file.trim()

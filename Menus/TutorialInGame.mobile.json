@@ -1,0 +1,57 @@
+{
+  "id": "TutorialInGame",
+  "music": "game",
+  "position": { "x": "0", "y": "0" },
+  "backgroundColor": "rgba(5, 6, 12, 0.4)",
+  "visibleInitially": false,
+  "entities": [
+    {
+      "id": "dynamicTitle",
+      "type": "text",
+      "text": "TUTORIAL",
+      "fontSize": "20px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "width": "min(760px, 80%)",
+      "color": "#ffd400",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    }, 
+    {
+      "id": "logo",
+      "type": "image",
+      "src": "../Assets/Hud/logoBatman.webp",
+      "alt": "Batman",
+      "width": "150px",
+      "zIndex": 1,
+      "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "dynamicText",
+      "type": "text",
+      "text": "Remember to collect the batbag to pick up objects and batboots to jump.\nBe careful of enemies and traps.\nGood luck!",
+      "fontSize": "10px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+    },
+    {
+      "id": "close",
+      "type": "text",
+      "text": "Press any key or click to continue",
+      "fontSize": "10px",
+      "fontFamily": "BebasNeue-Regular",
+      "lineHeight": 1.5,
+      "textAlign": "center",
+      "whiteSpace": "pre-line",
+      "color": "#666666",
+      "zIndex": 2,
+      "position": { "x": "50%", "y": "80%", "anchorX": 50, "anchorY": 50 }
+    }
+  ]
+}

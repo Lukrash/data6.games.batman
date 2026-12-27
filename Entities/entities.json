@@ -84,9 +84,9 @@
     "characteristics": {
       "powerUp": true,
       "view3d": { 
-        "path": "./Models/BatBoots/BatBoots.gltf", 
+        "path": "./Models/BatBoots/BatBootsv1.1.gltf", 
         "texture" : "./Models/BatBoots/BatBootsTexture.webp",
-        "scale": 1
+        "scale": 0.75
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
@@ -108,9 +108,9 @@
       "collision": [
         { "boundingBox": { "width": 0.8, "height": 1.95, "depth": 0.8 } }
       ],
-      "carry": { "active": true },
-      "jump": { "active": true, "height": 1.2, "distance": 1.0},
-      "planning": { "active": true}, 
+      "carry": { "active": false },
+      "jump": { "active": false, "height": 1.2, "distance": 0.5},
+      "planning": { "active": false}, 
       "shield": { "active": false }, 
       "animation": {
         "idle": { "clip": "Idle", "speed": 1, "loop": true },
@@ -184,12 +184,12 @@
     "characteristics": {
       "powerUp": true,
       "view3d": { 
-        "path": "./Models/BatThruster/BatThruster.gltf", 
+        "path": "./Models/BatThruster/BatThrusterv1.1.gltf", 
         "texture" : "./Models/BatThruster/BatThrusterTexture.webp",
-        "scale": 0.5
+        "scale": 0.4
       },
       "collision": [
-        { "boundingBox": { "width": 0.95, "height": 1, "depth": 0.95  } }
+        { "boundingBox": { "width": 0.8, "height": 0.8, "depth": 0.8  } }
       ],
       "fxSound": {
         "collision": { "id": "getPowerUp", "speed": 1 }
@@ -409,7 +409,7 @@
         "scale": 0.5
       },
       "collision": [
-        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+        { "boundingBox": { "width": 0.85, "height": 1, "depth": 0.85  } }
       ]
     },
     "visual": { "shape": "model" }

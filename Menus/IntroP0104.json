@@ -63,7 +63,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,  
-      "position": { "x": "50%", "y": "40%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "60%", "y": "40%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "logo",
@@ -84,7 +84,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,  
-      "position": { "x": "50%", "y": "50%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "60%", "y": "50%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "logo",
@@ -105,7 +105,7 @@
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,  
-      "position": { "x": "50%", "y": "60%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "60%", "y": "60%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "logo",
@@ -120,13 +120,14 @@
       "id": "story",
       "type": "text",
       "text": "BAT-BELT",
+      
       "fontSize": "40px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
       "textAlign": "center",
       "whiteSpace": "pre-line",
       "zIndex": 2,  
-      "position": { "x": "50%", "y": "70%", "anchorX": 50, "anchorY": 50 }
+      "position": { "x": "60%", "y": "70%", "anchorX": 50, "anchorY": 50 }
     },
     {
       "id": "Play",

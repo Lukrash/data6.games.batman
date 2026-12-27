@@ -50,14 +50,14 @@ const P01R021 = {
       blinking: { minSeg: 20, maxSeg: 22 }
     },
     { type: 'spot', 
-      position: { x: -3, y: 3.5, z: 2 }, 
+      position: { x: -3, y: 3, z: 2 }, 
       target: { x: -3, y: 0.5, z: 2 }, 
       color: { r: 255, g: 255, b: 255 },
       angle: 10 ,
       penumbra: 0.2,
       intensity: 80,
       decay: 2,
-      distance: 4
+      distance: 5
     }
   ],
   entities: [
@@ -188,8 +188,8 @@ const P01R021 = {
     { type: 'Bricks', name: 'Bricks_Norte_X4_Z1', x: -2, y: 0.5, z: 2, width: 1, depth: 0.5, height: 1, rotation: { x: 0, y: 90, z: 0 } },
     //BatThruster
     { type: 'BatThruster', name: 'BatThruster_X0_Z0', x: -3, y: 0.5, z: 2, width: 1, depth: 1, height: 1,rotation: { x: 0, y: 90, z: 0 }, 
-      powerUp: { hudId: 'hud-batthruster', fixed: true, characteristics: [{ name: 'planning', active: true }, { name: 'jump', active: true, height: 1.2, distance: 1 }] } }
-  
+      powerUp: { hudId: 'hud-batthruster', fixed: true, characteristics: [{ name: 'planning', active: true }, { name: 'jump', active: true, height: 1.2, distance: 1 }] } 
+    }
   ]
 };
 

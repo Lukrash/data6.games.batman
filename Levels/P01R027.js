@@ -126,13 +126,13 @@ const P01R027 = {
     { type: 'Portal', name: 'Portal_X-4.25_Z0.5', x: 0, y: 10, z: 0, width: 8, depth: 8, height: 0.25, rotation: { x: 0, y: 0, z: 0 }, portal: { level: 'P01R028', coordY: 1.5 } },
     
     //Conveyor Tile
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
     { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: -1, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 0, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 1, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
-    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 0, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 1, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 2, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
+    { type: 'ConveyorTile', name: 'ConveyorTile_X0_Z0', x: 4, y: 0.5, z: 3, width: 0.95, depth: 1, height: 1, rotation: { x: 0, y: 180, z: 0 }, conveyor: { direction: 'south' } },
     //Platform
     { type: 'Platform', name: 'Platform_X1_Z1', x: 4, y: 0.5, z: 4, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 }, elevator: { speed: 1.5, minY: 0.2, maxY: 7}},
     { type: 'Platform', name: 'Platform_X1_Z1', x: -3, y: 0.5, z: -3, width: 1, depth: 1, height: 1, rotation: { x: 0, y: 0, z: 0 } },

@@ -17,7 +17,7 @@ const P01R001 = {
       distance: 10,
     },
     { type: 'spot', 
-      position: { x: 0.5, y: 6, z: 0.5 }, 
+      position: { x: 0.5, y: 8, z: 0.5 }, 
       target: { x: -0.5, y: 0, z: 0.5 }, 
       blinking: { minSeg: 3, maxSeg: 10 },
       color: { r: 65, g: 110, b: 150 },
@@ -25,7 +25,7 @@ const P01R001 = {
       penumbra: 0.3,
       intensity: 70,
       decay: 2,
-      distance: 10,
+      distance: 15,
     },
     //{ type: 'point', position: { x: 4.5, y: 3, z: 0.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 },
     //{ type: 'point', position: { x: -0.5, y: 3, z: -1.5 }, color: { r: 255, g: 255, b: 255 }, intensity: 1, decay:1 }

@@ -89,9 +89,9 @@
       "position": { "x": "50%", "y": "20%", "anchorX": 50, "anchorY": 50 }
     },
     {
-      "id": "story",
+      "id": "version",
       "type": "text",
-      "text": "v.1.0.1",
+      "text": "v.1.1.1",
       "fontSize": "15px",
       "fontFamily": "BebasNeue-Regular",
       "lineHeight": 1.5,
