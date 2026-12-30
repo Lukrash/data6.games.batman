@@ -1,4 +1,32 @@
 {
+  "AsylumWall01": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/AsylumWallTexture1024.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
+  },
+  "AsylumWall02": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Wall/Wall.gltf", 
+        "texture" : "./Models/Wall/AsylumWallTexture102402.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
+  },
   "ArchedDoor": {
     "type" : "door",
     "characteristics": {
@@ -211,6 +239,20 @@
     },
     "visual": { "shape": "model" }
   },
+  "BricksWall": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/BricksWall/BricksWall.gltf", 
+        "texture" : "./Models/BricksWall/BricksWallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": 0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
+  },
   "CaveDoor": {
     "type" : "door",
     "characteristics": {
@@ -325,6 +367,44 @@
       ]
     },
     "visual": { "shape": "model" }
+  },
+  "Cloud":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "movement": { "speed": 1.2 },
+      "chase": { "direction": "north", "directions": 8 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/Cloud/Cloud.gltf", 
+        "texture" : "./Models/Cloud/CloudTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 0.95, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "CobblestoneTile": {
+    "type" : "tile",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/Tile/Tile.gltf", 
+        "texture" : "./Models/Tile/CobblestoneTile.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 0.5, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
   },
   "ConveyorTile": {
     "type" : "tile",
@@ -475,6 +555,20 @@
     },
     "visual": { "shape": "model" }
   },
+  "FenceWall": {
+    "type" : "wall",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/FenceWall/FenceWall.gltf", 
+        "texture" : "./Models/FenceWall/FenceWallTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 1, "height": 4, "depth": 0.1 , "offset": { "x": 0, "y": 0, "z": -0.05 } } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
+  },
   "FutureWall01": {
     "type" : "wall",
     "characteristics": {
@@ -537,6 +631,23 @@
       },
       "collision": [
         { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
+  "HornsDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/HornsDoor/HornsDoor.gltf", 
+        "texture" : "./Models/HornsDoor/HornsDoorTexture.webp",
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.5 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.5 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.7, "depth": 1.2 , "offset": { "x": 0, "y": 3.3, "z": 0 } } }
       ]
     },
     "visual": { "shape": "model" }
@@ -826,6 +937,23 @@
     },
     "visual": { "shape": "model" }
   },
+  "TeethDoor": {
+    "type" : "door",
+    "characteristics": {
+      "view3d": { 
+        "path": "./Models/TeethDoor/TeethDoor.gltf", 
+        "texture" : "./Models/TeethDoor/TeethDoorTexture.webp",
+        "scale": 1,
+        "rotationOffset": { "x": 0, "y": 90, "z": 0 }
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.5 , "offset": { "x": 0, "y": 0, "z": 0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 4, "depth": 0.5 , "offset": { "x": 0, "y": 0, "z": -0.8 } } },
+        { "boundingBox": { "width": 0.5, "height": 0.7, "depth": 1.2 , "offset": { "x": 0, "y": 3.3, "z": 0 } } }
+      ]
+    },
+    "visual": { "shape": "model" }
+  },
   "Tile": {
     "type" : "tile",
     "characteristics": {
@@ -839,5 +967,45 @@
       ]
     },
     "visual": { "shape": "model", "castShadow": false, "receiveShadow": true }
+  },
+  "UnicornMan":{
+    "type" : "enemy",
+    "characteristics": {
+      "damage": true,
+      "gravity": { "accelerationUp": 15, "accelerationDown": 8 },
+      "movement": { "speed": 1.1  },
+      "chase": { "direction": "north", "directions": 2 },
+      "animation": {
+        "idle": { "clip": "Walk", "speed": 1 },
+        "walk": { "clip": "Walk", "speed": 1 },
+        "jump": { "clip": "Walk", "speed": 2 },
+        "fall": { "clip": "Walk", "speed": 2 },
+        "fade": 0.2
+      },
+      "view3d": { 
+        "path": "./Models/UnicornMan/UnicornMan.gltf", 
+        "texture" : "./Models/UnicornMan/UnicornManTexture.webp",
+        "scale": 1
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1.95, "depth": 0.95 } }
+      ]
+    },
+    "visual": {  "shape": "model" }
+  },
+  "Zeta": {
+    "type" : "furniture",
+    "characteristics": {
+      "damage": true,
+      "view3d": { 
+        "path": "./Models/Zeta/Zeta.gltf", 
+        "texture" : "./Models/Zeta/ZetaTexture.webp",
+        "scale": 0.5
+      },
+      "collision": [
+        { "boundingBox": { "width": 0.95, "height": 1, "depth": 1  } }
+      ]
+    },
+    "visual": { "shape": "model", "castShadow": true, "receiveShadow": true }
   }
 }

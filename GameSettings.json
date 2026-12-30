@@ -1,4 +1,5 @@
 {
+  "version": "1.2.1",
   "fx": {
     "playerWalking": { "file": "Assets/FX/walking.wav", "volume": 0.2, "loop": false, "priority": 2 },
     "playerJump": { "file": "Assets/FX/jumping.wav", "volume": 0.6, "loop": false, "priority": 2 },
