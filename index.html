@@ -1,162 +1,42 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <!-- Evita el zoom del navegador en los dispositivos que respetan esta configuración. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <link rel="icon" href="Assets/Batman.ico" type="image/x-icon">
-    <title>Batman</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="src/BrowserControls.js"></script>
-  </head>
-  <body>
-    <div id="debug-overlay" hidden>FPS: 0</div>
-    <div id="orientation-overlay" hidden>Este juego solo se puede jugar con el dispositivo en horizontal. Gira el dispositivo.</div>
-    <div id="loading-overlay" hidden><span>Cargando habitación</span><span class="loading-dots" aria-hidden="true"></span></div>
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "./thirdParty/three.js/three.module.js"
-        }
-      }
-    </script>
-    <script type="module">
-      const isMobile = navigator.userAgentData?.mobile === true
-        || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-        || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))
-        || (matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches);
-      window.IsMobileDevice = isMobile;
-      if (isMobile) {
-        const orientationOverlay = document.getElementById('orientation-overlay');
-        const portrait = matchMedia('(orientation: portrait)');
-        if (portrait.matches) {
-          orientationOverlay.hidden = false;
-          await new Promise(resolve => {
-            portrait.addEventListener('change', function onChange() {
-              if (!portrait.matches) { portrait.removeEventListener('change', onChange); resolve(); }
-            });
-          });
-          orientationOverlay.hidden = true;
-        }
-        // Si vuelve a vertical durante la partida se vuelve a mostrar el aviso sobre el juego.
-        portrait.addEventListener('change', () => { orientationOverlay.hidden = !portrait.matches; });
-      }
-      import * as THREE from './thirdParty/three.js/three.module.js';
-      import { OrbitControls } from './thirdParty/three.js/controls/OrbitControls.js';
-      import { MenuManager } from './src/menus/MenuManager.js';
-      import { MusicManager } from './src/MusicManager.js';
-      import { FXManager } from './src/FXManager.js';
-      import { Hud } from './src/hud/Hud.js';
-      import './Levels/P01R001.js';
-      import './Levels/P01R002.js';
-      import './Levels/P01R003.js';
-      import './Levels/P01R004.js';
-      import './Levels/P01R005.js';
-      import './Levels/P01R006.js';
-      import './Levels/P01R007.js';
-      import './Levels/P01R008.js';
-      import './Levels/P01R010.js';
-      import './Levels/P01R011.js';
-      import './Levels/P01R012.js';
-      import './Levels/P01R013.js';
-      import './Levels/P01R014.js';
-      import './Levels/P01R015.js';
-      import './Levels/P01R016.js';
-      import './Levels/P01R017.js';
-      import './Levels/P01R018.js';
-      import './Levels/P01R019.js';
-      import './Levels/P01R020.js';
-      import './Levels/P01R021.js';
-      import './Levels/P01R022.js';
-      import './Levels/P01R023.js';
-      import './Levels/P01R024.js';
-      import './Levels/P01R025.js';
-      import './Levels/P01R026.js';
-      import './Levels/P01R027.js';
-      import './Levels/P01R028.js';
-      import './Levels/P01R029.js';
-
-      import './Levels/P02R001.js';
-      import './Levels/P02R002.js';
-      import './Levels/P02R003.js';
-      import './Levels/P02R004.js';
-      import './Levels/P02R005.js';
-      
-      const entityDefinitions = await fetch('./Entities/entities.json').then(response => response.json());
-
-      window.THREE = THREE;
-      window.OrbitControls = OrbitControls;
-      window.EntityDefinitions = entityDefinitions;
-      const settingsResponse = await fetch('./GameSettings.json');
-      if(!settingsResponse.ok) throw new Error('No se pudo cargar GameSettings.json');
-      const settings = await settingsResponse.json();
-      window.MusicManager = new MusicManager(settings.music);
-      window.FXManager = new FXManager(settings.fx, window.MusicManager);
-      const menuManager = await new MenuManager('./Menus/ConfigMenus.json', window.MusicManager).load();
-      window.MenuManager = menuManager;
-      window.Hud = await new Hud('./Hud/hud.json', window.MusicManager, isMobile ? './Hud/hud.mobile.json' : null).load();
-
-      for (const source of [
-        'entities/characteristics/Movement.js',
-        'entities/characteristics/Planning.js',
-        'entities/characteristics/Gravity.js',
-        'entities/characteristics/Collision.js',
-        'entities/characteristics/Jump.js',
-        'entities/characteristics/Chase.js',
-        'entities/characteristics/Patrol.js',
-        'entities/characteristics/Pushable.js',
-        'entities/characteristics/Animation.js',
-        'entities/characteristics/FXSound.js',
-        'entities/characteristics/Navigation.js',
-        'entities/characteristics/Portal.js',
-        'entities/characteristics/Life.js',
-        'entities/characteristics/Damage.js',
-        'entities/characteristics/Hurt.js',
-        'entities/characteristics/Shield.js',
-        'entities/characteristics/Speed.js',
-        'entities/characteristics/Carry.js',
-        'entities/characteristics/Storable.js',
-        'entities/characteristics/PowerUp.js',
-        'entities/characteristics/Checkpoint.js',
-        'entities/characteristics/ShowMenu.js',
-        'entities/characteristics/Elevator.js',
-        'entities/characteristics/Boost.js',
-        'entities/characteristics/Conveyor.js',
-        'entities/characteristics/RepulsionTrap.js',
-        'entities/characteristics/SubsidenceTrap.js',
-        'entities/characteristics/DisappearTraps.js',
-        'entities/characteristics/Throwable.js',
-        'entities/characteristics/View3d.js',
-        'Helper.js',
-        'entities/Entity.js',
-        'entities/EntityFactory.js',
-        'cameras/OrthographicCameraController.js',
-        'cameras/PerspectiveCameraController.js',
-        'cameras/CameraManager.js',
-        'lights/AmbientLightController.js',
-        'lights/HemisphereLightController.js',
-        'lights/DirectionalLightController.js',
-        'lights/SpotLightController.js',
-        'lights/PointLightController.js',
-        'lights/LightManager.js',
-        'Debug.js',
-        'effects/SmokeEffect.js',
-        'StaticGeometryBatch.js',
-        'LevelPrewarmer.js',
-        'LevelManager.js',
-        'RunStats.js',
-        'Game.js',
-        'GameLifecycle.js',
-        'GameInput.js',
-        'GameEffects.js',
-        'GamePowerUps.js',
-        'GamePhysics.js',
-        'GameLoop.js',
-        'GameBootstrap.js',
-        'MobileControls.js'
-      ]) {
-        await import(`./src/${source}`);
-      }
-    </script>
-  </body>
+<head>
+  <meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="Assets/Batman.ico" type="image/x-icon" />
+  <title>Batman</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    #startup-loading-overlay:not([hidden]) {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      background: #10141e;
+      color: white;
+      font: 600 18px system-ui, sans-serif;
+      text-align: center;
+    }
+    #startup-loading-overlay[hidden] { display: none; }
+  </style>
+  <script src="src/BrowserControls.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./thirdParty/three.js/three.module.js" } }
+  </script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <div id="startup-loading-overlay" role="status" aria-live="polite">
+    <span>Cargando archivos del juego...</span>
+    <span id="startup-loading-progress">Preparando recursos</span>
+  </div>
+  <div id="debug-overlay" hidden>FPS: 0</div>
+  <div id="orientation-overlay" hidden>Este juego solo se puede jugar con el dispositivo en horizontal. Gira el dispositivo.</div>
+  <div id="loading-overlay" hidden><span>Cargando habitación</span><span class="loading-dots" aria-hidden="true"></span></div>
+</body>
 </html>

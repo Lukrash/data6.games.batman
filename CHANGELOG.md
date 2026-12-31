@@ -2,15 +2,13 @@
 ## Bugs
 - Permitir rebotar en las Batthings antes de que desaparezcan
 - En la R027 cuando Batman esta en el ascensor, si colisiona con otra Plataforma por arriba, en vez de parar, arrastra la plataforma hacia arriba.
-## Diseño
-- R016 y R011 ampliarla 1 unidad mas hacia el este.
-- R002 ampliarla 2 unidades mas, 1 hacia el sur y otra hacia el norte.
-- R003 ampliarla 2 unidades más, 1 hacia el sur y otra hacia el norte.
 ## Mobile
 - Cambiar la cruceta por un control analógico
 - Si se mantiene pulsado en boton de salto, continuar saltando como cuando se pulsa la tecla de saltar en el pc.
 
 # v 2.0.1 - Crear Capitulo 2: Recuperar la primera pieza del Batcraft
+## Optimizaciones
+- Cargar los ficheros de nivel cuando vaya a empezar a jugar y solo de los de su Chapter.
 ## Nuevos modelos
 - P02R001:
     - TeethDoor
