@@ -169,6 +169,67 @@ test('el ascensor que sube se detiene ante un pasajero desvinculado y reanuda al
   clear(game.entities);
 });
 
+test('el jugador no arrastra un obstáculo no empujable al subir en el ascensor', function(){
+  const { elevator } = fixture();
+  const player = box(0, 1, 0, 0.8, 1, {
+    gravity:new Gravity({ acceleration:10 }),
+    navigation:{ getDirection:function(){ return new THREE.Vector3(); } },
+    movement:{ getSpeed:function(){ return 1; } }
+  });
+  player.resolveMovementDirection = function(direction){ return direction; };
+  player.update = function(){};
+  player.advancePowerUps = function(){};
+  const obstacle = box(0, 2.05, 0, 0.8, 1);
+  obstacle.definition = { type:'furniture' };
+  const game = Object.assign(Object.create(context.window.Game.prototype), {
+    entities:[player, obstacle, elevator], controlledEntity:player, navigationEntity:player,
+    started:true, gameOver:false, dying:false, levelLoading:false, _last:0,
+    debugger:{ update:function(){} }, renderer:{ render:function(){} },
+    cameraManager:{ controls:null, camera:{} }, scene:{},
+    _updateHud:function(){}, _updateAnimations:function(){}, _updateSmoke:function(){},
+    _updatePickupSmokes:function(){}, _getCameraRelativeDirection:function(direction){ return direction; },
+    _updateNavigatedEntities:function(){}, _updateShields:function(){}, _collectDisappearTraps:function(){},
+    _collectPowerUps:function(){}, _updateEntities:function(){}, _scheduleTick:function(){}
+  });
+  context.CheckpointCharacteristic = { collect:function(){} };
+  for(let frame = 1; frame <= 10; frame += 1){
+    game._tick(frame * 50);
+    assert.ok(Math.abs(elevator.getPosition().y - 0.05) < 1e-9);
+    assert.ok(Math.abs(player.getPosition().y - 1.05) < 1e-9);
+    assert.equal(obstacle.getPosition().y, 2.05);
+    clear(game.entities);
+  }
+  obstacle.getPosition().x = 3;
+  game._tick(550);
+  assert.ok(elevator.getPosition().y > 0.05);
+});
+
+test('solo un objeto empujable se transporta sobre el jugador', function(){
+  for(const pushable of [false, true]){
+    const { elevator, game } = fixture();
+    const player = box(0, 1, 0, 0.8, 1);
+    const object = box(0, 2, 0, 0.6, 1, pushable ? { pushable:{} } : { gravity:new Gravity() });
+    object.definition = { type:'furniture' };
+    game.controlledEntity = player;
+    game.entities.push(player, object);
+    Elevator.updateAll(game, 0.5);
+    assert.deepEqual(heights([elevator, player, object]), pushable ? [1, 2, 3] : [0, 1, 2]);
+    clear(game.entities);
+  }
+});
+
+test('la sincronización no arrastra entidades no empujables apoyadas en el jugador', function(){
+  const player = box(0, 0, 0, 0.8, 1);
+  const obstacle = box(0, 1, 0, 0.6, 1, { gravity:new Gravity() });
+  const game = Object.assign(Object.create(context.window.Game.prototype), {
+    entities:[player, obstacle], controlledEntity:player
+  });
+  const snapshot = game._snapshotEntitySupports();
+  player.getPosition().x = 0.2;
+  game._syncEntitySupports(snapshot);
+  assert.equal(obstacle.getPosition().x, 0);
+});
+
 test('el jugador atrapado puede caminar fuera aunque no tenga planning', function(){
   load('src/entities/characteristics/Planning.js');
   const { elevator } = fixture();

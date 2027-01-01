@@ -64,7 +64,7 @@ Una entidad puede transportar a las entidades apoyadas sobre ella si su definici
 
 Cualquier entidad con colisión puede ser un ascensor mediante `elevator: { speed: 1.5, minY: 0.5, maxY: 4 }` en la instancia del nivel. Los límites son posiciones Y de la entidad y la velocidad se expresa en unidades por segundo. La dirección inicial es ascendente; `direction: -1` inicia el descenso.
 
-El ascensor transporta las entidades apoyadas directa o indirectamente, incluidas las pilas. Es cinemático: otras entidades no pueden empujarlo ni transportarlo. Las colisiones entre miembros del grupo no bloquean su transporte. Si un pasajero encuentra un obstáculo, se desvincula junto con las entidades que dependan de su apoyo; el ascensor continúa hasta encontrar un obstáculo propio. Si el pasajero desvinculado bloquea la plataforma, esta se detiene hasta que se aparte. Los suelos, paredes y puertas estáticos actúan como obstáculos, no como pasajeros.
+El ascensor transporta las entidades apoyadas directa o indirectamente, incluidas las pilas. Es cinemático: otras entidades no pueden empujarlo ni transportarlo. Las colisiones entre miembros del grupo no bloquean su transporte. Si un pasajero encuentra un obstáculo, se desvincula junto con las entidades que dependan de su apoyo; el ascensor continúa hasta encontrar un obstáculo propio. Si el pasajero desvinculado bloquea la plataforma, esta se detiene hasta que se aparte. Las entidades estáticas actúan como obstáculos, no como pasajeros. Una entidad no empujable tampoco se transporta por estar apoyada sobre el jugador.
 
 ## DisappearTrap
 

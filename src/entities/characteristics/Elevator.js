@@ -38,11 +38,11 @@
     this.direction = this.initialDirection;
   };
 
-  function isSupported(entity, support){
+  function isSupported(game, entity, support){
     if(entity === support || entity.stored || support.stored || !entity.collision || !support.collision
       || entity.has('portal') || support.has('portal') || entity.has('elevator')) return false;
-    const type = entity.definition && entity.definition.type;
-    if((type === 'tile' || type === 'wall' || type === 'door')
+    if(support === game.controlledEntity && !entity.has('pushable')) return false;
+    if(entity.definition
       && !entity.has('gravity') && !entity.has('movement') && !entity.has('pushable') && !entity.has('throwable')) return false;
     if(entity.velocityY > 0) return false;
     const position = entity.getPosition();
@@ -66,7 +66,7 @@
       for(const entity of game.entities){
         if(supported.has(entity)) continue;
         for(const support of supported){
-          if(isSupported(entity, support)){
+          if(isSupported(game, entity, support)){
             supported.add(entity);
             changed = true;
             break;
@@ -187,12 +187,12 @@
     return limit;
   }
 
-  function getSupportGraph(group){
+  function getSupportGraph(game, group){
     const graph = new Map();
     for(const entity of group){
       const supports = new Set();
       for(const support of group){
-        if(isSupported(entity, support)) supports.add(support);
+        if(isSupported(game, entity, support)) supports.add(support);
       }
       graph.set(entity, supports);
     }
@@ -229,7 +229,7 @@
     if(dt <= 0 || entity.stored || entity.alive === false || this.minY === this.maxY) return null;
     let remaining = this.speed * dt;
     const group = getSupportedEntities(game, entity);
-    const graph = getSupportGraph(group);
+    const graph = getSupportGraph(game, group);
     const virtualY = new Map();
     const detached = new Set();
     for(const member of group) virtualY.set(member, member.getPosition().y);
@@ -280,7 +280,7 @@
       member.getPosition().y = virtualY.get(member);
     }
     for(const member of detached){
-      member.isGrounded = game.entities.some(function(support){ return isSupported(member, support); });
+      member.isGrounded = game.entities.some(function(support){ return isSupported(game, member, support); });
     }
     return group;
   };

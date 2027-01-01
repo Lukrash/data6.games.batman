@@ -44,10 +44,13 @@
       };
       snapshot.set(entity, record);
       if(entity.stored || !entity.collision || !entity.isGrounded || entity.has('elevator')) continue;
+      if(entity.definition && !entity.has('gravity') && !entity.has('movement')
+        && !entity.has('pushable') && !entity.has('throwable')) continue;
       const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
       if(!bounds) continue;
       for(const support of this.entities){
         if(support === entity || support.stored || !support.collision || support.has('portal')) continue;
+        if(support === this.controlledEntity && !entity.has('pushable')) continue;
         const supportPosition = support.getPosition();
         const supportBounds = support.getCollisionBoundsAt(supportPosition.x, supportPosition.y, supportPosition.z);
         if(!supportBounds) continue;
