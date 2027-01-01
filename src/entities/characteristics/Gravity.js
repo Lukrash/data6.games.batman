@@ -36,7 +36,7 @@
     let landingEntities = [];
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu') || (other.definition && other.definition.type === 'easterEgg'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('checkpoint') || (other.has('showMenu') && !other.has('powerUp')) || (other.definition && other.definition.type === 'easterEgg'))) continue;
       const otherBounds = other.getCollisionBoundsAt(other.group.position.x, other.group.position.y, other.group.position.z);
       for(let index = 0; index < nextBounds.length; index += 1){
         const oldBound = oldBounds[index];
@@ -56,8 +56,9 @@
         }
       }
     }
-    if(window.FXSoundCharacteristic){
-      for(const other of landingEntities){
+    for(const other of landingEntities){
+      if(other.has('powerUp')) other.getCharacteristic('powerUp').arm(entity);
+      if(window.FXSoundCharacteristic){
         window.FXSoundCharacteristic.contact(game, entity, other);
         window.FXSoundCharacteristic.contact(game, other, entity);
       }
@@ -87,7 +88,7 @@
     let ceilingEntities = [];
     for(const other of game.entities){
       if(other === entity || other.stored || !other.collision || other.has('portal')) continue;
-      if(entity.has('navigation') && !other.has('elevator') && (other.has('powerUp') || other.has('checkpoint') || other.has('showMenu') || (other.definition && other.definition.type === 'easterEgg'))) continue;
+      if(entity.has('navigation') && !other.has('elevator') && (other.has('checkpoint') || (other.has('showMenu') && !other.has('powerUp')) || (other.definition && other.definition.type === 'easterEgg'))) continue;
       const otherPosition = other.group.position;
       if(other.has('disappearTraps')){
         const trap = other.getCharacteristic('disappearTraps');
@@ -116,6 +117,9 @@
       }
     }
     if(limitY === null) return;
+    for(const other of ceilingEntities){
+      if(other.has('powerUp')) other.getCharacteristic('powerUp').arm(entity);
+    }
     if(window.FXSoundCharacteristic){
       for(const other of ceilingEntities){
         window.FXSoundCharacteristic.contact(game, entity, other);

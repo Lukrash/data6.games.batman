@@ -63,7 +63,7 @@
     const playerBounds = player.getCollisionBoundsAt(playerPosition.x, playerPosition.y, playerPosition.z);
     for(let index = 0; index < game.entities.length; index += 1){
       const entity = game.entities[index];
-      if(entity === player || entity.stored || !entity.collision || !entity.has('showMenu')) continue;
+      if(entity === player || entity.stored || !entity.collision || !entity.has('showMenu') || entity.has('powerUp')) continue;
       const position = entity.getPosition();
       const bounds = entity.getCollisionBoundsAt(position.x, position.y, position.z);
       if(!CollisionCharacteristic.overlapsAny(playerBounds, bounds)) continue;

@@ -49,6 +49,10 @@ for(const name of ['GameLifecycle', 'GameInput', 'GameEffects', 'GamePowerUps', 
 }
 
 const box = [{ boundingBox: { width: 1, height: 1, depth: 1 } }];
+function collectPowerUps(game){
+  game._collectPowerUps(0);
+  game._collectPowerUps(0.5);
+}
 function player(){
   return new context.Entity({
     characteristics: {
@@ -231,7 +235,7 @@ test('checkpoint no guarda equipo provisional recogido en el nivel actual', func
   });
   game.entities.forEach(function(entity){ game.scene.add(entity.group); });
 
-  game._collectPowerUps();
+  collectPowerUps(game);
   context.CheckpointCharacteristic.collect(game);
 
   assert.deepEqual(JSON.parse(JSON.stringify(game.checkpoint.powerUps)), []);
@@ -259,7 +263,7 @@ test('al recoger un PowerUp aparece humo en su ubicacion', function(){
   });
   game.scene.add(carrier.group, powerUp.group);
 
-  game._collectPowerUps();
+  collectPowerUps(game);
   assert.equal(spawnedSmokes.length, 2);
   assert.deepEqual(Array.from(spawnedSmokes[1].group.position.toArray()), [0, 0, 0]);
   assert.equal(game.pickupSmokes.length, 1);
@@ -288,15 +292,15 @@ test('el easter egg real solo lo recoge el jugador, sin efectos y con humo', fun
   context.window.MenuManager = { get: function(){ return {}; } };
   game.pauseGame = function(){ this.paused = true; };
 
-  game._collectPowerUps();
+  collectPowerUps(game);
   assert.equal(item.stored, false);
   assert.equal(stats.getSummary().completionPercent, 50);
   other.setPosition(10, 10, 0);
   assert.equal(new context.GravityCharacteristic().getLandingHeight(game, carrier, instance.x, instance.z, instance.y + 3, instance.y), null);
   carrier.setPosition(instance.x, instance.z, instance.y);
   assert.equal(carrier.getCharacteristic('collision').collidesAt(game, carrier, instance.x, instance.z, other), false);
-  game._collectPowerUps();
-  game._collectPowerUps();
+  collectPowerUps(game);
+  collectPowerUps(game);
 
   assert.equal(item.stored, true);
   assert.equal(item.group.parent, null);

@@ -74,6 +74,15 @@
   PowerUpCharacteristic.prototype.validateEntity = function(entity){
     if(!entity.collision) throw new Error('PowerUp requiere una colision configurada');
   };
+  PowerUpCharacteristic.prototype.arm = function(entity){
+    if(this.collector || !entity.has('navigation')) return;
+    this.collector = entity;
+    this.remaining = 0.3;
+  };
+  PowerUpCharacteristic.prototype.resetState = function(){
+    this.collector = null;
+    this.remaining = null;
+  };
 
   function keyOf(name, fixed){ return fixed ? 'fixed:' + name : name; }
   function syncCollision(entity, name){

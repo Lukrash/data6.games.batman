@@ -143,7 +143,7 @@
       const isDisappearTrap = otherEntity.has('disappearTraps');
       if(entity.has('navigation') && 
         !otherEntity.has('elevator') && 
-        (otherEntity.has('powerUp') || otherEntity.has('checkpoint') || otherEntity.has('showMenu') || (otherEntity.definition && otherEntity.definition.type === 'easterEgg')) && 
+        (otherEntity.has('checkpoint') || (otherEntity.has('showMenu') && !otherEntity.has('powerUp')) || (otherEntity.definition && otherEntity.definition.type === 'easterEgg')) &&
         !isPlayerTrap) continue;
       const otherPosition = otherEntity.group.position;
       if(isDisappearTrap){
@@ -155,6 +155,9 @@
       }
       const otherBounds = otherEntity.getCollisionBoundsAt(otherPosition.x, otherPosition.y, otherPosition.z);
       if(CollisionCharacteristic.overlapsAny(bounds, otherBounds)){
+        if(!probe && canPush !== 'test' && canPush !== 'testchain' && otherEntity.has('powerUp')){
+          otherEntity.getCharacteristic('powerUp').arm(entity);
+        }
         if(otherEntity.has('elevator')){
           const current = entity.group.position;
           const currentBounds = this.getBoundsAt(entity, current.x, current.y, current.z);

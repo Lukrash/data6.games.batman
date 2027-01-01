@@ -356,7 +356,7 @@ Las entidades con la característica `carry` pueden guardar entidades con `stora
 
 ### PowerUp
 
-Una entidad con `powerUp` y `collision` modifica características de la entidad con `navigation` que la toque. Se configura en la instancia del nivel:
+Una entidad con `powerUp` y `collision` bloquea y permite apoyarse o rebotar sobre ella. Tras el primer contacto de una entidad con `navigation`, permanece sólida durante 0,5 segundos y después desaparece con humo y modifica las características de quien la tocó, aunque este se haya alejado. Se configura en la instancia del nivel:
 
 ```js
 { type: 'BatThruster', x: 0, y: 0.5, z: -2,

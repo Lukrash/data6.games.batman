@@ -66,7 +66,7 @@
       this._updateShields(dt);
       if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.updateContacts(this);
       this._collectDisappearTraps(dt);
-      this._collectPowerUps();
+      this._collectPowerUps(dt);
       CheckpointCharacteristic.collect(this);
       if(typeof ShowMenuCharacteristic !== 'undefined') ShowMenuCharacteristic.collect(this);
       this._updateEntities(dt, true);

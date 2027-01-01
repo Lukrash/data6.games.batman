@@ -232,7 +232,7 @@
     if(game._rollbackPendingEquipment) game._rollbackPendingEquipment();
     for(const entity of game.entities){
       entity.reset();
-      if(entity.has('disappearTraps')){
+      if(entity.has('disappearTraps') && !entity.has('powerUp')){
         entity.stored = false;
         if(entity.group.parent !== game.scene) game.scene.add(entity.group);
       }

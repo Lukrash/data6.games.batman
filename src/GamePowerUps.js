@@ -39,8 +39,18 @@
     }
     return entity.getPowerUpSnapshot(pendingEntries);
   };
-  Game.prototype._collectPowerUps = function(){
+  Game.prototype._collectPowerUps = function(dt){
     const levelName = this.currentLevelName || (this.level && this.level.name);
+    for(let index = 0; index < this.entities.length; index += 1){
+      const item = this.entities[index];
+      if(item.stored || !item.has('powerUp')) continue;
+      const powerUp = item.getCharacteristic('powerUp');
+      if(!powerUp.collector || !Number.isFinite(dt) || dt < 0) continue;
+      powerUp.remaining -= dt;
+      if(powerUp.remaining > 1e-9) continue;
+      this._finishPowerUpPickup(powerUp.collector, item, index, levelName, false);
+      if(this.paused) return;
+    }
     for(const entity of this.entities){
       if(entity.stored || !entity.collision || !entity.has('navigation')) continue;
       const position = entity.getPosition();
@@ -59,30 +69,40 @@
           });
         });
         if(!touches) continue;
-        if(!levelName) throw new Error('No se puede guardar el objeto recogido sin nombre de nivel');
-        if(window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(this, entity, item);
-        const powerUp = isEasterEgg ? null : item.getCharacteristic('powerUp');
-        const key = this._powerUpKey(levelName, index);
-        const equipmentKey = item.definition && item.definition.type === 'equipment' ? key : undefined;
-        const effects = powerUp ? entity.addPowerUp(powerUp, this, equipmentKey) : null;
-        if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
-        if(powerUp && powerUp.legacy && item.definition && item.definition.type === 'equipment'){
-          if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
-          this._pendingEquipmentPowerUps.set(key, { item: item, carrier: entity, effects: effects });
+        if(isEasterEgg){
+          this._finishPowerUpPickup(entity, item, index, levelName, true);
+          if(this.paused) return;
         } else {
-          this._consumedPowerUps.add(key);
-        }
-        if(this.runStats){
-          if(isEasterEgg) this.runStats.collectEasterEgg(item.type, key);
-          else this.runStats.collectPowerUp((item.definition && (item.definition.name || item.definition.type)) || 'powerUp', key);
-        }
-        item.stored = true;
-        this.scene.remove(item.group);
-        this._spawnPickupSmoke(itemPosition);
-        if(entity === this.controlledEntity && item.has('showMenu') && !this.paused){
-          if(ShowMenuCharacteristic.show(this, item, index)) return;
+          const powerUp = item.getCharacteristic('powerUp');
+          if(!powerUp.collector && window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(this, entity, item);
+          powerUp.arm(entity);
         }
       }
+    }
+  };
+  Game.prototype._finishPowerUpPickup = function(entity, item, index, levelName, isEasterEgg){
+    if(!levelName) throw new Error('No se puede guardar el objeto recogido sin nombre de nivel');
+    if(isEasterEgg && window.FXSoundCharacteristic) window.FXSoundCharacteristic.contact(this, entity, item);
+    const powerUp = isEasterEgg ? null : item.getCharacteristic('powerUp');
+    const key = this._powerUpKey(levelName, index);
+    const equipmentKey = item.definition && item.definition.type === 'equipment' ? key : undefined;
+    const effects = powerUp ? entity.addPowerUp(powerUp, this, equipmentKey) : null;
+    if(!this._consumedPowerUps) this._consumedPowerUps = new Set();
+    if(powerUp && powerUp.legacy && item.definition && item.definition.type === 'equipment'){
+      if(!this._pendingEquipmentPowerUps) this._pendingEquipmentPowerUps = new Map();
+      this._pendingEquipmentPowerUps.set(key, { item: item, carrier: entity, effects: effects });
+    } else {
+      this._consumedPowerUps.add(key);
+    }
+    if(this.runStats){
+      if(isEasterEgg) this.runStats.collectEasterEgg(item.type, key);
+      else this.runStats.collectPowerUp((item.definition && (item.definition.name || item.definition.type)) || 'powerUp', key);
+    }
+    item.stored = true;
+    this.scene.remove(item.group);
+    this._spawnPickupSmoke(item.getPosition());
+    if(entity === this.controlledEntity && item.has('showMenu') && !this.paused){
+      ShowMenuCharacteristic.show(this, item, index);
     }
   };
 })();

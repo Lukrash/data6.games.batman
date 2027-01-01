@@ -109,7 +109,7 @@
   };
   Game.prototype._collectDisappearTraps = function(dt){
     for(const trapEntity of this.entities){
-      if(trapEntity.stored || !trapEntity.collision || !trapEntity.has('disappearTraps')) continue;
+      if(trapEntity.stored || !trapEntity.collision || !trapEntity.has('disappearTraps') || trapEntity.has('powerUp')) continue;
       const trapPosition = trapEntity.getPosition();
       const trap = trapEntity.getCharacteristic('disappearTraps');
       if(trap.update(this, trapEntity, dt)) continue;
